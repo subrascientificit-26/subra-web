@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Inter, Montserrat } from "next/font/google";
 import {
@@ -13,7 +15,6 @@ import {
   FaAward,
   FaUserShield,
 } from "react-icons/fa";
-import { HiOutlineUserGroup } from "react-icons/hi2";
 
 // Main font
 const inter = Inter({
@@ -27,6 +28,7 @@ const montserrat = Montserrat({
 });
 
 export default function RegisterPage() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -34,13 +36,13 @@ export default function RegisterPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] =
+    useState(false);
 
-  // ✅ VALIDATION
   const validate = () => {
     setError("");
 
-    if (!email || !password || !confirmPassword) {
+    if (!fullName || !email || !password || !confirmPassword) {
       setError("All fields are required");
       return false;
     }
@@ -64,7 +66,6 @@ export default function RegisterPage() {
     return true;
   };
 
-  // ✅ REGISTER API CALL
   const handleRegister = async () => {
     if (!validate()) return;
 
@@ -73,8 +74,14 @@ export default function RegisterPage() {
 
       const res = await fetch("/api/auth/register", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          fullName,
+          email,
+          password,
+        }),
       });
 
       const data = await res.json();
@@ -84,7 +91,8 @@ export default function RegisterPage() {
         return;
       }
 
-      alert("OTP sent successfully");
+      alert("Registration successful");
+      router.push("/login");
     } catch (err) {
       setError("Server error. Please try again");
     } finally {
@@ -95,7 +103,9 @@ export default function RegisterPage() {
   return (
     <div
       className={`${inter.className} relative min-h-screen bg-cover bg-center`}
-      style={{ backgroundImage: "url('/Lab-test.jpg')" }}
+      style={{
+        backgroundImage: "url('/Lab-test.jpg')",
+      }}
     >
       {/* Overlay */}
       <div className="absolute inset-0 bg-[#021126]/85" />
@@ -104,7 +114,6 @@ export default function RegisterPage() {
       <div className="relative z-10 flex min-h-screen flex-col">
         <div className="flex flex-1 flex-col lg:flex-row">
 
-          {/* LEFT SIDE (UNCHANGED) */}
           <div className="flex w-full items-center justify-start px-4 py-6 sm:px-6 md:px-10 lg:w-1/2 lg:px-0 lg:pl-16 lg:pr-[15%]">
             <div className="w-full max-w-[650px] text-center text-white lg:text-left">
 
@@ -119,7 +128,7 @@ export default function RegisterPage() {
                   CATALOGUE
                 </p>
 
-                <p className="mt-2 text-sm text-gray-300 tracking-widest">
+                <p className="mt-2 text-sm tracking-widest text-gray-300">
                   www.subrascientific.com
                 </p>
               </div>
@@ -131,11 +140,12 @@ export default function RegisterPage() {
               <div className="mx-auto mt-4 h-[3px] w-14 bg-[#1d8fff] lg:mx-0" />
 
               <p className="mt-5 max-w-[550px] text-sm leading-7 text-gray-300 lg:text-[15px]">
-                Explore our extensive range of high-quality specialty chemicals,
-                laboratory reagents, instruments and lab consumables.
+                Explore our extensive range of high-quality specialty
+                chemicals, laboratory reagents, instruments and lab
+                consumables.
               </p>
 
-               {/* FEATURES */}
+              {/* FEATURES */}
               <div className="mt-8 flex flex-col gap-6 sm:grid sm:grid-cols-3 sm:gap-5">
                 {/* QUALITY */}
                 <div className="flex flex-col items-center text-center">
@@ -185,12 +195,11 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          {/* RIGHT SIDE (REGISTER FORM FIXED) */}
           <div className="flex w-full items-center justify-center px-4 py-6 lg:w-1/2 lg:px-8">
-            <div className="w-full max-w-[440px] rounded-[24px] border border-white/15 bg-white/5 p-5 sm:p-6 backdrop-blur-2xl shadow-[0_0_40px_rgba(0,0,0,0.55)]">
+            <div className="w-full max-w-[440px] rounded-[24px] border border-white/15 bg-white/5 p-5 shadow-[0_0_40px_rgba(0,0,0,0.55)] backdrop-blur-2xl sm:p-6">
 
               <div className="mb-4 flex justify-center">
-                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#0f2646] border border-white/10">
+                <div className="flex h-16 w-16 items-center justify-center rounded-full border border-white/10 bg-[#0f2646]">
                   <FaUser className="text-2xl text-[#2d8cff]" />
                 </div>
               </div>
@@ -206,7 +215,7 @@ export default function RegisterPage() {
               <div className="mx-auto mt-4 h-[3px] w-10 bg-[#1d8fff]" />
 
               {error && (
-                <div className="mt-4 p-3 bg-red-500/20 border border-red-500/50 rounded-lg text-red-300 text-sm">
+                <div className="mt-4 rounded-lg border border-red-500/50 bg-red-500/20 p-3 text-sm text-red-300">
                   {error}
                 </div>
               )}
@@ -220,7 +229,9 @@ export default function RegisterPage() {
                     type="text"
                     placeholder="Full Name"
                     value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
+                    onChange={(e) =>
+                      setFullName(e.target.value)
+                    }
                     className="w-full bg-transparent text-sm text-white outline-none placeholder-gray-500"
                   />
                 </div>
@@ -232,7 +243,9 @@ export default function RegisterPage() {
                     type="email"
                     placeholder="Email Address"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) =>
+                      setEmail(e.target.value)
+                    }
                     className="w-full bg-transparent text-sm text-white outline-none placeholder-gray-500"
                   />
                 </div>
@@ -241,20 +254,28 @@ export default function RegisterPage() {
                 <div className="flex h-11 items-center rounded-xl border border-white/15 px-4">
                   <FaLock className="mr-3 text-gray-400" />
                   <input
-                    type={showPassword ? "text" : "password"}
+                    type={
+                      showPassword ? "text" : "password"
+                    }
                     placeholder="Password"
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={(e) =>
+                      setPassword(e.target.value)
+                    }
                     className="w-full bg-transparent text-sm text-white outline-none placeholder-gray-500"
                   />
                   {showPassword ? (
                     <FaEyeSlash
-                      onClick={() => setShowPassword(false)}
+                      onClick={() =>
+                        setShowPassword(false)
+                      }
                       className="cursor-pointer text-gray-400"
                     />
                   ) : (
                     <FaEye
-                      onClick={() => setShowPassword(true)}
+                      onClick={() =>
+                        setShowPassword(true)
+                      }
                       className="cursor-pointer text-gray-400"
                     />
                   )}
@@ -264,47 +285,64 @@ export default function RegisterPage() {
                 <div className="flex h-11 items-center rounded-xl border border-white/15 px-4">
                   <FaLock className="mr-3 text-gray-400" />
                   <input
-                    type={showConfirmPassword ? "text" : "password"}
+                    type={
+                      showConfirmPassword
+                        ? "text"
+                        : "password"
+                    }
                     placeholder="Confirm Password"
                     value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    onChange={(e) =>
+                      setConfirmPassword(
+                        e.target.value
+                      )
+                    }
                     className="w-full bg-transparent text-sm text-white outline-none placeholder-gray-500"
                   />
                   {showConfirmPassword ? (
                     <FaEyeSlash
-                      onClick={() => setShowConfirmPassword(false)}
+                      onClick={() =>
+                        setShowConfirmPassword(false)
+                      }
                       className="cursor-pointer text-gray-400"
                     />
                   ) : (
                     <FaEye
-                      onClick={() => setShowConfirmPassword(true)}
+                      onClick={() =>
+                        setShowConfirmPassword(true)
+                      }
                       className="cursor-pointer text-gray-400"
                     />
                   )}
                 </div>
-
               </div>
 
-              <button 
+              <button
                 onClick={handleRegister}
                 disabled={loading}
-                className="mt-5 h-11 w-full rounded-xl bg-gradient-to-b from-[#1f8dff] to-[#005fe0] text-sm font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed"
+                className="mt-5 h-11 w-full rounded-xl bg-gradient-to-b from-[#1f8dff] to-[#005fe0] text-sm font-semibold text-white transition-all duration-300 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {loading ? "REGISTERING..." : "REGISTER"}
+                {loading
+                  ? "REGISTERING..."
+                  : "REGISTER"}
               </button>
 
               <p className="mt-5 text-center text-sm text-gray-400">
                 Already have an account?{" "}
-                <span className="text-[#2d8cff] cursor-pointer hover:underline">
+
+                <Link
+                  href="/login"
+                  className="cursor-pointer text-[#2d8cff] hover:underline"
+                >
                   Login
-                </span>
+                </Link>
               </p>
 
             </div>
           </div>
         </div>
 
-         {/* FOOTER */}
+        {/* FOOTER */}
         <footer className="border-t border-white/10 bg-[#03162d]/95 px-4 py-4 text-white lg:px-6">
           <div className="flex flex-col items-center justify-center gap-4 lg:flex-row lg:justify-between">
             {/* LEFT */}
@@ -313,7 +351,9 @@ export default function RegisterPage() {
               <div className="flex items-center justify-center gap-2 lg:justify-start">
                 <FaShieldAlt className="text-base text-[#2d8cff]" />
                 <div>
-                  <p className="text-xs font-medium">Secure & Safe</p>
+                  <p className="text-xs font-medium">
+                    Secure & Safe
+                  </p>
                   <p className="text-[10px] text-gray-400">
                     Your data is secure
                   </p>
@@ -324,7 +364,9 @@ export default function RegisterPage() {
               <div className="flex items-center justify-center gap-2 lg:justify-start">
                 <FaUserShield className="text-base text-[#2d8cff]" />
                 <div>
-                  <p className="text-xs font-medium">Privacy Protected</p>
+                  <p className="text-xs font-medium">
+                    Privacy Protected
+                  </p>
                   <p className="text-[10px] text-gray-400">
                     We respect your privacy
                   </p>
@@ -335,7 +377,9 @@ export default function RegisterPage() {
               <div className="flex items-center justify-center gap-2 lg:justify-start">
                 <FaAward className="text-base text-[#2d8cff]" />
                 <div>
-                  <p className="text-xs font-medium">ISO Certified</p>
+                  <p className="text-xs font-medium">
+                    ISO Certified
+                  </p>
                   <p className="text-[10px] text-gray-400">
                     Quality management
                   </p>
@@ -351,7 +395,7 @@ export default function RegisterPage() {
             </div>
           </div>
         </footer>
-
+        
       </div>
     </div>
   );

@@ -1,7 +1,7 @@
 // app/login/page.tsx
 
 "use client";
-
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Inter, Montserrat } from "next/font/google";
@@ -288,13 +288,15 @@ const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
               </div>
 
               {/* Group Login */}
-              <button
-                type="button"
-                className="flex h-11 w-full items-center justify-center gap-3 rounded-xl border border-white/15 text-sm text-white transition-all duration-300 hover:bg-white/10"
-              >
-                <HiOutlineUserGroup className="text-lg text-[#2d8cff]" />
-                <span>Login with Group / Customer Code</span>
-              </button>
+             <Link href="/register">
+  <button
+    type="button"
+    className="flex h-11 w-full items-center justify-center gap-3 rounded-xl border border-white/15 text-sm text-white transition-all duration-300 hover:bg-white/10"
+  >
+    <HiOutlineUserGroup className="text-lg text-[#2d8cff]" />
+    <span>Register</span>
+  </button>
+</Link>
 
               {/* Contact */}
               <p className="mt-5 text-center text-sm text-gray-400">

@@ -21,20 +21,44 @@ const products: Record<string, any> = {
     ],
 
     description:
-      'Acetone is a colorless, volatile liquid.',
+      'Acetone is a colorless, volatile liquid. Acetone is widely used in laboratories and industries. Acetone is widely used in laboratories and industries.',
 
     longDescription:
       'Acetone is widely used in laboratories and industries.',
 
     specifications: [
       {
-        parameter: 'Assay',
-        specification: '99.5%',
-      },
+        parameter: 'Test Prameter',
+        specification: 'Specification',
+      }, 
+      {
+        parameter: 'Assay (by GC)',
+        specification: 'Min. 99.5%',
+      }, 
       {
         parameter: 'Appearance',
         specification: 'Colorless liquid',
-      },
+      }, 
+      {
+        parameter: 'Water(H₂O)',
+        specification: 'Max. 0.5%',
+      }, 
+      {
+        parameter: 'Non-volatile matter',
+        specification: 'Max. 0.5%',
+      }, 
+      {
+        parameter: 'Acidity (as Acetic Acid)',
+        specification: 'Max. 0.001%',
+      }, 
+      {
+        parameter: 'Alkalinity (as NH₃)',
+        specification: 'Max. 0.002%',
+      }, 
+      {
+        parameter: 'Evaporation residue',
+        specification: 'Max. 0.005%',
+      }
     ],
 
     applications:
@@ -42,6 +66,59 @@ const products: Record<string, any> = {
 
     safetyInfo:
       'Keep away from heat and fire.',
+
+    documents: [
+      {
+        name: 'Certificate of Analysis',
+      },
+      {
+        name: 'Safety Data Sheet',
+      },
+    ],
+  },
+  '2': {
+    id: '2',
+    name: 'Ethanol',
+    casNo: '64-17-5',
+    molecularFormula: 'C₂H₅OH',
+    molecularWeight: '46.07',
+    purity: '99.8% (Extra Pure)',
+    packSize: '1 L',
+    price: 450,
+    inStock: true,
+
+    gallery: [
+      '/products/ethanol.jpg',
+      '/products/ethanol.jpg',
+      '/products/ethanol.jpg',
+    ],
+
+    description:
+      'Ethanol is a clear, colorless flammable liquid.',
+
+    longDescription:
+      'Ethanol is a versatile solvent used extensively in pharmaceutical, cosmetic, and industrial applications.',
+
+    specifications: [
+      {
+        parameter: 'Assay',
+        specification: '99.8%',
+      },
+      {
+        parameter: 'Appearance',
+        specification: 'Clear colorless liquid',
+      },
+      {
+        parameter: 'Density',
+        specification: '0.789 g/cm³',
+      },
+    ],
+
+    applications:
+      'Used as a solvent in pharmaceuticals, cosmetics, and chemical synthesis.',
+
+    safetyInfo:
+      'Highly flammable. Keep away from heat, sparks, and open flame.',
 
     documents: [
       {

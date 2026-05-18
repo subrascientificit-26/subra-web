@@ -1,43 +1,55 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import EnquiryForm from "@/components/EnquiryForm";
+import GetInTouch from "@/components/GetInTouch";
 import Link from "next/link";
 
 export const metadata = {
   title: "Enquiry - SUBRA Catalogue",
-  description: "Send us your enquiries"
+  description: "Send us your enquiries and requirements. Our team will get back to you shortly.",
 };
 
 export default function EnquiryPage() {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-slate-950">
       <Navbar />
-      <div className="flex-grow bg-slate-950 text-white py-20 px-4">
-        <div className="max-w-2xl mx-auto">
-          <h1 className="text-4xl font-bold mb-6">Send us an Enquiry</h1>
-          <form className="space-y-6">
-            <div>
-              <label className="block text-sm font-medium mb-2">Name</label>
-              <input type="text" className="w-full px-4 py-2 rounded bg-slate-800 border border-blue-500/30 focus:outline-none focus:border-blue-500" />
+
+      <div className="flex-grow px-4 md:px-8 py-8">
+        <div className="max-w-7xl mx-auto">
+          {/* Breadcrumb */}
+          <div className="mb-8">
+            <div className="flex items-center gap-2 text-sm">
+              <Link href="/" className="text-blue-400 hover:text-blue-300 transition">
+                Home
+              </Link>
+              <span className="text-gray-500">›</span>
+              <span className="text-gray-300">Enquiry</span>
             </div>
-            <div>
-              <label className="block text-sm font-medium mb-2">Email</label>
-              <input type="email" className="w-full px-4 py-2 rounded bg-slate-800 border border-blue-500/30 focus:outline-none focus:border-blue-500" />
+          </div>
+
+          {/* Header */}
+          <div className="mb-12">
+            <h1 className="text-4xl md:text-5xl font-bold text-white mb-3">Enquiry</h1>
+            <p className="text-gray-400 text-lg">
+              Send us your requirements and our team will get back to you shortly.
+            </p>
+          </div>
+
+          {/* Two Column Layout */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {/* Left Column - Form */}
+            <div className="lg:col-span-2">
+              <EnquiryForm />
             </div>
-            <div>
-              <label className="block text-sm font-medium mb-2">Subject</label>
-              <input type="text" className="w-full px-4 py-2 rounded bg-slate-800 border border-blue-500/30 focus:outline-none focus:border-blue-500" />
+
+            {/* Right Column - Contact Info */}
+            <div className="lg:col-span-1">
+              <GetInTouch />
             </div>
-            <div>
-              <label className="block text-sm font-medium mb-2">Message</label>
-              <textarea rows={5} className="w-full px-4 py-2 rounded bg-slate-800 border border-blue-500/30 focus:outline-none focus:border-blue-500"></textarea>
-            </div>
-            <button type="submit" className="w-full bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded font-semibold transition">
-              Send Enquiry
-            </button>
-          </form>
-          <Link href="/" className="text-blue-400 hover:text-blue-300 mt-6 inline-block">← Back to Home</Link>
+          </div>
         </div>
       </div>
+
       <Footer />
     </div>
   );
