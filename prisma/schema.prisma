@@ -8,11 +8,24 @@ generator client {
 }
 
 model User {
-  id          Int      @id @default(autoincrement())
-  email       String   @unique
-  password    String
-  otp         String?
-  otpExpiry   DateTime?
-  isVerified  Boolean  @default(false)
-  createdAt   DateTime @default(now())
+  id                   Int      @id @default(autoincrement())
+  email                String   @unique
+  password             String
+
+  role                 Role     @default(USER)
+
+  emailVerified        Boolean  @default(false)
+
+  verificationToken    String?
+  verificationExpiry   DateTime?
+
+  resetToken String?
+  resetTokenExpiry DateTime?
+
+  createdAt            DateTime @default(now())
+}
+
+enum Role {
+  ADMIN
+  USER
 }

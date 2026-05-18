@@ -1,17 +1,16 @@
 import { prisma } from "@/lib/prisma";
-import { sendOTP } from "@/lib/mail";
-import { validateEmail, validatePassword, generateOTP } from "@/lib/validators";
+import { validateEmail, validatePassword } from "@/lib/validators";
 import { API_ERRORS, API_MESSAGES } from "@/lib/constants";
 import bcrypt from "bcrypt";
+import crypto from "crypto";
 import { NextResponse } from "next/server";
+import { sendVerificationEmail } from "@/lib/mail";
 
 export async function POST(req: Request) {
   try {
     const { email, password } = await req.json();
 
-    // ========================
-    // 1. VALIDATION
-    // ========================
+    // VALIDATION
     if (!email) {
       return NextResponse.json(
         { error: API_ERRORS.EMAIL_REQUIRED },
@@ -34,6 +33,7 @@ export async function POST(req: Request) {
     }
 
     const passwordValidation = validatePassword(password);
+
     if (!passwordValidation.valid) {
       return NextResponse.json(
         { error: passwordValidation.error },
@@ -41,63 +41,58 @@ export async function POST(req: Request) {
       );
     }
 
-    // ========================
-    // 2. CHECK EXISTING USER
-    // ========================
-    const existing = await prisma.user.findUnique({
+    // CHECK USER
+    const existingUser = await prisma.user.findUnique({
       where: { email },
     });
 
-    if (existing) {
+    if (existingUser) {
       return NextResponse.json(
         { error: API_ERRORS.EMAIL_EXISTS },
         { status: 400 }
       );
     }
 
-    // ========================
-    // 3. HASH PASSWORD
-    // ========================
+    // HASH PASSWORD
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // ========================
-    // 4. GENERATE OTP
-    // ========================
-    const otp = generateOTP();
-    const otpExpiry = new Date(Date.now() + 5 * 60 * 1000);
+    // GENERATE TOKEN
+    const verificationToken = crypto.randomBytes(32).toString("hex");
 
-    // ========================
-    // 5. CREATE USER
-    // ========================
+    const verificationExpiry = new Date(
+      Date.now() + 60 * 60 * 1000
+    );
+
+    // CREATE USER
     await prisma.user.create({
       data: {
         email,
         password: hashedPassword,
-        otp,
-        otpExpiry,
-        isVerified: false,
+        verificationToken,
+        verificationExpiry,
       },
     });
 
-    // ========================
-    // 6. SEND OTP EMAIL
-    // ========================
-    try {
-      await sendOTP(email, otp);
-    } catch (emailError) {
-      console.error("Email sending failed:", emailError);
-      // Don't fail the registration if email fails, but log it
-      // In production, you might want to handle this differently
-    }
+    // SEND MAIL
+    await sendVerificationEmail(
+      email,
+      verificationToken
+    );
 
     return NextResponse.json(
-      { message: API_MESSAGES.REGISTRATION_SUCCESS },
+      {
+        message:
+          "Registration successful. Please verify your email.",
+      },
       { status: 201 }
     );
   } catch (error) {
     console.error("Registration error:", error);
+
     return NextResponse.json(
-      { error: API_ERRORS.SERVER_ERROR },
+      {
+        error: API_ERRORS.SERVER_ERROR,
+      },
       { status: 500 }
     );
   }

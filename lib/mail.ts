@@ -1,20 +1,66 @@
 import nodemailer from "nodemailer";
 
-export const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST,
-  port: Number(process.env.SMTP_PORT),
-  secure: false,
+const transporter = nodemailer.createTransport({
+  service: "gmail",
+
   auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS,
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS,
   },
 });
 
-export const sendOTP = async (email: string, otp: string) => {
+// VERIFY EMAIL
+export async function sendVerificationEmail(
+  email: string,
+  token: string
+) {
+
+  const verificationLink =
+`${process.env.NEXT_PUBLIC_APP_URL}/api/auth/verify-email?token=${token}`;
+
   await transporter.sendMail({
-    from: process.env.SMTP_USER,
+    from: process.env.EMAIL_USER,
+
     to: email,
-    subject: "Medical App OTP",
-    text: `Your OTP is ${otp}`,
+
+    subject: "Verify Your Email",
+
+    html: `
+      <h2>Email Verification</h2>
+
+      <p>Click below link:</p>
+
+      <a href="${verificationLink}">
+        Verify Email
+      </a>
+    `,
   });
-};
+}
+
+// RESET PASSWORD EMAIL
+export async function sendResetPasswordEmail(
+  email: string,
+  token: string
+) {
+
+  const resetLink =
+`${process.env.NEXT_PUBLIC_APP_URL}/reset-password?token=${token}`;
+
+  await transporter.sendMail({
+    from: process.env.EMAIL_USER,
+
+    to: email,
+
+    subject: "Reset Password",
+
+    html: `
+      <h2>Reset Password</h2>
+
+      <p>Click below link:</p>
+
+      <a href="${resetLink}">
+        Reset Password
+      </a>
+    `,
+  });
+}

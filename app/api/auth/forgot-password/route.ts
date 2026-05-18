@@ -1,79 +1,82 @@
 import { prisma } from "@/lib/prisma";
-import { sendOTP } from "@/lib/mail";
-import { validateEmail, generateOTP } from "@/lib/validators";
-import { API_ERRORS, API_MESSAGES } from "@/lib/constants";
+
+import crypto from "crypto";
+
 import { NextResponse } from "next/server";
 
+import { sendResetPasswordEmail } from "@/lib/mail";
+
 export async function POST(req: Request) {
+
   try {
+
     const { email } = await req.json();
 
-    // ========================
-    // 1. VALIDATION
-    // ========================
+    // VALIDATION
     if (!email) {
       return NextResponse.json(
-        { error: API_ERRORS.EMAIL_REQUIRED },
+        {
+          error: "Email required",
+        },
         { status: 400 }
       );
     }
 
-    if (!validateEmail(email)) {
-      return NextResponse.json(
-        { error: API_ERRORS.EMAIL_INVALID },
-        { status: 400 }
-      );
-    }
-
-    // ========================
-    // 2. FIND USER
-    // ========================
-    const user = await prisma.user.findUnique({
-      where: { email },
-    });
+    // FIND USER
+    const user =
+      await prisma.user.findUnique({
+        where: { email },
+      });
 
     if (!user) {
       return NextResponse.json(
-        { error: API_ERRORS.USER_NOT_FOUND },
+        {
+          error: "User not found",
+        },
         { status: 404 }
       );
     }
 
-    // ========================
-    // 3. GENERATE OTP
-    // ========================
-    const otp = generateOTP();
-    const otpExpiry = new Date(Date.now() + 5 * 60 * 1000);
+    // TOKEN
+    const resetToken =
+      crypto.randomBytes(32).toString("hex");
 
-    // ========================
-    // 4. STORE OTP IN DB
-    // ========================
+    // EXPIRY
+    const resetTokenExpiry =
+      new Date(Date.now() + 3600000);
+
+    // SAVE TOKEN
     await prisma.user.update({
       where: { email },
+
       data: {
-        otp,
-        otpExpiry,
+        resetToken,
+        resetTokenExpiry,
       },
     });
 
-    // ========================
-    // 5. SEND OTP EMAIL
-    // ========================
-    try {
-      await sendOTP(email, otp);
-    } catch (emailError) {
-      console.error("Email sending failed:", emailError);
-      // Continue even if email fails
-    }
+    // SEND MAIL
+    await sendResetPasswordEmail(
+      email,
+      resetToken
+    );
 
     return NextResponse.json(
-      { message: API_MESSAGES.OTP_SENT },
+      {
+        message:
+          "Reset password email sent",
+      },
       { status: 200 }
     );
+
   } catch (error) {
-    console.error("Forgot password error:", error);
+
+    console.log(error);
+
     return NextResponse.json(
-      { error: API_ERRORS.SERVER_ERROR },
+      {
+        error: "Server error",
+      },
       { status: 500 }
     );
   }

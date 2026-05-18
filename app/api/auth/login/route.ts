@@ -9,9 +9,6 @@ export async function POST(req: Request) {
   try {
     const { email, password } = await req.json();
 
-    // ========================
-    // 1. VALIDATION
-    // ========================
     if (!email) {
       return NextResponse.json(
         { error: API_ERRORS.EMAIL_REQUIRED },
@@ -33,9 +30,6 @@ export async function POST(req: Request) {
       );
     }
 
-    // ========================
-    // 2. FIND USER
-    // ========================
     const user = await prisma.user.findUnique({
       where: { email },
     });
@@ -47,9 +41,6 @@ export async function POST(req: Request) {
       );
     }
 
-    // ========================
-    // 3. CHECK PASSWORD
-    // ========================
     const isPasswordValid = await bcrypt.compare(password, user.password);
 
     if (!isPasswordValid) {
@@ -59,9 +50,6 @@ export async function POST(req: Request) {
       );
     }
 
-    // ========================
-    // 4. JWT SECRET CHECK
-    // ========================
     if (!process.env.JWT_SECRET) {
       return NextResponse.json(
         { error: API_ERRORS.JWT_SECRET_MISSING },
@@ -69,9 +57,23 @@ export async function POST(req: Request) {
       );
     }
 
-    // ========================
-    // 5. GENERATE TOKEN
-    // ========================
+    // EMAIL VERIFICATION CHECK
+if (!user.emailVerified) {
+  return NextResponse.json(
+    {
+      error: "Please verify your email first",
+    },
+    { status: 401 }
+  );
+}
+
+if (!process.env.JWT_SECRET) {
+  return NextResponse.json(
+    { error: API_ERRORS.JWT_SECRET_MISSING },
+    { status: 500 }
+  );
+}
+
     const token = jwt.sign(
       {
         userId: user.id,
@@ -83,16 +85,12 @@ export async function POST(req: Request) {
       }
     );
 
-    // ========================
-    // 6. SET COOKIE & RESPONSE
-    // ========================
     const response = NextResponse.json(
       {
         message: API_MESSAGES.LOGIN_SUCCESS,
         user: {
           id: user.id,
           email: user.email,
-          isVerified: user.isVerified,
         },
       },
       { status: 200 }
