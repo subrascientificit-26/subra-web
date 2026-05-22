@@ -14,48 +14,52 @@ export default function ForgotPasswordPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-const [success, setSuccess] = useState("");
+  const [success, setSuccess] = useState("");
 
- const handleForgotPassword = async () => {
-  setError("");
-  setSuccess("");
+  const handleForgotPassword = async () => {
+    setError("");
+    setSuccess("");
+    setMessage("");
 
-  if (!email) {
-    setError("Email required");
-    return;
-  }
-
-  try {
-    setLoading(true);
-
-    const res = await fetch(
-      "/api/auth/forgot-password",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email }),
-      }
-    );
-
-    const data = await res.json();
-
-    if (!res.ok) {
-      setError(data.error);
+    if (!email) {
+      setError("Email required");
       return;
     }
 
-    setSuccess(
-      "Reset link sent to your email"
-    );
+    try {
+      setLoading(true);
 
-  } catch (error) {
-    setError("Something went wrong");
-  } finally {
-    setLoading(false);
-  }
-};
+      const res = await fetch(
+        "/api/auth/forgot-password",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ email }),
+        }
+      );
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.error || "Failed to send reset link");
+        return;
+      }
+
+      const successMsg = "Reset link sent to your email! Check your inbox.";
+      setSuccess(successMsg);
+      setMessage(successMsg);
+
+      setTimeout(() => {
+        router.push("/login");
+      }, 3000);
+    } catch (error) {
+      setError("Something went wrong");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div
@@ -111,16 +115,17 @@ const [success, setSuccess] = useState("");
           </div>
 
           <button
-  onClick={handleForgotPassword}
-  className="mt-6 h-11 w-full rounded-xl bg-gradient-to-b from-[#1f8dff] to-[#005fe0] text-sm font-semibold text-white"
->
-  SEND RESET LINK
-</button>
+            onClick={handleForgotPassword}
+            disabled={loading}
+            className="mt-6 h-11 w-full rounded-xl bg-gradient-to-b from-[#1f8dff] to-[#005fe0] text-sm font-semibold text-white cursor-pointer hover:opacity-90 disabled:opacity-70 disabled:cursor-not-allowed transition"
+          >
+            {loading ? "SENDING..." : "SEND RESET LINK"}
+          </button>
 
           <div className="mt-5 text-center">
             <button
               onClick={() => router.push("/login")}
-              className="flex items-center justify-center gap-2 text-sm text-[#2d8cff] hover:underline mx-auto"
+              className="flex items-center justify-center gap-2 text-sm text-[#2d8cff] hover:underline mx-auto cursor-pointer transition"
             >
               <FaArrowLeft />
               Back to Login

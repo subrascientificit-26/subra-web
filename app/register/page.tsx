@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
 import { Inter, Montserrat } from "next/font/google";
 import {
   FaUser,
@@ -16,6 +16,7 @@ import {
   FaUserShield,
 } from "react-icons/fa";
 
+
 const inter = Inter({
   subsets: ["latin"],
 });
@@ -27,9 +28,9 @@ const montserrat = Montserrat({
 
 export default function RegisterPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
+  const [verified, setVerified] = useState<string | null>(null);
 
-  const verified = searchParams.get("verified");
+
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -57,6 +58,11 @@ export default function RegisterPage() {
     passwordRules.lowercase &&
     passwordRules.number &&
     passwordRules.special;
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setVerified(params.get("verified"));
+  }, []);
 
   const validate = () => {
     setError("");
@@ -114,11 +120,14 @@ export default function RegisterPage() {
       }
 
       setError("");
-      setSuccess("Registration successful!");
+      setSuccess("Registration successful! Please check your email to verify your account.");
 
-      setEmail("");
-      setPassword("");
-      setConfirmPassword("");
+      setTimeout(() => {
+        setEmail("");
+        setPassword("");
+        setConfirmPassword("");
+        router.push("");
+      }, 2000);
     } catch (err) {
       setError("Server error. Please try again");
     } finally {

@@ -88,9 +88,11 @@ if (!process.env.JWT_SECRET) {
     const response = NextResponse.json(
       {
         message: API_MESSAGES.LOGIN_SUCCESS,
+        token: token,
         user: {
           id: user.id,
           email: user.email,
+          role: user.role,
         },
       },
       { status: 200 }

@@ -1,10 +1,24 @@
-export default function Button({ text, onClick }: any) {
+"use client";
+
+import { useRouter } from "next/navigation";
+
+export default function BackButton() {
+  const router = useRouter();
+
+  const handleBack = () => {
+    if (window.history.length > 1) {
+      router.back();
+    } else {
+      router.push("/");
+    }
+  };
+
   return (
     <button
-      onClick={onClick}
-      className="w-full bg-blue-600 text-white p-2 rounded"
+      onClick={handleBack}
+      className="rounded-md bg-black px-4 py-2 text-white"
     >
-      {text}
+      Previous
     </button>
   );
 }

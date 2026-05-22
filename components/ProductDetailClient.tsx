@@ -16,27 +16,30 @@ import {
 } from 'lucide-react';
 
 interface Product {
-  id: string;
+  id: number;
   name: string;
-  casNo: string;
-  molecularFormula: string;
-  molecularWeight: string;
-  purity: string;
-  packSize: string;
+  casNo?: string;
+  molecularFormula?: string;
+  molecularWeight?: string | number;
   price: number;
-  inStock: boolean;
+  stock: number;
   gallery: string[];
-  description: string;
-  longDescription: string;
+  category?: string;
+  subCategory?: string;
+  description?: string;
+  longDescription?: string;
   specifications: Array<{
     parameter: string;
     specification: string;
   }>;
-  applications: string;
-  safetyInfo: string;
+  applications?: string;
+  safetyInfo?: string;
   documents: Array<{
     name: string;
+    fileUrl: string;
+    type?: string;
   }>;
+  packSizes?: Array<{ size: string; price: number; stock: number }>;
 }
 
 export default function ProductDetailClient({
@@ -44,6 +47,7 @@ export default function ProductDetailClient({
 }: {
   product: Product;
 }) {
+  const [activeTab, setActiveTab] = useState(0);
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [isWishlisted, setIsWishlisted] = useState(false);
@@ -92,10 +96,10 @@ export default function ProductDetailClient({
         </div>
 
         {/* MAIN GRID */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 md:gap-6 items-start">
 
           {/* LEFT IMAGE SECTION */}
-          <div className="lg:col-span-4">
+          <div className="md:col-span-1 lg:col-span-4">
 
             {/* MAIN IMAGE */}
             <div className="relative border border-[#1e293b] rounded-xl overflow-hidden bg-[#07101f]">
@@ -116,10 +120,10 @@ export default function ProductDetailClient({
               </button>
 
               {/* BIG IMAGE */}
-              <div className="aspect-square h-[420px] p-20 flex items-center justify-center">
+              <div className="h-[420px] md:h-[340px] sm:h-[260px] p-6 flex items-center justify-center">
 
                 <img
-                  src={product.gallery[selectedImage]}
+                  src={product.gallery[selectedImage] || product.gallery[0] || '/uploads/placeholder.png'}
                   alt={product.name}
                   className="w-full h-full object-contain scale-110 transition duration-300"
                 />
@@ -140,7 +144,7 @@ export default function ProductDetailClient({
               {/* THUMBNAIL LIST */}
               <div
                 id="gallery-thumbnails"
-                className="flex gap-2 px-8 py-2 overflow-x-auto scrollbar-hide"
+                className="flex gap-2 px-8 py-2 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
                 {product.gallery.map((image, index) => (
                   <button
@@ -171,15 +175,22 @@ export default function ProductDetailClient({
           </div>
 
           {/* CENTER CONTENT */}
-          <div className="lg:col-span-5">
+          <div className="md:col-span-1 lg:col-span-5">
 
             {/* PRODUCT TITLE */}
-            <h1 className="text-2xl font-bold">
+            <h1 className="text-xl md:text-2xl font-bold">
               {product.name}
             </h1>
 
+            <div className="flex flex-wrap items-center gap-2 mt-2 mb-3 text-xs md:text-sm">
+              <span className="bg-slate-800 text-slate-300 px-2 py-1 rounded">{product.category || 'N/A'}</span>
+              {product.subCategory && (
+                <span className="bg-slate-800 text-slate-300 px-2 py-1 rounded">{product.subCategory}</span>
+              )}
+            </div>
+
             {/* PRODUCT META */}
-            <div className="flex flex-wrap items-center gap-3 text-sm text-gray-400 mb-3">
+            <div className="flex flex-wrap items-center gap-2 md:gap-3 text-xs md:text-sm text-gray-400 mb-3">
 
               <span>
                 CAS No.: {product.casNo}
@@ -278,7 +289,7 @@ export default function ProductDetailClient({
           </div>
 
           {/* RIGHT SIDEBAR */}
-          <div className="lg:col-span-3">
+          <div className="md:col-span-2 lg:col-span-3">
 
             <div className="border border-[#1e293b] rounded-xl bg-[#07101f] p-5">
 
@@ -290,7 +301,15 @@ export default function ProductDetailClient({
                 </label>
 
                 <select className="w-full h-10 rounded-lg bg-[#0f172a] border border-[#334155] px-3 text-sm focus:outline-none focus:border-blue-500">
-                  <option>{product.packSize}</option>
+                  {product.packSizes && product.packSizes.length > 0 ? (
+                    product.packSizes.map((p, idx) => (
+                      <option key={idx} value={p.size}>
+                        {p.size} — ₹ {p.price}
+                      </option>
+                    ))
+                  ) : (
+                    <option>Standard</option>
+                  )}
                 </select>
               </div>
 
@@ -353,7 +372,7 @@ export default function ProductDetailClient({
 
                 <div className="flex items-end gap-2">
 
-                  <h2 className="text-3xl font-bold text-blue-400">
+                  <h2 className="text-2xl md:text-3xl font-bold text-blue-400">
                     ₹ {product.price.toFixed(2)}
                   </h2>
 
@@ -462,12 +481,13 @@ export default function ProductDetailClient({
         'Applications',
         'Safety Information',
         'Documents',
-        'Reviews (4)',
+        'Reviews',
       ].map((tab, index) => (
         <button
           key={index}
+          onClick={() => setActiveTab(index)}
           className={`relative whitespace-nowrap px-4 sm:px-5 py-3 text-xs sm:text-sm font-medium transition flex-shrink-0 ${
-            index === 0
+            activeTab === index
               ? 'text-white'
               : 'text-gray-400 hover:text-white'
           }`}
@@ -475,7 +495,7 @@ export default function ProductDetailClient({
           {tab}
 
           {/* ACTIVE TAB LINE */}
-          {index === 0 && (
+          {activeTab === index && (
             <span className="absolute left-0 bottom-0 w-full h-[2px] bg-blue-500"></span>
           )}
         </button>
@@ -485,9 +505,41 @@ export default function ProductDetailClient({
     {/* TAB CONTENT */}
     <div className="pt-4 sm:pt-5 pr-0 lg:pr-8">
 
-      <p className="text-sm sm:text-base leading-7 sm:leading-8 text-gray-300">
-        {product.longDescription}
-      </p>
+      {activeTab === 0 && (
+        <p className="text-sm sm:text-base leading-7 sm:leading-8 text-gray-300">
+          {product.longDescription}
+        </p>
+      )}
+
+      {activeTab === 1 && (
+        <div className="text-sm text-gray-300">
+          {product.applications || 'No applications specified.'}
+        </div>
+      )}
+
+      {activeTab === 2 && (
+        <div className="text-sm text-gray-300">
+          {product.safetyInfo || 'No safety information provided.'}
+        </div>
+      )}
+
+      {activeTab === 3 && (
+        <div className="space-y-3">
+          {product.documents && product.documents.length > 0 ? (
+            product.documents.map((d, i) => (
+              <a key={i} href={d.fileUrl} target="_blank" rel="noreferrer" className="block text-blue-400 hover:underline">
+                {d.name} {d.type ? `(${d.type})` : ''}
+              </a>
+            ))
+          ) : (
+            <div className="text-sm text-gray-400">No documents available.</div>
+          )}
+        </div>
+      )}
+
+      {activeTab === 4 && (
+        <div className="text-sm text-gray-300">Reviews not implemented yet.</div>
+      )}
 
     </div>
   </div>

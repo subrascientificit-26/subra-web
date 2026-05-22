@@ -161,7 +161,12 @@ export default function SearchResultsPage() {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [sortBy, setSortBy] = useState('relevance');
   const [currentPage, setCurrentPage] = useState(1);
-  const [filters, setFilters] = useState({
+  const [filters, setFilters] = useState<{
+    categories: string[];
+    brands: string[];
+    packSizes: string[];
+    purities: string[];
+  }>({
     categories: [],
     brands: [],
     packSizes: [],

@@ -1,10 +1,8 @@
 "use client";
 
-import { useState } from "react";
-import {
-  useRouter,
-  useSearchParams,
-} from "next/navigation";
+import { useState, useEffect } from "react";
+
+import { useRouter } from "next/navigation";
 
 import { Inter } from "next/font/google";
 
@@ -21,25 +19,32 @@ const inter = Inter({
 
 export default function ResetPasswordPage() {
   const router = useRouter();
+  const [token, setToken] = useState("");
 
-  const searchParams = useSearchParams();
-
-  // GET TOKEN FROM URL
-  const token =
-    searchParams.get("token") || "";
+  useEffect(() => {
+    const params = new URLSearchParams(
+      window.location.search
+    );
+    setToken(params.get("token") || "");
+  }, []);
 
   const [password, setPassword] =
     useState("");
 
-  const [confirmPassword,
-    setConfirmPassword] = useState("");
+  const [
+    confirmPassword,
+    setConfirmPassword,
+  ] = useState("");
 
-  const [showPassword,
-    setShowPassword] = useState(false);
+  const [
+    showPassword,
+    setShowPassword,
+  ] = useState(false);
 
-  const [showConfirmPassword,
-    setShowConfirmPassword] =
-    useState(false);
+  const [
+    showConfirmPassword,
+    setShowConfirmPassword,
+  ] = useState(false);
 
   const [loading, setLoading] =
     useState(false);
@@ -50,10 +55,28 @@ export default function ResetPasswordPage() {
   const [success, setSuccess] =
     useState("");
 
+  // PASSWORD RULES
+  const passwordRules = {
+    length: password.length >= 8,
+    uppercase: /[A-Z]/.test(password),
+    lowercase: /[a-z]/.test(password),
+    number: /[0-9]/.test(password),
+    special:
+      /[!@#$%^&*(),.?":{}|<>]/.test(
+        password
+      ),
+  };
+
+  const isPasswordValid =
+    passwordRules.length &&
+    passwordRules.uppercase &&
+    passwordRules.lowercase &&
+    passwordRules.number &&
+    passwordRules.special;
+
   // RESET PASSWORD
   const handleResetPassword =
     async () => {
-
       setError("");
       setSuccess("");
 
@@ -68,9 +91,10 @@ export default function ResetPasswordPage() {
         return;
       }
 
-      if (password.length < 6) {
+      // PASSWORD VALIDATION
+      if (!isPasswordValid) {
         setError(
-          "Password must be at least 6 characters"
+          "Password must be 8+ chars with uppercase, lowercase, number & special character"
         );
         return;
       }
@@ -109,7 +133,7 @@ export default function ResetPasswordPage() {
         if (!res.ok) {
           setError(
             data.error ||
-            "Reset failed"
+              "Reset failed"
           );
           return;
         }
@@ -121,7 +145,6 @@ export default function ResetPasswordPage() {
         setTimeout(() => {
           router.push("/login");
         }, 2000);
-
       } catch (err) {
         console.error(err);
 
@@ -222,6 +245,37 @@ export default function ResetPasswordPage() {
               )}
             </div>
 
+            {/* PASSWORD RULES UI */}
+            <div className="text-xs text-gray-400 pl-1">
+              {[
+                "8+ chars",
+                "Uppercase",
+                "Lowercase",
+                "Number",
+                "Special char",
+              ].map((text, i) => (
+                <span
+                  key={i}
+                  className={`
+                    mr-2
+                    ${
+                      [
+                        passwordRules.length,
+                        passwordRules.uppercase,
+                        passwordRules.lowercase,
+                        passwordRules.number,
+                        passwordRules.special,
+                      ][i]
+                        ? "text-green-400"
+                        : ""
+                    }
+                  `}
+                >
+                  • {text}
+                </span>
+              ))}
+            </div>
+
             {/* CONFIRM PASSWORD */}
             <div className="flex h-11 items-center rounded-xl border border-white/15 px-4">
 
@@ -267,8 +321,11 @@ export default function ResetPasswordPage() {
             onClick={
               handleResetPassword
             }
-            disabled={loading}
-            className="mt-6 h-11 w-full rounded-xl bg-gradient-to-b from-[#1f8dff] to-[#005fe0] text-sm font-semibold text-white transition hover:scale-[1.01] disabled:opacity-50"
+            disabled={
+              loading ||
+              !isPasswordValid
+            }
+            className="mt-6 h-11 w-full rounded-xl bg-gradient-to-b from-[#1f8dff] to-[#005fe0] text-sm font-semibold text-white transition hover:scale-[1.01] disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading
               ? "RESETTING..."

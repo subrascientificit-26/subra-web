@@ -3,11 +3,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import {
-  useRouter,
-  useSearchParams,
-} from "next/navigation";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 import { Inter, Montserrat } from "next/font/google";
 
@@ -19,18 +16,14 @@ import {
   FaFlask,
   FaHeadset,
   FaShieldAlt,
-  FaAward,
-  FaUserShield,
 } from "react-icons/fa";
 
 import { HiOutlineUserGroup } from "react-icons/hi2";
 
-// Main font
 const inter = Inter({
   subsets: ["latin"],
 });
 
-// Logo font
 const montserrat = Montserrat({
   subsets: ["latin"],
   weight: ["800"],
@@ -38,15 +31,15 @@ const montserrat = Montserrat({
 
 export default function LoginPage() {
   const router = useRouter();
-
-  const searchParams = useSearchParams();
-
-  const verified = searchParams.get("verified");
+  const [verified, setVerified] = useState<string | null>(null);
 
   const [showPassword, setShowPassword] =
     useState(false);
-  const [toast, setToast] = useState(null);
-  const [email, setEmail] = useState("");
+  const [rememberMe, setRememberMe] =
+    useState(false);
+
+  const [email, setEmail] =
+    useState("");
 
   const [password, setPassword] =
     useState("");
@@ -54,8 +47,32 @@ export default function LoginPage() {
   const [loading, setLoading] =
     useState(false);
 
-  const [error, setError] = useState("");
+  const [error, setError] =
+    useState("");
 
+  // =========================
+  // LOAD REMEMBERED EMAIL
+  // =========================
+useEffect(() => {
+  const savedEmail =
+    localStorage.getItem("rememberedEmail");
+
+  const remembered =
+    localStorage.getItem("rememberMe");
+
+  if (
+    savedEmail &&
+    remembered === "true"
+  ) {
+    // setEmail(savedEmail);
+    // setRememberMe(true);
+  } else {
+    setRememberMe(false);
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  setVerified(params.get("verified"));
+}, []);
   // =========================
   // VALIDATION
   // =========================
@@ -66,7 +83,6 @@ export default function LoginPage() {
       setError(
         "Email and password are required"
       );
-
       return false;
     }
 
@@ -74,16 +90,23 @@ export default function LoginPage() {
       /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailRegex.test(email)) {
-      setError("Enter a valid email address");
-
+      setError(
+        "Enter a valid email address"
+      );
       return false;
     }
 
-    if (password.length < 6) {
+    if (password.length < 8) {
       setError(
-        "Password must be at least 6 characters"
+        "Password must be at least 8 characters"
       );
+      return false;
+    }
 
+    if (!/[A-Z]/.test(password)) {
+      setError(
+        "Password must contain at least one uppercase letter"
+      );
       return false;
     }
 
@@ -107,14 +130,11 @@ export default function LoginPage() {
         "/api/auth/login",
         {
           method: "POST",
-
           headers: {
             "Content-Type":
               "application/json",
           },
-
           credentials: "include",
-
           body: JSON.stringify({
             email,
             password,
@@ -130,18 +150,76 @@ export default function LoginPage() {
         );
 
         setLoading(false);
-
         return;
       }
 
-      console.log(
-        "Login successful:",
-        data
+      // =========================
+      // CLEAR OLD TOKENS
+      // =========================
+      localStorage.removeItem(
+        "token"
       );
 
-      window.location.href = "/";
+      sessionStorage.removeItem(
+        "token"
+      );
+
+      // =========================
+      // REMEMBER ME
+      // =========================
+      if (rememberMe) {
+        localStorage.setItem(
+          "rememberedEmail",
+          email
+        );
+
+        localStorage.setItem(
+          "rememberMe",
+          "true"
+        );
+
+        // Permanent login
+        if (data.token) {
+          localStorage.setItem(
+            "token",
+            data.token
+          );
+        }
+      } else {
+        localStorage.removeItem(
+          "rememberedEmail"
+        );
+
+        localStorage.removeItem(
+          "rememberMe"
+        );
+
+        // Temporary login
+        if (data.token) {
+          sessionStorage.setItem(
+            "token",
+            data.token
+          );
+        }
+      }
+
+      // =========================
+      // REDIRECT
+      // =========================
+      if (
+        data.user?.role === "admin"
+      ) {
+        window.location.href =
+          "/admin/dashboard";
+      } else {
+        window.location.href =
+          "/dashboard";
+      }
     } catch (err) {
-      console.error("Login error:", err);
+      console.error(
+        "Login error:",
+        err
+      );
 
       setError(
         "Something went wrong. Please try again."
@@ -164,12 +242,10 @@ export default function LoginPage() {
 
       {/* Main */}
       <div className="relative z-10 flex min-h-screen flex-col">
-        {/* Content */}
         <div className="flex flex-1 flex-col lg:flex-row">
-          {/* LEFT SIDE */}
-          <div className="flex w-full items-center justify-start px-4 py-6 sm:px-6 md:px-10 lg:w-1/2 lg:px-0 lg:pl-16 lg:pr-[15%]">
+          {/* LEFT */}
+          <div className="flex w-full items-center justify-start px-4 py-6 sm:px-6 md:px-10 lg:w-1/2 lg:pl-16 lg:pr-[15%]">
             <div className="w-full max-w-[650px] text-center text-white lg:text-left">
-              {/* Logo */}
               <div className="mb-6">
                 <h1
                   className={`${montserrat.className} text-[42px] font-extrabold leading-none tracking-tight text-[#ff2b2b] sm:text-[52px] lg:text-[68px]`}
@@ -186,7 +262,6 @@ export default function LoginPage() {
                 </p>
               </div>
 
-              {/* Heading */}
               <h2 className="text-[24px] font-semibold leading-tight sm:text-[30px] lg:text-[40px]">
                 Your Trusted Partner in
                 Scientific Solutions
@@ -194,80 +269,58 @@ export default function LoginPage() {
 
               <div className="mx-auto mt-4 h-[3px] w-14 bg-[#1d8fff] lg:mx-0" />
 
-              {/* Description */}
               <p className="mt-5 max-w-[550px] text-sm leading-7 text-gray-300 lg:text-[15px]">
-                Explore our extensive range
-                of high-quality specialty
-                chemicals, laboratory
-                reagents, instruments and
-                lab consumables.
+                Explore our extensive
+                range of high-quality
+                specialty chemicals,
+                laboratory reagents,
+                instruments and lab
+                consumables.
               </p>
 
-              {/* FEATURES */}
               <div className="mt-8 flex flex-col gap-6 sm:grid sm:grid-cols-3 sm:gap-5">
-                {/* QUALITY */}
                 <div className="flex flex-col items-center text-center">
-                  <div className="mb-3 flex h-[72px] w-[72px] items-center justify-center rounded-full border border-[#1d8fff]/30 bg-[#0a1d36]/60 shadow-[0_0_25px_rgba(29,143,255,0.15)] backdrop-blur-md">
+                  <div className="mb-3 flex h-[72px] w-[72px] items-center justify-center rounded-full border border-[#1d8fff]/30 bg-[#0a1d36]/60">
                     <FaShieldAlt className="text-[28px] text-[#1d8fff]" />
                   </div>
 
                   <p className="text-[13px] font-medium text-white">
                     Quality Assured
                   </p>
-
-                  <p className="mt-1 max-w-[120px] text-[11px] leading-5 text-gray-400">
-                    Premium quality products
-                    from trusted
-                    manufacturers
-                  </p>
                 </div>
 
-                {/* RANGE */}
                 <div className="flex flex-col items-center text-center">
-                  <div className="mb-3 flex h-[72px] w-[72px] items-center justify-center rounded-full border border-[#1d8fff]/30 bg-[#0a1d36]/60 shadow-[0_0_25px_rgba(29,143,255,0.15)] backdrop-blur-md">
+                  <div className="mb-3 flex h-[72px] w-[72px] items-center justify-center rounded-full border border-[#1d8fff]/30 bg-[#0a1d36]/60">
                     <FaFlask className="text-[28px] text-[#1d8fff]" />
                   </div>
 
                   <p className="text-[13px] font-medium text-white">
                     Wide Range
                   </p>
-
-                  <p className="mt-1 max-w-[120px] text-[11px] leading-5 text-gray-400">
-                    Comprehensive catalogue
-                    for all laboratory needs
-                  </p>
                 </div>
 
-                {/* SUPPORT */}
                 <div className="flex flex-col items-center text-center">
-                  <div className="mb-3 flex h-[72px] w-[72px] items-center justify-center rounded-full border border-[#1d8fff]/30 bg-[#0a1d36]/60 shadow-[0_0_25px_rgba(29,143,255,0.15)] backdrop-blur-md">
+                  <div className="mb-3 flex h-[72px] w-[72px] items-center justify-center rounded-full border border-[#1d8fff]/30 bg-[#0a1d36]/60">
                     <FaHeadset className="text-[28px] text-[#1d8fff]" />
                   </div>
 
                   <p className="text-[13px] font-medium text-white">
                     Reliable Support
                   </p>
-
-                  <p className="mt-1 max-w-[120px] text-[11px] leading-5 text-gray-400">
-                    Dedicated customer
-                    support & service
-                  </p>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* RIGHT SIDE */}
+          {/* RIGHT */}
           <div className="flex w-full items-center justify-center px-4 py-6 lg:w-1/2 lg:px-8">
             <div className="w-full max-w-[440px] rounded-[24px] border border-white/15 bg-white/5 p-5 shadow-[0_0_40px_rgba(0,0,0,0.55)] backdrop-blur-2xl sm:p-6">
-              {/* Icon */}
               <div className="mb-4 flex justify-center">
                 <div className="flex h-16 w-16 items-center justify-center rounded-full border border-white/10 bg-[#0f2646]">
                   <FaUser className="text-2xl text-[#2d8cff]" />
                 </div>
               </div>
 
-              {/* Title */}
               <h2 className="text-center text-2xl font-medium text-white">
                 Welcome Back!
               </h2>
@@ -279,7 +332,6 @@ export default function LoginPage() {
 
               <div className="mx-auto mt-4 h-[3px] w-10 bg-[#1d8fff]" />
 
-              {/* VERIFIED MESSAGE */}
               {verified === "true" && (
                 <div className="mt-4 rounded-lg border border-green-500/50 bg-green-500/20 px-4 py-3 text-sm text-green-300">
                   Email verified
@@ -288,14 +340,12 @@ export default function LoginPage() {
                 </div>
               )}
 
-              {/* ERROR */}
               {error && (
                 <div className="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
                   ⚠ {error}
                 </div>
               )}
 
-              {/* FORM */}
               <form onSubmit={handleLogin}>
                 <div className="mt-5 space-y-3">
                   {/* EMAIL */}
@@ -361,10 +411,16 @@ export default function LoginPage() {
 
                 {/* OPTIONS */}
                 <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <label className="flex items-center gap-2 text-sm text-gray-300">
+                  <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-300">
                     <input
                       type="checkbox"
-                      className="accent-blue-500"
+                      checked={rememberMe}
+                      onChange={(e) =>
+                        setRememberMe(
+                          e.target.checked
+                        )
+                      }
+                      className="cursor-pointer accent-blue-500"
                     />
 
                     Remember me
@@ -377,13 +433,13 @@ export default function LoginPage() {
                         "/forgot"
                       )
                     }
-                    className="text-sm text-[#2d8cff] hover:underline"
+                    className="cursor-pointer text-sm text-[#2d8cff] hover:underline"
                   >
                     Forgot Password?
                   </button>
                 </div>
 
-                {/* LOGIN BUTTON */}
+                {/* LOGIN */}
                 <button
                   type="submit"
                   disabled={loading}
@@ -395,7 +451,7 @@ export default function LoginPage() {
                 </button>
               </form>
 
-              {/* Divider */}
+              {/* DIVIDER */}
               <div className="my-5 flex items-center">
                 <div className="h-px flex-1 bg-white/10" />
 
@@ -417,21 +473,6 @@ export default function LoginPage() {
                   <span>Register</span>
                 </button>
               </Link>
-
-              {/* Footer Text */}
-              <p className="mt-5 text-center text-sm text-gray-400">
-                New User?{" "}
-                <span
-                  onClick={() =>
-                    router.push(
-                      "/register"
-                    )
-                  }
-                  className="cursor-pointer text-[#2d8cff] hover:underline"
-                >
-                  Contact Administrator
-                </span>
-              </p>
             </div>
           </div>
         </div>
