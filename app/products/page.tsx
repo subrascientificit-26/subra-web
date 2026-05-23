@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
   ChevronRight,
@@ -33,6 +33,7 @@ export default function ProductsPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('All Categories');
 
   const loadProducts = async (showLoader = false) => {
     if (showLoader) {
@@ -127,12 +128,23 @@ export default function ProductsPage() {
     }
   };
 
+  const sidebarCategories = useMemo(() => {
+    const categories = products
+      .map((product) => product.category)
+      .filter((category) => typeof category === 'string' && category.trim() && category !== 'N/A');
+
+    return Array.from(new Set(categories)).sort((a, b) => a.localeCompare(b));
+  }, [products]);
+
   const filteredProducts = products.filter((product) => {
     const query = searchTerm.toLowerCase();
+    const matchesCategory =
+      selectedCategory === 'All Categories' || product.category === selectedCategory;
 
     return (
-      product.name.toLowerCase().includes(query) ||
-      product.casNo.toLowerCase().includes(query)
+      matchesCategory &&
+      (product.name.toLowerCase().includes(query) ||
+        product.casNo.toLowerCase().includes(query))
     );
   });
 
@@ -155,7 +167,7 @@ export default function ProductsPage() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm]);
+  }, [searchTerm, selectedCategory]);
 
   if (loading) {
     return (
@@ -183,7 +195,11 @@ export default function ProductsPage() {
             </div>
 
             <div className={`${sidebarOpen ? 'block' : 'hidden'} lg:block lg:sticky lg:top-5`}>
-              <ProductSidebar />
+              <ProductSidebar
+                categories={sidebarCategories}
+                selectedCategory={selectedCategory}
+                onSelectCategory={setSelectedCategory}
+              />
             </div>
 
             <div className="min-w-0">
