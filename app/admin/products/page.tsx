@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { FaEdit, FaTrash } from "react-icons/fa";
+import ConfirmDialog from "@/components/ConfirmDialog";
 
 export default function ProductsPage() {
   const [products, setProducts] = useState<any[]>([]);
@@ -31,6 +32,11 @@ export default function ProductsPage() {
   const [success, setSuccess] = useState("");
   const [errorId, setErrorId] = useState(0);
   const [successId, setSuccessId] = useState(0);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+
+  const filteredSubcategories = categoryId
+    ? subcategories.filter((sc: any) => sc.categoryId === parseInt(categoryId))
+    : subcategories;
 
   // LOAD PRODUCTS
   const loadProducts = async () => {
@@ -242,11 +248,15 @@ export default function ProductsPage() {
   };
 
   // DELETE
-  const handleDelete = async (id: number) => {
-    if (!confirm("Are you sure you want to delete this product?")) return;
+  const handleDelete = (id: number) => {
+    setConfirmDeleteId(id);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (confirmDeleteId === null) return;
 
     try {
-      const res = await fetch(`/api/products?id=${id}`, {
+      const res = await fetch(`/api/products?id=${confirmDeleteId}`, {
         method: "DELETE",
       });
 
@@ -254,13 +264,16 @@ export default function ProductsPage() {
 
       if (!res.ok) {
         showError(data.error || "Failed to delete");
+        setConfirmDeleteId(null);
         return;
       }
 
-      showSuccess("✓ Product deleted!");
+      showSuccess("Product deleted!");
+      setConfirmDeleteId(null);
       loadProducts();
     } catch (err: any) {
       showError(err.message || "Failed to delete");
+      setConfirmDeleteId(null);
     }
   };
 
@@ -284,6 +297,15 @@ export default function ProductsPage() {
             ✓ {success}
           </div>
         )}
+
+        <ConfirmDialog
+          open={confirmDeleteId !== null}
+          title="Delete product"
+          description="This will remove the product from the catalog. You can add it again later if needed."
+          confirmLabel="Delete"
+          onConfirm={handleConfirmDelete}
+          onCancel={() => setConfirmDeleteId(null)}
+        />
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {/* Form */}
@@ -386,14 +408,11 @@ export default function ProductsPage() {
                 className="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-white focus:outline-none focus:border-blue-500 text-sm"
               >
                 <option value="">Select Subcategory</option>
-                {categoryId && subcategories
-                  .filter((sc: any) => sc.categoryId === parseInt(categoryId))
-                  .map((sc: any) => (
-                    <option key={sc.id} value={sc.id}>
-                      {sc.name}
-                    </option>
-                  ))
-                }
+                {filteredSubcategories.map((sc: any) => (
+                  <option key={sc.id} value={sc.id}>
+                    {sc.name}
+                  </option>
+                ))}
               </select>
 
               {/* Specifications (dynamic) */}
@@ -584,7 +603,10 @@ export default function ProductsPage() {
                         </p>
                         <div className="flex flex-wrap items-center gap-2 text-xs">
                           <span className="bg-slate-700 px-2 py-1 rounded text-slate-300">
-                            {product.subCategory?.name || "N/A"}
+                            Category: {product.subCategory?.category?.name || "N/A"}
+                          </span>
+                          <span className="bg-slate-700 px-2 py-1 rounded text-slate-300">
+                            Subcategory: {product.subCategory?.name || "N/A"}
                           </span>
                           <span className="bg-slate-700 px-2 py-1 rounded text-slate-300">
                             ₹ {product.price}

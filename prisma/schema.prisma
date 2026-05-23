@@ -101,6 +101,7 @@ model Product {
   isInStock    Boolean @default(true)
   isBestSeller Boolean @default(false)
   isFeatured   Boolean @default(false)
+  isFavorite   Boolean @default(false)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

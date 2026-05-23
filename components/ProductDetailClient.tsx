@@ -26,6 +26,7 @@ interface Product {
   gallery: string[];
   category?: string;
   subCategory?: string;
+  isFavorite?: boolean;
   description?: string;
   longDescription?: string;
   specifications: Array<{
@@ -50,7 +51,12 @@ export default function ProductDetailClient({
   const [activeTab, setActiveTab] = useState(0);
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
-  const [isWishlisted, setIsWishlisted] = useState(false);
+  const [isWishlisted, setIsWishlisted] = useState(Boolean(product.isFavorite));
+  const [galleryImages, setGalleryImages] = useState<string[]>(
+    product.gallery?.length ? product.gallery : ['/Lab-test.jpg']
+  );
+
+  const DEFAULT_IMAGE = '/Lab-test.jpg';
 
   const scrollGallery = (direction: 'left' | 'right') => {
     const container = document.getElementById('gallery-thumbnails');
@@ -62,6 +68,38 @@ export default function ProductDetailClient({
         left: direction === 'left' ? -scrollAmount : scrollAmount,
         behavior: 'smooth',
       });
+    }
+  };
+
+  const handleImageError = (index: number) => {
+    setGalleryImages((current) =>
+      current.map((image, currentIndex) =>
+        currentIndex === index && image !== DEFAULT_IMAGE
+          ? DEFAULT_IMAGE
+          : image
+      )
+    );
+  };
+
+  const handleToggleFavorite = async () => {
+    const nextValue = !isWishlisted;
+    setIsWishlisted(nextValue);
+
+    try {
+      const res = await fetch('/api/products', {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ id: product.id, isFavorite: nextValue }),
+      });
+
+      if (!res.ok) {
+        throw new Error('Failed to update favorite');
+      }
+    } catch (error) {
+      setIsWishlisted(!nextValue);
+      console.log(error);
     }
   };
 
@@ -106,8 +144,9 @@ export default function ProductDetailClient({
 
               {/* Wishlist */}
               <button
-                onClick={() => setIsWishlisted(!isWishlisted)}
+                onClick={handleToggleFavorite}
                 className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-[#0f172a] border border-[#334155] flex items-center justify-center hover:bg-[#1e293b] transition"
+                aria-label={isWishlisted ? 'Remove from favorites' : 'Add to favorites'}
               >
                 <Heart
                   size={18}
@@ -123,9 +162,10 @@ export default function ProductDetailClient({
               <div className="h-[420px] md:h-[340px] sm:h-[260px] p-6 flex items-center justify-center">
 
                 <img
-                  src={product.gallery[selectedImage] || product.gallery[0] || '/uploads/placeholder.png'}
+                  src={galleryImages[selectedImage] || DEFAULT_IMAGE}
                   alt={product.name}
                   className="w-full h-full object-contain scale-110 transition duration-300"
+                  onError={() => handleImageError(selectedImage)}
                 />
               </div>
             </div>
@@ -146,7 +186,7 @@ export default function ProductDetailClient({
                 id="gallery-thumbnails"
                 className="flex gap-2 px-8 py-2 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
-                {product.gallery.map((image, index) => (
+                {galleryImages.map((image, index) => (
                   <button
                     key={index}
                     onClick={() => setSelectedImage(index)}
@@ -159,6 +199,7 @@ export default function ProductDetailClient({
                       src={image}
                       alt={`thumb-${index}`}
                       className="w-full h-full object-cover"
+                      onError={() => handleImageError(index)}
                     />
                   </button>
                 ))}

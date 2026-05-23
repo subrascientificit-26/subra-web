@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { FaEdit, FaTrash, FaImage } from "react-icons/fa";
+import ConfirmDialog from "@/components/ConfirmDialog";
 
 export default function SubCategoryPage() {
   const [subcategories, setSubcategories] = useState<any[]>([]);
@@ -18,6 +19,7 @@ export default function SubCategoryPage() {
   const [success, setSuccess] = useState("");
   const [errorId, setErrorId] = useState(0);
   const [successId, setSuccessId] = useState(0);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
 
   // LOAD SUBCATEGORIES
   const load = async () => {
@@ -153,9 +155,15 @@ export default function SubCategoryPage() {
   };
 
   // DELETE
-  const handleDelete = async (id: number) => {
+  const handleDelete = (id: number) => {
+    setConfirmDeleteId(id);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (confirmDeleteId === null) return;
+
     try {
-      const res = await fetch(`/api/subcategory?id=${id}`, {
+      const res = await fetch(`/api/subcategory?id=${confirmDeleteId}`, {
         method: "DELETE",
       });
 
@@ -163,13 +171,16 @@ export default function SubCategoryPage() {
 
       if (!res.ok) {
         showError(data.error || "Failed to delete");
+        setConfirmDeleteId(null);
         return;
       }
 
-      showSuccess("✓ Subcategory deleted!");
+      showSuccess("Subcategory deleted!");
+      setConfirmDeleteId(null);
       load();
     } catch (err: any) {
       showError(err.message || "Failed to delete");
+      setConfirmDeleteId(null);
     }
   };
 
@@ -193,6 +204,15 @@ export default function SubCategoryPage() {
             ✓ {success}
           </div>
         )}
+
+        <ConfirmDialog
+          open={confirmDeleteId !== null}
+          title="Delete subcategory"
+          description="Deleting this subcategory will remove it from the catalog until you add it again."
+          confirmLabel="Delete"
+          onConfirm={handleConfirmDelete}
+          onCancel={() => setConfirmDeleteId(null)}
+        />
 
         <div className="grid lg:grid-cols-3 gap-8">
           {/* Form */}

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Heart } from "lucide-react";
+import { useEffect, useState } from "react";
 
 interface ProductCardProps {
   id: string;
@@ -8,10 +9,14 @@ interface ProductCardProps {
   casNo: string;
   purity: string;
   packSize: string;
-  price: number;
+  price: number | null;
   inStock: boolean;
   image: string;
+  category?: string;
+  subCategory?: string;
 }
+
+const DEFAULT_IMAGE = "/Lab-test.jpg";
 
 export default function ProductCard({
   id,
@@ -22,66 +27,87 @@ export default function ProductCard({
   price,
   inStock,
   image,
+  category,
+  subCategory,
 }: ProductCardProps) {
+  const [imageSrc, setImageSrc] = useState(image || DEFAULT_IMAGE);
+
+  useEffect(() => {
+    setImageSrc(image || DEFAULT_IMAGE);
+  }, [image]);
+
+  const handleImageError = () => {
+    setImageSrc((current) =>
+      current === DEFAULT_IMAGE ? current : DEFAULT_IMAGE
+    );
+  };
+
   return (
     <div className="group relative flex h-full flex-col overflow-hidden rounded-lg border border-gray-700/50 bg-[#0f172a] transition-all duration-300 hover:border-blue-500/50 hover:shadow-lg hover:shadow-blue-900/30">
-
-      {/* Product Image */}
       <div className="relative h-32 overflow-hidden bg-gray-800">
         <Image
-          src={image || "/Lab-test.jpg"}
-          alt={name}
+          src={imageSrc}
+          alt={name || "Product image"}
           fill
           className="object-cover transition-transform duration-300 group-hover:scale-105"
+          onError={handleImageError}
         />
 
-        {/* Dark Overlay */}
-        <div className="absolute inset-0 bg-black/30 group-hover:bg-black/20 transition-all duration-300" />
+        <div className="absolute inset-0 bg-black/30 transition-all duration-300 group-hover:bg-black/20" />
 
-        {/* Favorite Icon */}
-        <button className="absolute right-1 top-1 rounded-full bg-black/30 p-1 text-white transition hover:bg-black/50 backdrop-blur-sm">
-          <Heart size={14} className="stroke-white fill-none" />
+        <button className="absolute right-1 top-1 rounded-full bg-black/30 p-1 text-white backdrop-blur-sm transition hover:bg-black/50">
+          <Heart size={14} className="fill-none stroke-white" />
         </button>
       </div>
 
-      {/* Content */}
       <div className="flex flex-1 flex-col p-2.5">
-
-        {/* Product Name */}
         <h3 className="mb-1.5 line-clamp-2 text-xs font-semibold text-white transition-colors duration-300 group-hover:text-blue-400">
-          {name}
+          {name || "Unnamed product"}
         </h3>
 
-        {/* Product Details */}
-        <div className="mb-1 space-y-0.5 text-[10px] text-gray-400 flex-1">
+        <div className="mb-1 flex flex-wrap gap-1">
+          {category && (
+            <span className="rounded border border-blue-500/40 bg-blue-500/10 px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-blue-200">
+              {category}
+            </span>
+          )}
+
+          {subCategory && (
+            <span className="rounded border border-slate-600 bg-slate-800 px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-slate-200">
+              {subCategory}
+            </span>
+          )}
+        </div>
+
+        <div className="mb-1 flex-1 space-y-0.5 text-[10px] text-gray-400">
           <p className="line-clamp-1">
-            <span className="text-gray-500">CAS No:</span> {casNo}
+            <span className="text-gray-500">CAS No:</span> {casNo || "N/A"}
           </p>
 
           <p className="line-clamp-1">
-            <span className="text-gray-500">Purity:</span> {purity}
+            <span className="text-gray-500">Purity:</span> {purity || "N/A"}
           </p>
 
           <p className="line-clamp-1">
-            <span className="text-gray-500">Pack Size:</span> {packSize}
+            <span className="text-gray-500">Pack Size:</span> {packSize || "N/A"}
           </p>
-          {/* Stock Badge */}
-          {inStock && (
+
+          {inStock ? (
             <div className="inline-flex w-fit items-center rounded-sm bg-green-600 px-1 py-[3px] text-[12px] font-medium leading-none text-white">
               In Stock
+            </div>
+          ) : (
+            <div className="inline-flex w-fit items-center rounded-sm bg-amber-700 px-1 py-[3px] text-[12px] font-medium leading-none text-white">
+              Out of Stock
             </div>
           )}
         </div>
 
-        {/* Bottom Section */}
         <div className="mt-auto flex items-center justify-between gap-1.5">
-
-          {/* Price */}
           <div className="text-xs font-bold text-blue-400">
-            ₹{price}
+            {price === null || Number.isNaN(price) ? "Price N/A" : `₹${price}`}
           </div>
 
-          {/* View Details Button */}
           <Link
             href={`/products/${id}`}
             className="rounded border border-blue-500 bg-transparent px-1.5 py-0.5 text-[10px] font-semibold text-blue-400 transition hover:bg-blue-500/10"

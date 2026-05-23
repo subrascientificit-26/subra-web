@@ -43,7 +43,9 @@ export default function AdminDashboard() {
   useEffect(() => {
     const fetchAdmin = async () => {
       try {
-        const token = localStorage.getItem("token");
+        const token =
+          localStorage.getItem("token") ||
+          sessionStorage.getItem("token");
 
         if (!token) {
           router.push("/login");
@@ -54,6 +56,7 @@ export default function AdminDashboard() {
           headers: {
             Authorization: `Bearer ${token}`,
           },
+          credentials: "include",
         });
 
         if (!res.ok) {

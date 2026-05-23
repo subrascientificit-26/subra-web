@@ -129,11 +129,12 @@ export default async function ProductDetailPage({
       product.safetyInfo || "",
 
     category:
-    product.subCategory?.category?.name ||
-    'N/A',
+      product.subCategory?.category?.name || "N/A",
 
     subCategory:
       product.subCategory?.name ?? "",
+
+    isFavorite: Boolean(product.isFavorite),
 
     gallery: product.images.map(
       (img) => img.imageUrl

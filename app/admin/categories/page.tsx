@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { FaEdit, FaTrash, FaImage } from "react-icons/fa";
+import ConfirmDialog from "@/components/ConfirmDialog";
 
 export default function CategoryPage() {
   const [categories, setCategories] = useState<any[]>([]);
@@ -15,6 +16,7 @@ export default function CategoryPage() {
   const [success, setSuccess] = useState("");
   const [errorId, setErrorId] = useState(0);
   const [successId, setSuccessId] = useState(0);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
 
   const load = async () => {
     try {
@@ -127,9 +129,15 @@ export default function CategoryPage() {
     setImagePreview(cat.image || null);
   };
 
-  const handleDelete = async (id: number) => {
+  const handleDelete = (id: number) => {
+    setConfirmDeleteId(id);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (confirmDeleteId === null) return;
+
     try {
-      const res = await fetch(`/api/category?id=${id}`, {
+      const res = await fetch(`/api/category?id=${confirmDeleteId}`, {
         method: "DELETE",
       });
 
@@ -137,13 +145,16 @@ export default function CategoryPage() {
 
       if (!res.ok) {
         showError(data.error || "Failed to delete");
+        setConfirmDeleteId(null);
         return;
       }
 
-      showSuccess("✓ Category deleted!");
+      showSuccess("Category deleted!");
+      setConfirmDeleteId(null);
       load();
     } catch (err: any) {
       showError(err.message || "Failed to delete");
+      setConfirmDeleteId(null);
     }
   };
 
@@ -167,6 +178,15 @@ export default function CategoryPage() {
             ✓ {success}
           </div>
         )}
+
+        <ConfirmDialog
+          open={confirmDeleteId !== null}
+          title="Delete category"
+          description="This action will remove the category. You can still recreate it later if needed."
+          confirmLabel="Delete"
+          onConfirm={handleConfirmDelete}
+          onCancel={() => setConfirmDeleteId(null)}
+        />
 
         <div className="grid lg:grid-cols-3 gap-8">
           {/* Form */}
