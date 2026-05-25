@@ -200,18 +200,14 @@ model ProductPackSize {
 }
 
 model Enquiry {
-  id               Int      @id @default(autoincrement())
-
-  fullName         String
-  companyName      String
-  email            String
-  phoneNumber      String
-
-  subject          String
-  productCategory  String?
-  message          String
-
-  fileUrl          String?
-
-  createdAt        DateTime @default(now())
+  id              Int      @id @default(autoincrement())
+  fullName        String
+  companyName     String
+  email           String
+  phoneNumber     String
+  subject         String
+  productCategory String?
+  message         String
+  fileUrl         String?
+  createdAt       DateTime @default(now())
 }

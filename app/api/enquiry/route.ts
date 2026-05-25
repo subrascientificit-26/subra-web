@@ -1,5 +1,5 @@
-import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
 
 export async function POST(req: Request) {
@@ -16,10 +16,7 @@ export async function POST(req: Request) {
       message,
     } = body;
 
-    // =========================
-    // SAVE TO DATABASE
-    // =========================
-
+    // CREATE NEW ENQUIRY
     const enquiry = await prisma.enquiry.create({
       data: {
         fullName,
@@ -32,10 +29,7 @@ export async function POST(req: Request) {
       },
     });
 
-    // =========================
-    // MAIL TRANSPORTER
-    // =========================
-
+    // MAIL CONFIG
     const transporter = nodemailer.createTransport({
       service: 'gmail',
 
@@ -45,102 +39,112 @@ export async function POST(req: Request) {
       },
     });
 
-    // =========================
-    // SEND MAIL TO ADMIN
-    // =========================
-
+    // ADMIN MAIL
     await transporter.sendMail({
       from: process.env.EMAIL_USER,
-
       to: process.env.ADMIN_EMAIL,
-
       subject: `New Enquiry - ${subject}`,
 
       html: `
-        <div style="font-family: Arial; padding:20px;">
-          <h2>New Enquiry Received</h2>
+<div style="background:#f4f7fb;padding:40px 20px;font-family:Arial,sans-serif;">
+  <div style="max-width:650px;margin:auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e5e7eb;">
 
-          <p><strong>Name:</strong> ${fullName}</p>
+    <div style="background:linear-gradient(135deg,#0f172a,#1e3a8a);padding:30px;text-align:center;">
+      <h1 style="color:#ffffff;margin:0;font-size:28px;">
+        New Enquiry Received
+      </h1>
 
-          <p><strong>Company:</strong> ${companyName}</p>
+      <p style="color:#cbd5e1;margin-top:10px;font-size:14px;">
+        SUBRA Scientific Catalogue
+      </p>
+    </div>
 
-          <p><strong>Email:</strong> ${email}</p>
+    <div style="padding:30px;">
 
-          <p><strong>Phone:</strong> ${phoneNumber}</p>
+      <p><b>Name:</b> ${fullName}</p>
+      <p><b>Company:</b> ${companyName}</p>
+      <p><b>Email:</b> ${email}</p>
+      <p><b>Phone:</b> ${phoneNumber}</p>
+      <p><b>Subject:</b> ${subject}</p>
+      <p><b>Product:</b> ${productCategory}</p>
 
-          <p><strong>Subject:</strong> ${subject}</p>
+      <div style="margin-top:20px;padding:20px;background:#f8fafc;border-radius:12px;">
+        <h3>Message</h3>
 
-          <p><strong>Product:</strong> ${productCategory}</p>
+        <p>${message}</p>
+      </div>
+    </div>
 
-          <p><strong>Message:</strong></p>
-
-          <p>${message}</p>
-        </div>
-      `,
+  </div>
+</div>
+`,
     });
 
-    // =========================
-    // SEND CONFIRMATION TO USER
-    // =========================
-
+    // USER MAIL
     await transporter.sendMail({
       from: process.env.EMAIL_USER,
-
       to: email,
-
       subject: 'Your enquiry has been received',
 
       html: `
-        <div style="font-family: Arial; padding:20px;">
-          <h2>Hello ${fullName},</h2>
+<div style="background:#f4f7fb;padding:40px 20px;font-family:Arial,sans-serif;">
+  <div style="max-width:650px;margin:auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e5e7eb;">
 
-          <p>
-            Thank you for contacting us.
-          </p>
+    <div style="background:linear-gradient(135deg,#2563eb,#1d4ed8);padding:35px;text-align:center;">
+      <h1 style="color:#ffffff;margin:0;font-size:30px;">
+        Thank You
+      </h1>
 
-          <p>
-            We have received your enquiry successfully.
-          </p>
+      <p style="color:#dbeafe;margin-top:10px;font-size:15px;">
+        Your enquiry has been received successfully
+      </p>
+    </div>
 
-          <p>
-            Our team will contact you shortly.
-          </p>
+    <div style="padding:35px;">
 
-          <br/>
+      <p>Hello <b>${fullName}</b>,</p>
 
-          <div style="background:#f5f5f5;padding:15px;border-radius:8px;">
-            <p><strong>Subject:</strong> ${subject}</p>
+      <p>
+        Thank you for contacting
+        <b>SUBRA Scientific Catalogue</b>.
+      </p>
 
-            <p><strong>Message:</strong> ${message}</p>
-          </div>
+      <p>
+        We received your enquiry regarding
+        <b>${subject}</b>.
+      </p>
 
-          <br/>
+      <div style="margin:30px 0;padding:20px;border-radius:14px;background:#eff6ff;border:1px solid #bfdbfe;">
+        <p style="margin:0;color:#1e3a8a;font-weight:bold;">
+          Our team will contact you shortly.
+        </p>
+      </div>
 
-          <p>
-            Regards,
-            <br/>
-            SUBRA Scientific Team
-          </p>
-        </div>
-      `,
+      <p>Regards,</p>
+
+      <p style="color:#2563eb;font-weight:bold;">
+        SUBRA Scientific Team
+      </p>
+    </div>
+
+  </div>
+</div>
+`,
     });
-
-    // =========================
-    // RESPONSE
-    // =========================
 
     return NextResponse.json({
       success: true,
       message: 'Enquiry submitted successfully',
-      enquiry,
+      data: enquiry,
     });
+
   } catch (error) {
     console.log(error);
 
     return NextResponse.json(
       {
         success: false,
-        message: 'Something went wrong',
+        message: 'Internal server error',
       },
       {
         status: 500,

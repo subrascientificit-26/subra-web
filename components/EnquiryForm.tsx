@@ -16,6 +16,8 @@ export default function EnquiryForm() {
 
   const [fileName, setFileName] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [successMessage, setSuccessMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
 
   const handleInputChange = (
     e: React.ChangeEvent<
@@ -30,78 +32,65 @@ export default function EnquiryForm() {
     }));
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
     if (e.target.files && e.target.files[0]) {
       setFileName(e.target.files[0].name);
     }
   };
-const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
 
-  try {
-    setIsSubmitting(true);
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
 
-    const res = await fetch('/api/enquiry', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(formData),
-    });
+    try {
+      setIsSubmitting(true);
 
-    const data = await res.json();
+      setSuccessMessage('');
 
-    if (!res.ok) {
-      throw new Error(data.message);
+      setErrorMessage('');
+
+      const response = await fetch('/api/enquiry', {
+        method: 'POST',
+
+        headers: {
+          'Content-Type': 'application/json',
+        },
+
+        body: JSON.stringify(formData),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        setErrorMessage(
+          data.message || 'Something went wrong'
+        );
+
+        return;
+      }
+
+      setSuccessMessage(data.message);
+
+      setFormData({
+        fullName: '',
+        companyName: '',
+        email: '',
+        phoneNumber: '',
+        subject: '',
+        productCategory: '',
+        message: '',
+      });
+
+      setFileName(null);
+    } catch (error) {
+      console.log(error);
+
+      setErrorMessage('Failed to submit enquiry');
+    } finally {
+      setIsSubmitting(false);
     }
-
-    alert('Enquiry submitted successfully');
-
-    setFormData({
-      fullName: '',
-      companyName: '',
-      email: '',
-      phoneNumber: '',
-      subject: '',
-      productCategory: '',
-      message: '',
-    });
-
-    setFileName(null);
-
-  } catch (error) {
-    console.log(error);
-
-    alert('Failed to submit enquiry');
-  } finally {
-    setIsSubmitting(false);
-  }
-};
-  // const handleSubmit = async (e: React.FormEvent) => {
-  //   e.preventDefault();
-
-  //   setIsSubmitting(true);
-
-  //   setTimeout(() => {
-  //     setIsSubmitting(false);
-
-  //     alert(
-  //       'Thank you! Your enquiry has been submitted successfully.'
-  //     );
-
-  //     setFormData({
-  //       fullName: '',
-  //       companyName: '',
-  //       email: '',
-  //       phoneNumber: '',
-  //       subject: '',
-  //       productCategory: '',
-  //       message: '',
-  //     });
-
-  //     setFileName(null);
-  //   }, 1500);
-  // };
+  };
 
   const handleReset = () => {
     setFormData({
@@ -115,6 +104,10 @@ const handleSubmit = async (e: React.FormEvent) => {
     });
 
     setFileName(null);
+
+    setSuccessMessage('');
+
+    setErrorMessage('');
   };
 
   return (
@@ -131,19 +124,38 @@ const handleSubmit = async (e: React.FormEvent) => {
           </h2>
 
           <p className="text-sm text-slate-400 mt-1">
-            Fill in your requirements and our team will contact you shortly.
+            Fill in your requirements and our team will
+            contact you shortly.
           </p>
         </div>
       </div>
 
       {/* Form */}
-      <form onSubmit={handleSubmit} className="space-y-5">
+      <form
+        onSubmit={handleSubmit}
+        className="space-y-5"
+      >
+        {/* SUCCESS MESSAGE */}
+        {successMessage && (
+          <div className="rounded-xl border border-green-500/30 bg-green-500/10 px-4 py-3 text-sm text-green-400">
+            {successMessage}
+          </div>
+        )}
+
+        {/* ERROR MESSAGE */}
+        {errorMessage && (
+          <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+            {errorMessage}
+          </div>
+        )}
+
         {/* Row 1 */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Full Name */}
           <div>
             <label className="block text-sm font-medium text-slate-200 mb-2">
-              Full Name <span className="text-red-500">*</span>
+              Full Name{' '}
+              <span className="text-red-500">*</span>
             </label>
 
             <input
@@ -181,7 +193,8 @@ const handleSubmit = async (e: React.FormEvent) => {
           {/* Email */}
           <div>
             <label className="block text-sm font-medium text-slate-200 mb-2">
-              Email Address <span className="text-red-500">*</span>
+              Email Address{' '}
+              <span className="text-red-500">*</span>
             </label>
 
             <input
@@ -198,7 +211,8 @@ const handleSubmit = async (e: React.FormEvent) => {
           {/* Phone */}
           <div>
             <label className="block text-sm font-medium text-slate-200 mb-2">
-              Phone Number <span className="text-red-500">*</span>
+              Phone Number{' '}
+              <span className="text-red-500">*</span>
             </label>
 
             <div className="flex gap-2">
@@ -228,7 +242,8 @@ const handleSubmit = async (e: React.FormEvent) => {
           {/* Subject */}
           <div>
             <label className="block text-sm font-medium text-slate-200 mb-2">
-              Subject <span className="text-red-500">*</span>
+              Subject{' '}
+              <span className="text-red-500">*</span>
             </label>
 
             <select
@@ -238,14 +253,30 @@ const handleSubmit = async (e: React.FormEvent) => {
               required
               className="w-full px-4 py-2.5 rounded-xl bg-slate-900/70 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition"
             >
-              <option value="">Select enquiry subject</option>
-              <option value="product-inquiry">Product Inquiry</option>
-              <option value="bulk-order">Bulk Order</option>
-              <option value="price-quote">Price Quote</option>
+              <option value="">
+                Select enquiry subject
+              </option>
+
+              <option value="product-inquiry">
+                Product Inquiry
+              </option>
+
+              <option value="bulk-order">
+                Bulk Order
+              </option>
+
+              <option value="price-quote">
+                Price Quote
+              </option>
+
               <option value="technical-support">
                 Technical Support
               </option>
-              <option value="custom-product">Custom Product</option>
+
+              <option value="custom-product">
+                Custom Product
+              </option>
+
               <option value="other">Other</option>
             </select>
           </div>
@@ -321,7 +352,9 @@ const handleSubmit = async (e: React.FormEvent) => {
           >
             <Send size={16} />
 
-            {isSubmitting ? 'Sending...' : 'Send Enquiry'}
+            {isSubmitting
+              ? 'Sending...'
+              : 'Send Enquiry'}
           </button>
 
           <button
@@ -336,14 +369,17 @@ const handleSubmit = async (e: React.FormEvent) => {
 
         {/* Privacy */}
         <div className="flex items-start gap-2 pt-4 border-t border-slate-800">
-          <span className="text-blue-400 text-sm">ℹ</span>
+          <span className="text-blue-400 text-sm">
+            ℹ
+          </span>
 
           <p className="text-sm text-slate-400">
-            Your information is secure and will only be used to
-            respond to your enquiry.
+            Your information is secure and will only
+            be used to respond to your enquiry.
           </p>
         </div>
       </form>
     </div>
   );
 }
+
