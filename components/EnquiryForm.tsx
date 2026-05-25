@@ -1,11 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { Mail, Phone, FileUp } from 'lucide-react';
+import { Mail, FileUp, Send, RotateCcw } from 'lucide-react';
 
 export default function EnquiryForm() {
   const [formData, setFormData] = useState({
     fullName: '',
+    companyName: '',
     email: '',
     phoneNumber: '',
     subject: '',
@@ -22,6 +23,7 @@ export default function EnquiryForm() {
     >
   ) => {
     const { name, value } = e.target;
+
     setFormData((prev) => ({
       ...prev,
       [name]: value,
@@ -33,55 +35,117 @@ export default function EnquiryForm() {
       setFileName(e.target.files[0].name);
     }
   };
+const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  try {
     setIsSubmitting(true);
 
-    // Simulate submission
-    setTimeout(() => {
-      setIsSubmitting(false);
-      alert('Thank you! Your enquiry has been submitted. We will get back to you shortly.');
-      setFormData({
-        fullName: '',
-        email: '',
-        phoneNumber: '',
-        subject: '',
-        productCategory: '',
-        message: '',
-      });
-      setFileName(null);
-    }, 1500);
-  };
+    const res = await fetch('/api/enquiry', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(formData),
+    });
 
-  const handleReset = () => {
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data.message);
+    }
+
+    alert('Enquiry submitted successfully');
+
     setFormData({
       fullName: '',
+      companyName: '',
       email: '',
       phoneNumber: '',
       subject: '',
       productCategory: '',
       message: '',
     });
+
+    setFileName(null);
+
+  } catch (error) {
+    console.log(error);
+
+    alert('Failed to submit enquiry');
+  } finally {
+    setIsSubmitting(false);
+  }
+};
+  // const handleSubmit = async (e: React.FormEvent) => {
+  //   e.preventDefault();
+
+  //   setIsSubmitting(true);
+
+  //   setTimeout(() => {
+  //     setIsSubmitting(false);
+
+  //     alert(
+  //       'Thank you! Your enquiry has been submitted successfully.'
+  //     );
+
+  //     setFormData({
+  //       fullName: '',
+  //       companyName: '',
+  //       email: '',
+  //       phoneNumber: '',
+  //       subject: '',
+  //       productCategory: '',
+  //       message: '',
+  //     });
+
+  //     setFileName(null);
+  //   }, 1500);
+  // };
+
+  const handleReset = () => {
+    setFormData({
+      fullName: '',
+      companyName: '',
+      email: '',
+      phoneNumber: '',
+      subject: '',
+      productCategory: '',
+      message: '',
+    });
+
     setFileName(null);
   };
 
   return (
-    <div className="bg-slate-900 border border-gray-700 rounded-lg p-8">
+    <div className="w-full">
+      {/* Header */}
       <div className="flex items-center gap-3 mb-6">
-        <div className="p-2 bg-blue-600 rounded-lg">
-          <Mail size={20} className="text-white" />
+        <div className="w-11 h-11 rounded-xl bg-blue-600/15 border border-blue-500/20 flex items-center justify-center">
+          <Mail className="text-blue-400" size={20} />
         </div>
-        <h2 className="text-2xl font-bold text-white">Send an Enquiry</h2>
+
+        <div>
+          <h2 className="text-2xl font-bold text-white">
+            Send an Enquiry
+          </h2>
+
+          <p className="text-sm text-slate-400 mt-1">
+            Fill in your requirements and our team will contact you shortly.
+          </p>
+        </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Full Name and Company */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {/* Form */}
+      <form onSubmit={handleSubmit} className="space-y-5">
+        {/* Row 1 */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* Full Name */}
           <div>
-            <label className="block text-sm font-semibold text-white mb-2">
+            <label className="block text-sm font-medium text-slate-200 mb-2">
               Full Name <span className="text-red-500">*</span>
             </label>
+
             <input
               type="text"
               name="fullName"
@@ -89,29 +153,37 @@ export default function EnquiryForm() {
               onChange={handleInputChange}
               placeholder="Enter your full name"
               required
-              className="w-full px-4 py-3 bg-slate-800 border border-gray-700 rounded-lg text-white placeholder:text-gray-500 focus:outline-none focus:border-blue-500 transition"
+              className="w-full px-4 py-2.5 rounded-xl bg-slate-900/70 border border-slate-700 text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition"
             />
           </div>
 
+          {/* Company */}
           <div>
-            <label className="block text-sm font-semibold text-white mb-2">
-              Company / Organization <span className="text-red-500">*</span>
+            <label className="block text-sm font-medium text-slate-200 mb-2">
+              Company / Organization{' '}
+              <span className="text-red-500">*</span>
             </label>
+
             <input
               type="text"
+              name="companyName"
+              value={formData.companyName}
+              onChange={handleInputChange}
               placeholder="Enter company name"
               required
-              className="w-full px-4 py-3 bg-slate-800 border border-gray-700 rounded-lg text-white placeholder:text-gray-500 focus:outline-none focus:border-blue-500 transition"
+              className="w-full px-4 py-2.5 rounded-xl bg-slate-900/70 border border-slate-700 text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition"
             />
           </div>
         </div>
 
-        {/* Email and Phone */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Row 2 */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* Email */}
           <div>
-            <label className="block text-sm font-semibold text-white mb-2">
+            <label className="block text-sm font-medium text-slate-200 mb-2">
               Email Address <span className="text-red-500">*</span>
             </label>
+
             <input
               type="email"
               name="email"
@@ -119,22 +191,25 @@ export default function EnquiryForm() {
               onChange={handleInputChange}
               placeholder="Enter email address"
               required
-              className="w-full px-4 py-3 bg-slate-800 border border-gray-700 rounded-lg text-white placeholder:text-gray-500 focus:outline-none focus:border-blue-500 transition"
+              className="w-full px-4 py-2.5 rounded-xl bg-slate-900/70 border border-slate-700 text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition"
             />
           </div>
 
+          {/* Phone */}
           <div>
-            <label className="block text-sm font-semibold text-white mb-2">
+            <label className="block text-sm font-medium text-slate-200 mb-2">
               Phone Number <span className="text-red-500">*</span>
             </label>
+
             <div className="flex gap-2">
-              <div className="flex items-center px-3 bg-slate-800 border border-gray-700 rounded-lg">
-                <select className="bg-slate-800 text-white text-sm focus:outline-none py-3">
+              <div className="px-3 rounded-xl bg-slate-900/70 border border-slate-700 flex items-center">
+                <select className="bg-transparent text-white text-sm outline-none py-2">
                   <option>🇮🇳 +91</option>
                   <option>🇺🇸 +1</option>
                   <option>🇬🇧 +44</option>
                 </select>
               </div>
+
               <input
                 type="tel"
                 name="phoneNumber"
@@ -142,111 +217,130 @@ export default function EnquiryForm() {
                 onChange={handleInputChange}
                 placeholder="Enter phone number"
                 required
-                className="flex-1 px-4 py-3 bg-slate-800 border border-gray-700 rounded-lg text-white placeholder:text-gray-500 focus:outline-none focus:border-blue-500 transition"
+                className="flex-1 px-4 py-2.5 rounded-xl bg-slate-900/70 border border-slate-700 text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition"
               />
             </div>
           </div>
         </div>
 
-        {/* Subject and Product Category */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Row 3 */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* Subject */}
           <div>
-            <label className="block text-sm font-semibold text-white mb-2">
+            <label className="block text-sm font-medium text-slate-200 mb-2">
               Subject <span className="text-red-500">*</span>
             </label>
+
             <select
               name="subject"
               value={formData.subject}
               onChange={handleInputChange}
               required
-              className="w-full px-4 py-3 bg-slate-800 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-blue-500 transition"
+              className="w-full px-4 py-2.5 rounded-xl bg-slate-900/70 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition"
             >
               <option value="">Select enquiry subject</option>
               <option value="product-inquiry">Product Inquiry</option>
               <option value="bulk-order">Bulk Order</option>
               <option value="price-quote">Price Quote</option>
-              <option value="technical-support">Technical Support</option>
+              <option value="technical-support">
+                Technical Support
+              </option>
               <option value="custom-product">Custom Product</option>
               <option value="other">Other</option>
             </select>
           </div>
 
+          {/* Product */}
           <div>
-            <label className="block text-sm font-semibold text-white mb-2">
+            <label className="block text-sm font-medium text-slate-200 mb-2">
               Product / Category
             </label>
+
             <input
               type="text"
               name="productCategory"
               value={formData.productCategory}
               onChange={handleInputChange}
-              placeholder="Search product or select category"
-              className="w-full px-4 py-3 bg-slate-800 border border-gray-700 rounded-lg text-white placeholder:text-gray-500 focus:outline-none focus:border-blue-500 transition"
+              placeholder="Search product or category"
+              className="w-full px-4 py-2.5 rounded-xl bg-slate-900/70 border border-slate-700 text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition"
             />
           </div>
         </div>
 
         {/* Message */}
         <div>
-          <label className="block text-sm font-semibold text-white mb-2">
-            Your Message / Requirements <span className="text-red-500">*</span>
+          <label className="block text-sm font-medium text-slate-200 mb-2">
+            Your Message / Requirements{' '}
+            <span className="text-red-500">*</span>
           </label>
+
           <textarea
             name="message"
             value={formData.message}
             onChange={handleInputChange}
             placeholder="Please describe your requirements in detail..."
             required
-            rows={5}
-            className="w-full px-4 py-3 bg-slate-800 border border-gray-700 rounded-lg text-white placeholder:text-gray-500 focus:outline-none focus:border-blue-500 transition resize-none"
+            rows={4}
+            className="w-full px-4 py-3 rounded-xl bg-slate-900/70 border border-slate-700 text-white placeholder:text-slate-500 resize-none focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition"
           />
         </div>
 
         {/* File Upload */}
         <div>
-          <label className="flex items-center gap-3 text-sm font-semibold text-white mb-3">
-            <FileUp size={18} />
+          <label className="flex items-center gap-2 text-sm font-medium text-slate-200 mb-3">
+            <FileUp size={16} />
             Upload File (Optional)
           </label>
-          <label className="flex items-center justify-between px-4 py-3 bg-slate-800 border border-gray-700 rounded-lg cursor-pointer hover:border-blue-500 transition">
-            <span className="text-gray-400 text-sm">
-              {fileName ? fileName : 'Upload SDS, Specifications or any other file (Max. 5MB)'}
+
+          <label className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-slate-900/70 border border-slate-700 cursor-pointer hover:border-blue-500 transition">
+            <span className="text-sm text-slate-400 truncate">
+              {fileName
+                ? fileName
+                : 'Upload SDS, specifications or any supporting file'}
             </span>
-            <span className="text-blue-500 font-semibold text-sm hover:text-blue-400">Choose File</span>
+
+            <span className="text-sm text-blue-400 font-medium whitespace-nowrap">
+              Choose File
+            </span>
+
             <input
               type="file"
-              onChange={handleFileChange}
               className="hidden"
-              accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.png"
+              onChange={handleFileChange}
+              accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"
             />
           </label>
         </div>
 
         {/* Buttons */}
-        <div className="flex gap-4 pt-4">
+        <div className="flex flex-col sm:flex-row gap-4 pt-2">
           <button
             type="submit"
             disabled={isSubmitting}
-            className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="flex-1 h-11 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
-            <span>✈️</span>
+            <Send size={16} />
+
             {isSubmitting ? 'Sending...' : 'Send Enquiry'}
           </button>
+
           <button
             type="button"
             onClick={handleReset}
-            className="flex-1 bg-slate-700 hover:bg-slate-600 text-white font-semibold py-3 rounded-lg transition flex items-center justify-center gap-2"
+            className="flex-1 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold transition flex items-center justify-center gap-2"
           >
-            <span>🔄</span>
+            <RotateCcw size={16} />
             Reset
           </button>
         </div>
 
-        {/* Privacy Notice */}
-        <div className="flex gap-2 pt-4 border-t border-gray-700">
-          <div className="flex-shrink-0 text-blue-500 pt-1">ℹ️</div>
-          <p className="text-sm text-gray-400">
-            Your information is safe with us. We respect your privacy.
+        {/* Privacy */}
+        <div className="flex items-start gap-2 pt-4 border-t border-slate-800">
+          <span className="text-blue-400 text-sm">ℹ</span>
+
+          <p className="text-sm text-slate-400">
+            Your information is secure and will only be used to
+            respond to your enquiry.
           </p>
         </div>
       </form>

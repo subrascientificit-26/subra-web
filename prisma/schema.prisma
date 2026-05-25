@@ -199,4 +199,19 @@ model ProductPackSize {
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 }
 
+model Enquiry {
+  id               Int      @id @default(autoincrement())
 
+  fullName         String
+  companyName      String
+  email            String
+  phoneNumber      String
+
+  subject          String
+  productCategory  String?
+  message          String
+
+  fileUrl          String?
+
+  createdAt        DateTime @default(now())
+}

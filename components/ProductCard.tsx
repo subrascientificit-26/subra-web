@@ -14,9 +14,10 @@ interface ProductCardProps {
   image: string;
   category?: string;
   subCategory?: string;
+  onFavoriteToggle?: () => void;
 }
 
-const DEFAULT_IMAGE = "/Lab-test.jpg";
+const DEFAULT_IMAGE = "/noimage.jpg";
 
 export default function ProductCard({
   id,

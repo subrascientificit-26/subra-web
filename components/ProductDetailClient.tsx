@@ -53,10 +53,10 @@ export default function ProductDetailClient({
   const [quantity, setQuantity] = useState(1);
   const [isWishlisted, setIsWishlisted] = useState(Boolean(product.isFavorite));
   const [galleryImages, setGalleryImages] = useState<string[]>(
-    product.gallery?.length ? product.gallery : ['/Lab-test.jpg']
+    product.gallery?.length ? product.gallery : ['/noimage.jpg']
   );
 
-  const DEFAULT_IMAGE = '/Lab-test.jpg';
+  const DEFAULT_IMAGE = '/noimage.jpg';
 
   const scrollGallery = (direction: 'left' | 'right') => {
     const container = document.getElementById('gallery-thumbnails');

@@ -19,7 +19,7 @@ import ProductSidebar from '@/components/ProductSidebar';
 import ProductCard from '@/components/ProductCard';
 
 const ITEMS_PER_PAGE = 10;
-const DEFAULT_IMAGE = '/Lab-test.jpg';
+const DEFAULT_IMAGE = '/noimage.jpg';
 
 export default function ProductsPage() {
   const [products, setProducts] = useState<any[]>([]);
@@ -51,7 +51,7 @@ export default function ProductsPage() {
       const formattedProducts = (Array.isArray(data) ? data : []).map((product: any) => {
         const imageUrl =
           typeof product.images?.[0]?.imageUrl === 'string' &&
-          product.images[0].imageUrl.trim().length > 0
+            product.images[0].imageUrl.trim().length > 0
             ? product.images[0].imageUrl
             : DEFAULT_IMAGE;
 
@@ -284,22 +284,20 @@ export default function ProductsPage() {
 
                   <button
                     onClick={() => setViewMode('grid')}
-                    className={`rounded p-2 transition ${
-                      viewMode === 'grid'
+                    className={`rounded p-2 transition ${viewMode === 'grid'
                         ? 'bg-blue-600 text-white'
                         : 'bg-gray-900/50 text-gray-400'
-                    }`}
+                      }`}
                   >
                     <Grid3x3 size={18} />
                   </button>
 
                   <button
                     onClick={() => setViewMode('list')}
-                    className={`rounded p-2 transition ${
-                      viewMode === 'list'
+                    className={`rounded p-2 transition ${viewMode === 'list'
                         ? 'bg-blue-600 text-white'
                         : 'bg-gray-900/50 text-gray-400'
-                    }`}
+                      }`}
                   >
                     <List size={18} />
                   </button>
@@ -322,16 +320,18 @@ export default function ProductsPage() {
               </div>
 
               <div
-                className={`mb-8 grid gap-4 ${
-                  viewMode === 'grid'
+                className={`mb-8 grid gap-4 ${viewMode === 'grid'
                     ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5'
                     : 'grid-cols-1'
-                }`}
+                  }`}
               >
                 {paginatedProducts.map((product) => (
                   <ProductCard
                     key={product.id}
                     {...product}
+                    onFavoriteToggle={async () => {
+                      await loadProducts();
+                    }}
                   />
                 ))}
               </div>
@@ -350,11 +350,10 @@ export default function ProductsPage() {
                     <button
                       key={page}
                       onClick={() => setCurrentPage(page)}
-                      className={`rounded px-3 py-2 text-sm ${
-                        currentPage === page
+                      className={`rounded px-3 py-2 text-sm ${currentPage === page
                           ? 'bg-blue-600 text-white'
                           : 'border border-gray-700 text-gray-300'
-                      }`}
+                        }`}
                     >
                       {page}
                     </button>
