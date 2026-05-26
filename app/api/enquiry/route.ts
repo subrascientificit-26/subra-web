@@ -2,6 +2,42 @@ import { prisma } from '@/lib/prisma';
 import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
 
+export async function GET(req: Request) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const limitParam = searchParams.get('limit');
+
+    const enquiries = await prisma.enquiry.findMany({
+      orderBy: { createdAt: 'desc' },
+      take: limitParam === null ? undefined : Number.parseInt(limitParam, 10) || 4,
+    });
+
+    const mapped = enquiries.map((enquiry) => ({
+      id: `ENQ-${String(enquiry.id).padStart(5, '0')}`,
+      title: enquiry.subject || 'Enquiry',
+      date: new Date(enquiry.createdAt).toLocaleDateString('en-IN'),
+      status: 'Completed',
+      icon: '📩',
+      fullName: enquiry.fullName,
+      companyName: enquiry.companyName,
+      email: enquiry.email,
+      phoneNumber: enquiry.phoneNumber,
+      productCategory: enquiry.productCategory,
+      message: enquiry.message,
+      createdAt: enquiry.createdAt.toISOString(),
+    }));
+
+    return NextResponse.json(mapped);
+  } catch (error) {
+    console.error('Failed to fetch enquiries:', error);
+
+    return NextResponse.json(
+      { success: false, message: 'Failed to fetch enquiries' },
+      { status: 500 }
+    );
+  }
+}
+
 export async function POST(req: Request) {
   try {
     const body = await req.json();
@@ -16,7 +52,6 @@ export async function POST(req: Request) {
       message,
     } = body;
 
-    // CREATE NEW ENQUIRY
     const enquiry = await prisma.enquiry.create({
       data: {
         fullName,
@@ -29,22 +64,18 @@ export async function POST(req: Request) {
       },
     });
 
-    // MAIL CONFIG
     const transporter = nodemailer.createTransport({
       service: 'gmail',
-
       auth: {
         user: process.env.EMAIL_USER,
         pass: process.env.EMAIL_PASS,
       },
     });
 
-    // ADMIN MAIL
     await transporter.sendMail({
       from: process.env.EMAIL_USER,
       to: process.env.ADMIN_EMAIL,
       subject: `New Enquiry - ${subject}`,
-
       html: `
 <div style="background:#f4f7fb;padding:40px 20px;font-family:Arial,sans-serif;">
   <div style="max-width:650px;margin:auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e5e7eb;">
@@ -80,12 +111,10 @@ export async function POST(req: Request) {
 `,
     });
 
-    // USER MAIL
     await transporter.sendMail({
       from: process.env.EMAIL_USER,
       to: email,
       subject: 'Your enquiry has been received',
-
       html: `
 <div style="background:#f4f7fb;padding:40px 20px;font-family:Arial,sans-serif;">
   <div style="max-width:650px;margin:auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e5e7eb;">
@@ -137,7 +166,6 @@ export async function POST(req: Request) {
       message: 'Enquiry submitted successfully',
       data: enquiry,
     });
-
   } catch (error) {
     console.log(error);
 
