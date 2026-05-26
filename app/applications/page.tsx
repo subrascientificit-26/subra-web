@@ -1,3 +1,6 @@
+'use client';
+
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ChevronRight } from 'lucide-react';
@@ -20,101 +23,48 @@ import {
   Wheat,
 } from 'lucide-react';
 
-export const metadata = {
-  title: 'Applications - SUBRA Catalogue',
-  description: 'Explore our products by application areas',
-};
+interface Category {
+  id: number;
+  name: string;
+  description: string;
+  image: string | null;
+}
 
-const applications = [
-  {
-    icon: Beaker,
-    title: 'Analytical & Research',
-    description:
-      'High purity reagents and standards for accurate analysis and research.',
-    image: '/applications/analytical.jpg',
-    link: '/products?category=analytical',
-  },
-  {
-    icon: FlaskConical,
-    title: 'Chemical Synthesis',
-    description:
-      'Specialty chemicals for synthesis and process development.',
-    image: '/applications/chemical.jpg',
-    link: '/products?category=chemical',
-  },
-  {
-    icon: Dna,
-    title: 'Biotechnology',
-    description:
-      'Reagents and consumables for biotech and life science.',
-    image: '/applications/biotech.jpg',
-    link: '/products?category=biotech',
-  },
-  {
-    icon: Pill,
-    title: 'Pharmaceutical',
-    description:
-      'High quality chemicals for pharma manufacturing.',
-    image: '/applications/pharma.jpg',
-    link: '/products?category=pharma',
-  },
-  {
-    icon: Leaf,
-    title: 'Environmental',
-    description:
-      'Solutions for environmental monitoring and protection.',
-    image: '/applications/environmental.jpg',
-    link: '/products?category=environmental',
-  },
-  {
-    icon: Wine,
-    title: 'Food & Beverages',
-    description:
-      'Safe and reliable chemicals for food testing and processing.',
-    image: '/applications/food.jpg',
-    link: '/products?category=food',
-  },
-  {
-    icon: Droplet,
-    title: 'Petrochemical',
-    description:
-      'Specialty chemicals for refining and petrochemical industry.',
-    image: '/applications/petro.jpg',
-    link: '/products?category=petro',
-  },
-  {
-    icon: PaletteIcon,
-    title: 'Paints & Coatings',
-    description:
-      'Raw materials for paints, inks and coating formulations.',
-    image: '/applications/paints.jpg',
-    link: '/products?category=paints',
-  },
-  {
-    icon: Droplets,
-    title: 'Water Treatment',
-    description:
-      'Chemicals for water purification and treatment processes.',
-    image: '/applications/water.jpg',
-    link: '/products?category=water',
-  },
-  {
-    icon: Wheat,
-    title: 'Agrochemical',
-    description:
-      'Solutions for crop protection and agricultural applications.',
-    image: '/applications/agro.jpg',
-    link: '/products?category=agro',
-  },
+const icons = [
+  Beaker,
+  FlaskConical,
+  Dna,
+  Pill,
+  Leaf,
+  Wine,
+  Droplet,
+  PaletteIcon,
+  Droplets,
+  Wheat,
 ];
 
 export default function ApplicationsPage() {
+  const [applications, setApplications] = useState<Category[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch('/api/category')
+      .then((res) => res.json())
+      .then((data) => {
+        setApplications(data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error(err);
+        setLoading(false);
+      });
+  }, []);
+
   return (
     <div className="min-h-screen flex flex-col bg-[#020817]">
       <Navbar />
 
       <div className="flex-grow">
-
         <div className="max-w-[1650px] mx-auto px-3 sm:px-5 lg:px-6 py-4">
 
           <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6 items-start">
@@ -146,7 +96,7 @@ export default function ApplicationsPage() {
                       </span>
                     </div>
 
-                    <h1 className="text-2xl sm:text-4xl lg:text-4xl font-bold text-white mb-3 ">
+                    <h1 className="text-2xl sm:text-4xl lg:text-4xl font-bold text-white mb-3">
                       Applications
                     </h1>
 
@@ -171,29 +121,39 @@ export default function ApplicationsPage() {
                     />
 
                     <div className="absolute inset-0 bg-black/40"></div>
-
-                    <div className="absolute inset-0 bg-[linear-gradient(to_right,#071224_0%,rgba(7,18,36,0.95)_10%,rgba(7,18,36,0.7)_20%,transparent_45%)]"></div>
-
-                    <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(2,8,23,0.4)_0%,transparent_20%,transparent_80%,rgba(2,8,23,0.4)_100%)]"></div>
                   </div>
 
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5">
+              {/* CARDS */}
+              {loading ? (
+                <div className="text-white text-center py-10">
+                  Loading...
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5">
 
-                {applications.map((app, index) => (
-                  <ApplicationCard
-                    key={index}
-                    icon={app.icon}
-                    title={app.title}
-                    description={app.description}
-                    image={app.image}
-                    link={app.link}
-                  />
-                ))}
+                  {applications.map((app, index) => {
+                    const IconComponent =
+                      icons[index % icons.length];
 
-              </div>
+                    return (
+                      <ApplicationCard
+                        key={app.id}
+                        icon={IconComponent}
+                        title={app.name}
+                        description={app.description}
+                        image={
+                          app.image || '/noimage.jpg'
+                        }
+                        link={`/products?category=${app.id}`}
+                      />
+                    );
+                  })}
+
+                </div>
+              )}
 
             </div>
           </div>

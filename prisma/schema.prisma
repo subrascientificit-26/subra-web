@@ -7,10 +7,6 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-//////////////////////
-// ENUMS
-//////////////////////
-
 enum Role {
   admin
   user
@@ -21,10 +17,6 @@ enum DocumentType {
   SDS
   OTHER
 }
-
-//////////////////////
-// USER
-//////////////////////
 
 model User {
   id            Int     @id @default(autoincrement())
@@ -44,10 +36,6 @@ model User {
   reviews ProductReview[]
 }
 
-//////////////////////
-// CATEGORY
-//////////////////////
-
 model Category {
   id          Int      @id @default(autoincrement())
   name        String   @unique
@@ -57,10 +45,6 @@ model Category {
 
   subcategories SubCategory[]
 }
-
-//////////////////////
-// SUB CATEGORY
-//////////////////////
 
 model SubCategory {
   id          Int      @id @default(autoincrement())
@@ -75,10 +59,6 @@ model SubCategory {
   products Product[]
 }
 
-//////////////////////
-// PRODUCT
-//////////////////////
-
 model Product {
   id   Int    @id @default(autoincrement())
   name String
@@ -91,7 +71,6 @@ model Product {
   molecularFormula String?
   molecularWeight  Float?
   
-  // Additional fields
   applications     String? @db.LongText
   safetyInfo       String? @db.LongText
 
@@ -106,10 +85,6 @@ model Product {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  //////////////////////
-  // RELATION
-  //////////////////////
-
   subCategoryId Int
   subCategory   SubCategory @relation(fields: [subCategoryId], references: [id], onDelete: Restrict)
 
@@ -120,10 +95,6 @@ model Product {
   packSizes      ProductPackSize[]
 }
 
-//////////////////////
-// PRODUCT IMAGES
-//////////////////////
-
 model ProductImage {
   id        Int     @id @default(autoincrement())
   imageUrl  String
@@ -132,10 +103,6 @@ model ProductImage {
   productId Int
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 }
-
-//////////////////////
-// PRODUCT SPECIFICATION
-//////////////////////
 
 model ProductSpecification {
   id Int @id @default(autoincrement())
@@ -147,10 +114,6 @@ model ProductSpecification {
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 }
 
-//////////////////////
-// PRODUCT DOCUMENTS
-//////////////////////
-
 model ProductDocument {
   id      Int          @id @default(autoincrement())
   name    String
@@ -161,10 +124,6 @@ model ProductDocument {
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 }
 
-//////////////////////
-// PRODUCT REVIEWS
-//////////////////////
-
 model ProductReview {
   id Int @id @default(autoincrement())
 
@@ -173,20 +132,12 @@ model ProductReview {
 
   createdAt DateTime @default(now())
 
-  //////////////////////
-  // RELATION
-  //////////////////////
-
   userId Int
   user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   productId Int
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 }
-
-//////////////////////
-// PRODUCT PACK SIZE
-//////////////////////
 
 model ProductPackSize {
   id Int @id @default(autoincrement())
@@ -210,4 +161,27 @@ model Enquiry {
   message         String
   fileUrl         String?
   createdAt       DateTime @default(now())
+}
+
+model CustomRequirement {
+  id                  Int      @id @default(autoincrement())
+
+  productName         String
+  casNo               String?
+  molecularFormula    String?
+
+  purity              String
+  quantity            String
+  quantityUnit        String
+
+  packSize            String?
+
+  application         String
+  deliveryLocation    String
+
+  detailedRequirement String
+
+  attachment          String?
+
+  createdAt           DateTime @default(now())
 }

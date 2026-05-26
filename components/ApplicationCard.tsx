@@ -23,7 +23,7 @@ export default function ApplicationCard({
       {/* IMAGE WITH OVERLAY */}
       <div className="relative h-40 sm:h-40 overflow-hidden bg-gray-900">
         <Image
-          src="/Lab-test.jpg"
+          src="/noimage.jpg"
           alt={title}
           fill
           className="object-cover group-hover:scale-105 transition-transform duration-300"
