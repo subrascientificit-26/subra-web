@@ -122,11 +122,6 @@ export default function EnquiryForm() {
           <h2 className="text-2xl font-bold text-white">
             Send an Enquiry
           </h2>
-
-          <p className="text-sm text-slate-400 mt-1">
-            Fill in your requirements and our team will
-            contact you shortly.
-          </p>
         </div>
       </div>
 
@@ -216,14 +211,11 @@ export default function EnquiryForm() {
             </label>
 
             <div className="flex gap-2">
-              <div className="px-3 rounded-xl bg-slate-900/70 border border-slate-700 flex items-center">
-                <select className="bg-transparent text-white text-sm outline-none py-2">
-                  <option>🇮🇳 +91</option>
-                  <option>🇺🇸 +1</option>
-                  <option>🇬🇧 +44</option>
-                </select>
-              </div>
-
+              <select className="bg-slate-900/70 text-white text-sm outline-none py-2 px-2 rounded-lg border border-slate-700">
+                <option value="+91">🇮🇳 (+91)</option>
+                <option value="+1">🇺🇸 (+1)</option>
+                <option value="+44">🇬🇧 (+44)</option>
+              </select>
               <input
                 type="tel"
                 name="phoneNumber"
