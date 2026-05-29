@@ -86,7 +86,7 @@ export async function POST(req: Request) {
       </h1>
 
       <p style="color:#cbd5e1;margin-top:10px;font-size:14px;">
-        SUBRA Scientific Catalogue
+        Patient Scientific Catalogue
       </p>
     </div>
 
@@ -135,7 +135,7 @@ export async function POST(req: Request) {
 
       <p>
         Thank you for contacting
-        <b>SUBRA Scientific Catalogue</b>.
+        <b>Patient Scientific Catalogue</b>.
       </p>
 
       <p>
@@ -152,7 +152,7 @@ export async function POST(req: Request) {
       <p>Regards,</p>
 
       <p style="color:#2563eb;font-weight:bold;">
-        SUBRA Scientific Team
+        Patient Scientific Team
       </p>
     </div>
 

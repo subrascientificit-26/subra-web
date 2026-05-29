@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "SUBRA Catalogue - Specialty Chemicals & Lab Equipment",
+  title: "Patient Catalogue - Specialty Chemicals & Lab Equipment",
   description: "Your trusted partner for high-quality specialty chemicals, laboratory reagents, instruments and lab consumables.",
 };
 

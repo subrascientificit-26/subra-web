@@ -1,650 +1,734 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import { FaEdit, FaTrash } from "react-icons/fa";
-import ConfirmDialog from "@/components/ConfirmDialog";
+import { useEffect, useMemo, useState } from 'react';
+
+import {
+  FaEdit,
+  FaTrash,
+  FaSearch,
+} from 'react-icons/fa';
+
+import {
+  ArrowUpDown,
+  Package,
+  Plus,
+} from 'lucide-react';
+
+import ConfirmDialog from '@/components/ConfirmDialog';
 
 export default function ProductsPage() {
   const [products, setProducts] = useState<any[]>([]);
-  const [categories, setCategories] = useState<any[]>([]);
-  const [subcategories, setSubcategories] = useState<any[]>([]);
-  const [editingId, setEditingId] = useState<number | null>(null);
 
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [shortDescription, setShortDescription] = useState("");
-  const [applications, setApplications] = useState("");
-  const [safetyInfo, setSafetyInfo] = useState("");
-  const [casNumber, setCasNumber] = useState("");
-  const [molecularFormula, setMolecularFormula] = useState("");
-  const [molecularWeight, setMolecularWeight] = useState("");
-  const [price, setPrice] = useState("");
-  const [stock, setStock] = useState("");
-  const [categoryId, setCategoryId] = useState("");
-  const [subCategoryId, setSubCategoryId] = useState("");
-  const [specifications, setSpecifications] = useState<Array<any>>([]);
-  const [documents, setDocuments] = useState<Array<any>>([]);
-  const [imagesFiles, setImagesFiles] = useState<File[]>([]);
-  const [imagePreviews, setImagePreviews] = useState<string[]>([]);
+  const [loading, setLoading] =
+    useState(true);
 
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
-  const [errorId, setErrorId] = useState(0);
-  const [successId, setSuccessId] = useState(0);
-  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+  const [error, setError] = useState('');
 
-  const filteredSubcategories = categoryId
-    ? subcategories.filter((sc: any) => sc.categoryId === parseInt(categoryId))
-    : subcategories;
+  const [success, setSuccess] =
+    useState('');
+
+  const [search, setSearch] =
+    useState('');
+
+  const [sortBy, setSortBy] =
+    useState('latest');
+
+  const [confirmDeleteId, setConfirmDeleteId] =
+    useState<number | null>(null);
 
   // LOAD PRODUCTS
+
   const loadProducts = async () => {
     try {
-      const res = await fetch("/api/products");
-      if (!res.ok) throw new Error("Failed to load products");
-      setProducts(await res.json());
-    } catch (err: any) {
-      showError(err.message || "Failed to load products");
-    }
-  };
+      setLoading(true);
 
-  // LOAD CATEGORIES
-  const loadCategories = async () => {
-    try {
-      const res = await fetch("/api/category");
-      if (!res.ok) throw new Error("Failed to load categories");
-      setCategories(await res.json());
-    } catch (err: any) {
-      showError(err.message || "Failed to load categories");
-    }
-  };
-
-  // LOAD SUBCATEGORIES
-  const loadSubcategories = async () => {
-    try {
-      const res = await fetch("/api/subcategory");
-      if (!res.ok) throw new Error("Failed to load subcategories");
-      setSubcategories(await res.json());
-    } catch (err: any) {
-      showError(err.message || "Failed to load subcategories");
-    }
-  };
-
-  useEffect(() => {
-    loadProducts();
-    loadCategories();
-    loadSubcategories();
-  }, []);
-
-  const resetForm = () => {
-    setName("");
-    setDescription("");
-    setShortDescription("");
-    setApplications("");
-    setSafetyInfo("");
-    setCasNumber("");
-    setMolecularFormula("");
-    setMolecularWeight("");
-    setPrice("");
-    setStock("");
-    setCategoryId("");
-    setSubCategoryId("");
-    setEditingId(null);
-    setError("");
-    setImagesFiles([]);
-    setImagePreviews([]);
-  };
-
-  const showError = (msg: string) => {
-    setError(msg);
-    const id = Date.now();
-    setErrorId(id);
-    setTimeout(() => {
-      if (errorId === id) setError("");
-    }, 3000);
-  };
-
-  const showSuccess = (msg: string) => {
-    setSuccess(msg);
-    const id = Date.now();
-    setSuccessId(id);
-    setTimeout(() => {
-      if (successId === id) setSuccess("");
-    }, 3000);
-  };
-
-  // SAVE (CREATE / UPDATE)
-  const handleSave = async () => {
-    setError("");
-    setSuccess("");
-
-    if (!name.trim()) {
-      showError("Product name is required");
-      return;
-    }
-
-    if (name.trim().length < 3) {
-      showError("Product name must be at least 3 characters");
-      return;
-    }
-
-    if (!subCategoryId) {
-      showError("Please select a subcategory");
-      return;
-    }
-
-    if (!price || isNaN(parseFloat(price))) {
-      showError("Please enter a valid price");
-      return;
-    }
-
-    if (!stock || isNaN(parseInt(stock))) {
-      showError("Please enter a valid stock quantity");
-      return;
-    }
-
-    if (specifications.some((spec) => !spec.parameter?.trim() || !spec.value?.trim())) {
-      showError("Every specification requires a parameter and value");
-      return;
-    }
-
-    if (documents.some((doc) => !doc.name?.trim() || !doc.fileUrl?.trim())) {
-      showError("Every document requires a name and file URL");
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      const payload = {
-        id: editingId,
-        name,
-        shortDescription,
-        description,
-        applications,
-        safetyInfo,
-        casNumber,
-        molecularFormula,
-        molecularWeight,
-        price: parseFloat(price),
-        stock: parseInt(stock),
-        subCategoryId: parseInt(subCategoryId),
-        specifications,
-        documents,
-      };
-
-      let res;
-
-      if (imagesFiles.length > 0) {
-        const formData = new FormData();
-        formData.append('id', String(payload.id ?? ''));
-        formData.append('name', payload.name);
-        formData.append('shortDescription', payload.shortDescription || '');
-        formData.append('description', payload.description || '');
-        formData.append('applications', payload.applications || '');
-        formData.append('safetyInfo', payload.safetyInfo || '');
-        formData.append('casNumber', payload.casNumber || '');
-        formData.append('molecularFormula', payload.molecularFormula || '');
-        formData.append('molecularWeight', String(payload.molecularWeight || ''));
-        formData.append('price', String(payload.price));
-        formData.append('stock', String(payload.stock));
-        formData.append('subCategoryId', String(payload.subCategoryId));
-        formData.append('specifications', JSON.stringify(payload.specifications || []));
-        formData.append('documents', JSON.stringify(payload.documents || []));
-
-        imagesFiles.forEach((file) => formData.append('images', file));
-
-        res = await fetch('/api/products', {
-          method: editingId ? 'PUT' : 'POST',
-          body: formData,
-        });
-      } else {
-        res = await fetch('/api/products', {
-          method: editingId ? 'PUT' : 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload),
-        });
-      }
+      const res = await fetch(
+        '/api/products',
+        {
+          cache: 'no-store',
+        }
+      );
 
       const data = await res.json();
 
       if (!res.ok) {
-        showError(data.error || 'Failed to save product');
+        setError(
+          data.error ||
+            'Failed to load products'
+        );
+
         return;
       }
 
-      showSuccess(editingId ? 'Product updated!' : 'Product created!');
-      resetForm();
-      loadProducts();
+      setProducts(
+        Array.isArray(data) ? data : []
+      );
     } catch (err: any) {
-      showError(err.message || 'An error occurred');
+      setError(
+        err.message ||
+          'Failed to load products'
+      );
     } finally {
       setLoading(false);
     }
   };
 
-  // EDIT
-  const handleEdit = (item: any) => {
-    setEditingId(item.id);
-    setName(item.name);
-    setDescription(item.description || "");
-    setShortDescription(item.shortDescription || "");
-    setApplications(item.applications || "");
-    setSafetyInfo(item.safetyInfo || "");
-    setCasNumber(item.casNumber || "");
-    setMolecularFormula(item.molecularFormula || "");
-    setMolecularWeight(item.molecularWeight || "");
-    setPrice(String(item.price));
-    setStock(String(item.stock));
-    setSubCategoryId(String(item.subCategoryId));
-    setSpecifications(item.specifications || []);
-    setDocuments(item.documents || []);
-    setImagePreviews((item.images || []).map((img: any) => img.imageUrl));
-    setImagesFiles([]);
-    // Load category from subcategory
-    const subCat = subcategories.find((sc: any) => sc.id === item.subCategoryId);
-    if (subCat) setCategoryId(String(subCat.categoryId));
-  };
+  useEffect(() => {
+    loadProducts();
+  }, []);
+
+  // FILTER + SORT
+
+  const filteredProducts = useMemo(() => {
+    let filtered = [...products];
+
+    // SEARCH
+
+    filtered = filtered.filter(
+      (product) =>
+        product.name
+          ?.toLowerCase()
+          .includes(
+            search.toLowerCase()
+          )
+    );
+
+    // SORT
+
+    switch (sortBy) {
+      case 'name-asc':
+        filtered.sort((a, b) =>
+          a.name.localeCompare(
+            b.name
+          )
+        );
+        break;
+
+      case 'name-desc':
+        filtered.sort((a, b) =>
+          b.name.localeCompare(
+            a.name
+          )
+        );
+        break;
+
+      case 'price-low':
+        filtered.sort(
+          (a, b) =>
+            a.price - b.price
+        );
+        break;
+
+      case 'price-high':
+        filtered.sort(
+          (a, b) =>
+            b.price - a.price
+        );
+        break;
+
+      default:
+        filtered.reverse();
+        break;
+    }
+
+    return filtered;
+  }, [products, search, sortBy]);
 
   // DELETE
-  const handleDelete = (id: number) => {
+
+  const handleDelete = (
+    id: number
+  ) => {
     setConfirmDeleteId(id);
   };
 
-  const handleConfirmDelete = async () => {
-    if (confirmDeleteId === null) return;
+  const handleConfirmDelete =
+    async () => {
+      if (!confirmDeleteId) return;
 
-    try {
-      const res = await fetch(`/api/products?id=${confirmDeleteId}`, {
-        method: "DELETE",
-      });
+      try {
+        const res = await fetch(
+          `/api/products?id=${confirmDeleteId}`,
+          {
+            method: 'DELETE',
+          }
+        );
 
-      const data = await res.json();
+        const data =
+          await res.json();
 
-      if (!res.ok) {
-        showError(data.error || "Failed to delete");
+        if (!res.ok) {
+          setError(
+            data.error ||
+              'Failed to delete'
+          );
+
+          return;
+        }
+
+        setSuccess(
+          'Product deleted successfully'
+        );
+
+        setProducts((prev) =>
+          prev.filter(
+            (item) =>
+              item.id !==
+              confirmDeleteId
+          )
+        );
+
         setConfirmDeleteId(null);
-        return;
+      } catch (err: any) {
+        setError(
+          err.message ||
+            'Delete failed'
+        );
       }
+    };
 
-      showSuccess("Product deleted!");
-      setConfirmDeleteId(null);
-      loadProducts();
-    } catch (err: any) {
-      showError(err.message || "Failed to delete");
-      setConfirmDeleteId(null);
-    }
+  const handleEdit = (
+    product: any
+  ) => {
+    console.log(
+      'Edit Product:',
+      product
+    );
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 p-8">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="mb-8">
-          <h1 className="text-4xl font-bold text-white mb-2">Products</h1>
-          <p className="text-slate-400">Manage your products</p>
+    <div className="min-h-screen bg-[#020817] p-3 md:p-5">
+      <div className="w-full max-w-[1600px] mx-auto">
+        {/* HEADER */}
+
+        <div
+          className="
+            flex flex-col lg:flex-row
+            lg:items-center lg:justify-between
+            gap-4 mb-5
+          "
+        >
+          <div>
+            <h1
+              className="
+                text-2xl lg:text-3xl
+                font-bold text-white
+              "
+            >
+              Products
+            </h1>
+
+            <p className="text-[#94a3b8] mt-1 text-sm">
+              Manage your products
+            </p>
+          </div>
+
+          <div
+            className="
+              bg-[#0f172a]
+              border border-[#1e293b]
+              rounded-xl
+              px-4 py-3
+              flex items-center gap-3
+            "
+          >
+            <button
+              onClick={() => {
+                window.location.href =
+                  '/admin/products/create';
+              }}
+              className="
+                h-10
+                px-4
+                rounded-lg
+                bg-[#2563eb]
+                hover:bg-[#1d4ed8]
+                text-white
+                text-sm
+                font-medium
+                flex items-center gap-2
+                transition-all
+              "
+            >
+              <Plus size={16} />
+              Create Product
+            </button>
+
+            <div className="flex items-center gap-2 text-sm text-[#94a3b8]">
+              <Package size={16} />
+
+              <span>Total :</span>
+
+              <span className="text-white font-semibold">
+                {
+                  filteredProducts.length
+                }
+              </span>
+            </div>
+          </div>
         </div>
 
-        {/* Messages */}
+        {/* SEARCH + SORT */}
+
+        <div
+          className="
+            mb-5
+            flex flex-col lg:flex-row
+            gap-3
+          "
+        >
+          {/* SEARCH */}
+
+          <div className="relative flex-1">
+            <FaSearch
+              className="
+                absolute left-4 top-1/2
+                -translate-y-1/2
+                text-[#64748b]
+                text-sm
+              "
+            />
+
+            <input
+              type="text"
+              placeholder="Search products..."
+              value={search}
+              onChange={(e) =>
+                setSearch(
+                  e.target.value
+                )
+              }
+              className="
+                w-full
+                bg-[#0f172a]
+                border border-[#1e293b]
+                rounded-xl
+                h-11
+                pl-11 pr-4
+                text-white
+                placeholder:text-[#64748b]
+                outline-none
+                focus:border-[#2563eb]
+              "
+            />
+          </div>
+
+          {/* SORT */}
+
+          <div className="relative lg:w-[220px]">
+            <ArrowUpDown
+              size={16}
+              className="
+                absolute left-4 top-1/2
+                -translate-y-1/2
+                text-[#64748b]
+              "
+            />
+
+            <select
+              value={sortBy}
+              onChange={(e) =>
+                setSortBy(
+                  e.target.value
+                )
+              }
+              className="
+                w-full
+                bg-[#0f172a]
+                border border-[#1e293b]
+                rounded-xl
+                h-11
+                pl-11 pr-4
+                text-white
+                outline-none
+                focus:border-[#2563eb]
+                appearance-none
+              "
+            >
+              <option value="latest">
+                Latest
+              </option>
+
+              <option value="name-asc">
+                Name A-Z
+              </option>
+
+              <option value="name-desc">
+                Name Z-A
+              </option>
+
+              <option value="price-low">
+                Price Low - High
+              </option>
+
+              <option value="price-high">
+                Price High - Low
+              </option>
+            </select>
+          </div>
+        </div>
+
+        {/* ERROR */}
+
         {error && (
-          <div className="mb-4 p-4 bg-red-500/20 border border-red-500 rounded-lg text-red-200">
-            ⚠ {error}
+          <div
+            className="
+              mb-4
+              rounded-xl
+              border border-red-500/30
+              bg-red-500/10
+              px-4 py-3
+              text-red-300
+              text-sm
+            "
+          >
+            {error}
           </div>
         )}
+
+        {/* SUCCESS */}
+
         {success && (
-          <div className="mb-4 p-4 bg-green-500/20 border border-green-500 rounded-lg text-green-200">
-            ✓ {success}
+          <div
+            className="
+              mb-4
+              rounded-xl
+              border border-green-500/30
+              bg-green-500/10
+              px-4 py-3
+              text-green-300
+              text-sm
+            "
+          >
+            {success}
           </div>
         )}
+
+        {/* DELETE CONFIRM */}
 
         <ConfirmDialog
-          open={confirmDeleteId !== null}
-          title="Delete product"
-          description="This will remove the product from the catalog. You can add it again later if needed."
+          open={
+            confirmDeleteId !== null
+          }
+          title="Delete Product"
+          description="Are you sure want to delete this product?"
           confirmLabel="Delete"
-          onConfirm={handleConfirmDelete}
-          onCancel={() => setConfirmDeleteId(null)}
+          onConfirm={
+            handleConfirmDelete
+          }
+          onCancel={() =>
+            setConfirmDeleteId(
+              null
+            )
+          }
         />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {/* Form */}
-          <div className="bg-slate-800 rounded-lg p-4 md:p-6 border border-slate-700 h-fit">
-            <h2 className="text-xl font-bold text-white mb-4">
-              {editingId ? "Edit Product" : "Add Product"}
-            </h2>
+        {/* TABLE */}
 
-            <div className="space-y-2 md:space-y-3">
-              {/* Name */}
-              <input
-                placeholder="Product name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-white placeholder-slate-400 focus:outline-none focus:border-blue-500 text-sm"
-              />
-
-              {/* Short Description */}
-              <textarea
-                placeholder="Short description"
-                value={shortDescription}
-                onChange={(e) => setShortDescription(e.target.value)}
-                rows={2}
-                className="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-white placeholder-slate-400 focus:outline-none focus:border-blue-500 text-sm"
-              />
-
-              {/* Full Description */}
-              <textarea
-                placeholder="Full description"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                rows={2}
-                className="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-white placeholder-slate-400 focus:outline-none focus:border-blue-500 text-sm"
-              />
-
-              {/* CAS Number */}
-              <input
-                placeholder="CAS Number"
-                value={casNumber}
-                onChange={(e) => setCasNumber(e.target.value)}
-                className="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-white placeholder-slate-400 focus:outline-none focus:border-blue-500 text-sm"
-              />
-
-              {/* Molecular Formula */}
-              <input
-                placeholder="Molecular Formula"
-                value={molecularFormula}
-                onChange={(e) => setMolecularFormula(e.target.value)}
-                className="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-white placeholder-slate-400 focus:outline-none focus:border-blue-500 text-sm"
-              />
-
-              {/* Molecular Weight */}
-              <input
-                placeholder="Molecular Weight"
-                type="number"
-                value={molecularWeight}
-                onChange={(e) => setMolecularWeight(e.target.value)}
-                className="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-white placeholder-slate-400 focus:outline-none focus:border-blue-500 text-sm"
-              />
-
-              {/* Applications */}
-              <textarea
-                placeholder="Applications (brief)"
-                value={applications}
-                onChange={(e) => setApplications(e.target.value)}
-                rows={2}
-                className="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-white placeholder-slate-400 focus:outline-none focus:border-blue-500 text-sm"
-              />
-
-              {/* Safety Information */}
-              <textarea
-                placeholder="Safety information"
-                value={safetyInfo}
-                onChange={(e) => setSafetyInfo(e.target.value)}
-                rows={2}
-                className="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-white placeholder-slate-400 focus:outline-none focus:border-blue-500 text-sm"
-              />
-
-              {/* Category Select */}
-              <select
-                value={categoryId}
-                onChange={(e) => {
-                  setCategoryId(e.target.value);
-                  setSubCategoryId(''); // Reset subcategory when category changes
-                }}
-                className="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-white focus:outline-none focus:border-blue-500 text-sm"
-              >
-                <option value="">Select Category</option>
-                {categories.map((cat: any) => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.name}
-                  </option>
-                ))}
-              </select>
-
-              {/* Subcategory Select */}
-              <select
-                value={subCategoryId}
-                onChange={(e) => setSubCategoryId(e.target.value)}
-                className="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-white focus:outline-none focus:border-blue-500 text-sm"
-              >
-                <option value="">Select Subcategory</option>
-                {filteredSubcategories.map((sc: any) => (
-                  <option key={sc.id} value={sc.id}>
-                    {sc.name}
-                  </option>
-                ))}
-              </select>
-
-              {/* Specifications (dynamic) */}
-              <div className="space-y-2">
-                <label className="text-sm text-slate-400">Specifications</label>
-                {specifications.map((s, idx) => (
-                  <div key={idx} className="flex gap-2">
-                    <input
-                      placeholder="Parameter"
-                      value={s.parameter}
-                      onChange={(e) => {
-                        const copy = [...specifications];
-                        copy[idx].parameter = e.target.value;
-                        setSpecifications(copy);
-                      }}
-                      className="flex-1 bg-slate-700 border border-slate-600 rounded px-3 py-2 text-white text-sm"
-                    />
-                    <input
-                      placeholder="Value"
-                      value={s.value}
-                      onChange={(e) => {
-                        const copy = [...specifications];
-                        copy[idx].value = e.target.value;
-                        setSpecifications(copy);
-                      }}
-                      className="flex-1 bg-slate-700 border border-slate-600 rounded px-3 py-2 text-white text-sm"
-                    />
-                    <button
-                      onClick={() => setSpecifications(specifications.filter((_, i) => i !== idx))}
-                      className="bg-red-600 px-3 rounded text-white"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                ))}
-                <button
-                  onClick={() => setSpecifications([...specifications, { parameter: "", value: "" }])}
-                  className="mt-1 bg-slate-700 hover:bg-slate-600 px-3 py-1 rounded text-sm text-white"
-                >
-                  + Add specification
-                </button>
-              </div>
-
-              {/* Documents (dynamic: name + fileUrl) */}
-              <div className="space-y-2 pt-2">
-                <label className="text-sm text-slate-400">Documents</label>
-                {documents.map((d, idx) => (
-                  <div key={idx} className="flex flex-wrap gap-2">
-                    <input
-                      placeholder="Document name"
-                      value={d.name}
-                      onChange={(e) => {
-                        const copy = [...documents];
-                        copy[idx].name = e.target.value;
-                        setDocuments(copy);
-                      }}
-                      className="flex-1 min-w-[160px] bg-slate-700 border border-slate-600 rounded px-3 py-2 text-white text-sm"
-                    />
-                    <input
-                      placeholder="File URL"
-                      value={d.fileUrl}
-                      onChange={(e) => {
-                        const copy = [...documents];
-                        copy[idx].fileUrl = e.target.value;
-                        setDocuments(copy);
-                      }}
-                      className="flex-1 min-w-[160px] bg-slate-700 border border-slate-600 rounded px-3 py-2 text-white text-sm"
-                    />
-                    <select
-                      value={d.type || "OTHER"}
-                      onChange={(e) => {
-                        const copy = [...documents];
-                        copy[idx].type = e.target.value;
-                        setDocuments(copy);
-                      }}
-                      className="w-32 bg-slate-700 border border-slate-600 rounded px-3 py-2 text-white text-sm"
-                    >
-                      <option value="COA">COA</option>
-                      <option value="SDS">SDS</option>
-                      <option value="OTHER">OTHER</option>
-                    </select>
-                    <button
-                      onClick={() => setDocuments(documents.filter((_, i) => i !== idx))}
-                      className="bg-red-600 px-3 rounded text-white"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                ))}
-                <button
-                  onClick={() => setDocuments([...documents, { name: "", fileUrl: "", type: "OTHER" }])}
-                  className="mt-1 bg-slate-700 hover:bg-slate-600 px-3 py-1 rounded text-sm text-white"
-                >
-                  + Add document
-                </button>
-              </div>
-
-              {/* Images Upload */}
-              <div className="pt-2">
-                <label className="text-sm text-slate-400">Product Images</label>
-
-                {imagePreviews.length > 0 && (
-                  <div className="flex gap-2 mt-2 flex-wrap">
-                    {imagePreviews.map((p, i) => (
-                      <div key={i} className="w-24 h-24 rounded overflow-hidden bg-slate-700">
-                        <img src={p} alt={`preview-${i}`} className="w-full h-full object-cover" />
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                <label className="flex items-center gap-2 mt-2 cursor-pointer">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    onChange={(e) => {
-                      const files = Array.from(e.target.files || []);
-                      setImagesFiles(files);
-                      setImagePreviews(files.map((f) => URL.createObjectURL(f)));
-                    }}
-                    className=""
-                  />
-                  <span className="text-sm text-slate-400">Select images (multiple allowed)</span>
-                </label>
-              </div>
-
-              {/* Price */}
-              <input
-                placeholder="Price"
-                type="number"
-                step="0.01"
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                className="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-white placeholder-slate-400 focus:outline-none focus:border-blue-500 text-sm"
-              />
-
-              {/* Stock */}
-              <input
-                placeholder="Stock"
-                type="number"
-                value={stock}
-                onChange={(e) => setStock(e.target.value)}
-                className="w-full bg-slate-700 border border-slate-600 rounded px-3 py-2 text-white placeholder-slate-400 focus:outline-none focus:border-blue-500 text-sm"
-              />
-
-              {/* Actions */}
-              <div className="flex gap-2 pt-2">
-                <button
-                  onClick={handleSave}
-                  disabled={loading}
-                  className="flex-1 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-semibold px-4 py-2 rounded transition text-sm"
-                >
-                  {loading ? "Saving..." : editingId ? "Update" : "Create"}
-                </button>
-                {editingId && (
-                  <button
-                    onClick={resetForm}
-                    className="flex-1 bg-slate-700 hover:bg-slate-600 text-white font-semibold px-4 py-2 rounded transition text-sm"
-                  >
-                    Cancel
-                  </button>
-                )}
-              </div>
-            </div>
+        {loading ? (
+          <div
+            className="
+              flex items-center justify-center
+              h-[300px]
+              text-[#94a3b8]
+            "
+          >
+            Loading products...
           </div>
-
-          {/* List */}
-          <div className="md:col-span-2 lg:col-span-2">
-            <div className="space-y-3">
-              {products.length === 0 ? (
-                <div className="text-center py-12 text-slate-400">
-                  No products yet. Create one to get started!
-                </div>
-              ) : (
-                products.map((product) => (
-                  <div
-                    key={product.id}
-                    className="bg-slate-800 border border-slate-700 rounded-lg p-4 hover:border-slate-600 transition"
+        ) : filteredProducts.length ===
+          0 ? (
+          <div
+            className="
+              bg-[#0f172a]
+              border border-[#1e293b]
+              rounded-2xl
+              p-10
+              text-center
+              text-[#94a3b8]
+            "
+          >
+            No products found
+          </div>
+        ) : (
+          <div
+            className="
+              overflow-x-auto
+              rounded-2xl
+              border border-[#1e293b]
+              bg-[#0b1220]
+            "
+          >
+            <table className="w-full min-w-[1000px]">
+              <thead>
+                <tr
+                  className="
+                    bg-[#111827]
+                    border-b border-[#1e293b]
+                  "
+                >
+                  <th
+                    className="
+                      px-4 py-4
+                      text-left
+                      text-xs
+                      font-semibold
+                      text-[#94a3b8]
+                    "
                   >
-                    <div className="flex justify-between items-start gap-4">
-                      <div className="flex-1 min-w-0">
-                        <h3 className="text-lg font-bold text-white truncate">
-                          {product.name}
-                        </h3>
-                        <p className="text-sm text-slate-400 mb-2 line-clamp-2">
-                          {product.shortDescription || product.description}
-                        </p>
-                        <div className="flex flex-wrap items-center gap-2 text-xs">
-                          <span className="bg-slate-700 px-2 py-1 rounded text-slate-300">
-                            Category: {product.subCategory?.category?.name || "N/A"}
-                          </span>
-                          <span className="bg-slate-700 px-2 py-1 rounded text-slate-300">
-                            Subcategory: {product.subCategory?.name || "N/A"}
-                          </span>
-                          <span className="bg-slate-700 px-2 py-1 rounded text-slate-300">
-                            ₹ {product.price}
-                          </span>
-                          <span className="bg-slate-700 px-2 py-1 rounded text-slate-300">
-                            Stock: {product.stock}
-                          </span>
-                          {product.casNumber && (
-                            <span className="bg-slate-700 px-2 py-1 rounded text-slate-300">
-                              CAS: {product.casNumber}
-                            </span>
-                          )}
+                    Product
+                  </th>
+
+                  <th
+                    className="
+                      px-4 py-4
+                      text-left
+                      text-xs
+                      font-semibold
+                      text-[#94a3b8]
+                    "
+                  >
+                    Category
+                  </th>
+
+                  <th
+                    className="
+                      px-4 py-4
+                      text-left
+                      text-xs
+                      font-semibold
+                      text-[#94a3b8]
+                    "
+                  >
+                    Price
+                  </th>
+
+                  <th
+                    className="
+                      px-4 py-4
+                      text-left
+                      text-xs
+                      font-semibold
+                      text-[#94a3b8]
+                    "
+                  >
+                    Stock
+                  </th>
+
+                  <th
+                    className="
+                      px-4 py-4
+                      text-left
+                      text-xs
+                      font-semibold
+                      text-[#94a3b8]
+                    "
+                  >
+                    Description
+                  </th>
+
+                  <th
+                    className="
+                      px-4 py-4
+                      text-center
+                      text-xs
+                      font-semibold
+                      text-[#94a3b8]
+                    "
+                  >
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {filteredProducts.map(
+                  (
+                    product: any
+                  ) => (
+                    <tr
+                      key={product.id}
+                      className="
+                        border-b border-[#1e293b]
+                        hover:bg-[#111827]
+                        transition-all
+                      "
+                    >
+                      {/* PRODUCT */}
+
+                      <td className="px-4 py-4">
+                        <div className="flex items-center gap-3">
+                          <img
+                            src={
+                              product
+                                .images?.[0]
+                                ?.imageUrl ||
+                              '/no-image.png'
+                            }
+                            alt={
+                              product.name
+                            }
+                            className="
+                              h-14 w-14
+                              rounded-lg
+                              object-cover
+                              border border-[#1e293b]
+                            "
+                          />
+
+                          <div>
+                            <h3
+                              className="
+                                text-sm
+                                font-semibold
+                                text-white
+                              "
+                            >
+                              {
+                                product.name
+                              }
+                            </h3>
+
+                            <p
+                              className="
+                                text-xs
+                                text-[#64748b]
+                              "
+                            >
+                              ID :
+                              {
+                                product.id
+                              }
+                            </p>
+                          </div>
                         </div>
-                      </div>
+                      </td>
 
-                      <div className="flex gap-2 h-fit flex-shrink-0">
-                        <button
-                          onClick={() => handleEdit(product)}
-                          className="bg-yellow-600 hover:bg-yellow-700 text-white p-2 rounded transition"
-                          title="Edit"
+                      {/* CATEGORY */}
+
+                      <td className="px-4 py-4">
+                        <span
+                          className="
+                            inline-flex
+                            rounded-md
+                            bg-[#172033]
+                            px-3 py-1
+                            text-xs
+                            text-[#cbd5e1]
+                          "
                         >
-                          <FaEdit />
-                        </button>
-                        <button
-                          onClick={() => handleDelete(product.id)}
-                          className="bg-red-600 hover:bg-red-700 text-white p-2 rounded transition"
-                          title="Delete"
+                          {product
+                            .subCategory
+                            ?.name ||
+                            'No Category'}
+                        </span>
+                      </td>
+
+                      {/* PRICE */}
+
+                      <td className="px-4 py-4">
+                        <span
+                          className="
+                            text-[#38bdf8]
+                            font-semibold
+                            text-sm
+                          "
                         >
-                          <FaTrash />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
+                          ₹{' '}
+                          {
+                            product.price
+                          }
+                        </span>
+                      </td>
+
+                      {/* STOCK */}
+
+                      <td className="px-4 py-4">
+                        <span
+                          className="
+                            text-[#22c55e]
+                            font-semibold
+                            text-sm
+                          "
+                        >
+                          {
+                            product.stock
+                          }
+                        </span>
+                      </td>
+
+                      {/* DESCRIPTION */}
+
+                      <td className="px-4 py-4 max-w-[300px]">
+                        <p
+                          className="
+                            text-sm
+                            text-[#94a3b8]
+                            line-clamp-2
+                          "
+                        >
+                          {product.shortDescription ||
+                            'No description'}
+                        </p>
+                      </td>
+
+                      {/* ACTIONS */}
+
+                      <td className="px-4 py-4">
+                        <div className="flex items-center justify-center gap-2">
+                          {/* EDIT */}
+
+                          <button
+                            onClick={() =>
+                              handleEdit(
+                                product
+                              )
+                            }
+                            className="
+                              h-9 w-9
+                              rounded-lg
+                              bg-[#2563eb]
+                              hover:bg-[#1d4ed8]
+                              text-white
+                              flex items-center justify-center
+                              transition-all
+                            "
+                          >
+                            <FaEdit
+                              size={13}
+                            />
+                          </button>
+
+                          {/* DELETE */}
+
+                          <button
+                            onClick={() =>
+                              handleDelete(
+                                product.id
+                              )
+                            }
+                            className="
+                              h-9 w-9
+                              rounded-lg
+                              bg-[#dc2626]
+                              hover:bg-[#b91c1c]
+                              text-white
+                              flex items-center justify-center
+                              transition-all
+                            "
+                          >
+                            <FaTrash
+                              size={13}
+                            />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                )}
+              </tbody>
+            </table>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

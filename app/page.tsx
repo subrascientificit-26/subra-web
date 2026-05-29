@@ -17,10 +17,6 @@ export default function Home() {
         <Hero />
       </div>
 
-      {/* <div className="w-full">
-        <Features />
-      </div> */}
-
       <div className="w-full">
         <ProductCategories />
       </div>

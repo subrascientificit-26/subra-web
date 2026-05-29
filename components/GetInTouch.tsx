@@ -125,7 +125,7 @@ export default function GetInTouch() {
                 </p>
 
                 <p className="mt-1 text-sm text-slate-400">
-                  info@subrascientific.com
+                  info@Patientscientific.com
                 </p>
               </div>
             </div>

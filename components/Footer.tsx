@@ -9,14 +9,14 @@ import {
 
 export default function Footer() {
   return (
-    <footer className="bg-slate-950 text-gray-300 py-4">
+    <footer className="bg-slate-950 text-gray-300 py-0">
       <div className="max-w-[98%] mx-auto px-2 sm:px-3 lg:px-4">
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-6 py-3 border-b border-gray-800">
 
           <div>
             <h3 className="text-red-500 font-bold text-2xl">
-              SUBRA
+              Patient
             </h3>
 
             <p className="text-xs font-bold text-white">
@@ -24,7 +24,7 @@ export default function Footer() {
             </p>
 
             <p className="text-[11px] text-blue-500 mt-1">
-              A Unit of SUBRA SCIENTIFIC
+              A Unit of Patient SCIENTIFIC
             </p>
           </div>
 
@@ -130,7 +130,7 @@ export default function Footer() {
                 />
 
                 <span className="leading-5">
-                  Subra Scientific Company <br />
+                  Patient Scientific Company <br />
                   Balathandayutham Street, Anna Nagar Ext., <br />
                   Puducherry - 605005
                 </span>
@@ -151,7 +151,7 @@ export default function Footer() {
                   className="text-white flex-shrink-0"
                 />
 
-                <span>info@subrascientific.com</span>
+                <span>info@Patientscientific.com</span>
               </div>
 
             </div>
@@ -207,7 +207,7 @@ export default function Footer() {
 
         <div className="flex justify-center items-center pt-4">
           <div className="text-[11px] sm:text-xs text-gray-400 text-center">
-            © 2024 SUBRA CATALOGUE. All Rights Reserved.
+            © {new Date().getFullYear()} Patient CATALOGUE. All Rights Reserved.
           </div>
         </div>
 

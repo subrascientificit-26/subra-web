@@ -1,5 +1,3 @@
-// app/login/page.tsx
-
 "use client";
 
 import Link from "next/link";
@@ -53,26 +51,26 @@ export default function LoginPage() {
   // =========================
   // LOAD REMEMBERED EMAIL
   // =========================
-useEffect(() => {
-  const savedEmail =
-    localStorage.getItem("rememberedEmail");
+  useEffect(() => {
+    const savedEmail =
+      localStorage.getItem("rememberedEmail");
 
-  const remembered =
-    localStorage.getItem("rememberMe");
+    const remembered =
+      localStorage.getItem("rememberMe");
 
-  if (
-    savedEmail &&
-    remembered === "true"
-  ) {
-    // setEmail(savedEmail);
-    // setRememberMe(true);
-  } else {
-    setRememberMe(false);
-  }
+    // if (
+    //   savedEmail &&
+    //   remembered === "true"
+    // ) {
+    //   // setEmail(savedEmail);
+    //   // setRememberMe(true);
+    // } else {
+    //   setRememberMe(false);
+    // }
 
-  const params = new URLSearchParams(window.location.search);
-  setVerified(params.get("verified"));
-}, []);
+    const params = new URLSearchParams(window.location.search);
+    setVerified(params.get("verified"));
+  }, []);
   // =========================
   // VALIDATION
   // =========================
@@ -250,7 +248,7 @@ useEffect(() => {
                 <h1
                   className={`${montserrat.className} text-[42px] font-extrabold leading-none tracking-tight text-[#ff2b2b] sm:text-[52px] lg:text-[68px]`}
                 >
-                  SUBRA
+                  Patient
                 </h1>
 
                 <p className="mt-1 text-[13px] font-semibold tracking-[0.35em] text-white sm:text-[15px] lg:text-[17px]">
@@ -258,7 +256,7 @@ useEffect(() => {
                 </p>
 
                 <p className="mt-2 text-sm tracking-widest text-gray-300">
-                  www.subrascientific.com
+                  www.Patientscientific.com
                 </p>
               </div>
 
@@ -443,11 +441,9 @@ useEffect(() => {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="mt-4 h-11 w-full rounded-xl bg-gradient-to-b from-[#1f8dff] to-[#005fe0] text-sm font-semibold tracking-wide text-white transition-all duration-300 hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-70"
+                  className="mt-4 h-11 w-full cursor-pointer rounded-xl bg-gradient-to-b from-[#1f8dff] to-[#005fe0] text-sm font-semibold tracking-wide text-white transition-all duration-300 hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-70"
                 >
-                  {loading
-                    ? "LOGGING IN..."
-                    : "LOGIN"}
+                  {loading ? "LOGGING IN..." : "LOGIN"}
                 </button>
               </form>
 

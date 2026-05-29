@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Home } from "lucide-react";
 
 export const metadata = {
-  title: "Enquiry - SUBRA Catalogue",
+  title: "Enquiry - Patient Catalogue",
   description:
     "Send us your enquiries and requirements. Our team will get back to you shortly.",
 };

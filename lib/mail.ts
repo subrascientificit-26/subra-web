@@ -14,9 +14,10 @@ export async function sendVerificationEmail(
   email: string,
   token: string
 ) {
+  const currentYear = new Date().getFullYear();
 
   const verificationLink =
-`${process.env.NEXT_PUBLIC_APP_URL}/api/auth/verify-email?token=${token}`;
+    `${process.env.NEXT_PUBLIC_APP_URL}/api/auth/verify-email?token=${token}`;
 
   const htmlContent = `
     <!DOCTYPE html>
@@ -33,6 +34,7 @@ export async function sendVerificationEmail(
             margin: 0;
             padding: 0;
           }
+
           .container {
             max-width: 600px;
             margin: 20px auto;
@@ -41,28 +43,34 @@ export async function sendVerificationEmail(
             overflow: hidden;
             box-shadow: 0 2px 8px rgba(0,0,0,0.1);
           }
+
           .header {
             background: linear-gradient(135deg, #1f8dff 0%, #005fe0 100%);
             color: white;
             padding: 30px;
             text-align: center;
           }
+
           .header h1 {
             margin: 0;
             font-size: 28px;
             font-weight: bold;
           }
+
           .content {
             padding: 30px;
           }
+
           .content h2 {
             color: #005fe0;
             margin-top: 0;
           }
+
           .content p {
             margin: 15px 0;
             font-size: 16px;
           }
+
           .button {
             display: inline-block;
             background: linear-gradient(135deg, #1f8dff 0%, #005fe0 100%);
@@ -74,9 +82,7 @@ export async function sendVerificationEmail(
             margin: 20px 0;
             text-align: center;
           }
-          .button:hover {
-            opacity: 0.9;
-          }
+
           .footer {
             background-color: #f4f4f4;
             padding: 20px;
@@ -85,6 +91,7 @@ export async function sendVerificationEmail(
             color: #666;
             border-top: 1px solid #eee;
           }
+
           .security-note {
             background-color: #fff3cd;
             border-left: 4px solid #ffc107;
@@ -95,36 +102,62 @@ export async function sendVerificationEmail(
           }
         </style>
       </head>
+
       <body>
         <div class="container">
+
           <div class="header">
-            <h1>SUBRA</h1>
-            <p style="margin: 5px 0; font-size: 14px;">Email Verification</p>
+            <h1>Patient</h1>
+            <p style="margin: 5px 0; font-size: 14px;">
+              Email Verification
+            </p>
           </div>
-          
+
           <div class="content">
-            <h2>Welcome to SUBRA!</h2>
-            
-            <p>Thank you for registering with us. To complete your account setup, please verify your email address by clicking the button below:</p>
-            
+            <h2>Welcome to Patient!</h2>
+
+            <p>
+              Thank you for registering with us. To complete your account setup,
+              please verify your email address by clicking the button below:
+            </p>
+
             <div style="text-align: center;">
-              <a href="${verificationLink}" class="button">Verify Email Address</a>
+              <a
+                href="${verificationLink}"
+                class="button"
+                style="color: white; text-decoration: none;"
+              >
+                Verify Email Address
+              </a>
             </div>
-            
+
             <p>Or copy and paste this link in your browser:</p>
-            <p style="word-break: break-all; background-color: #f4f4f4; padding: 10px; border-radius: 4px; font-family: monospace; font-size: 12px;">
+
+            <p
+              style="
+                word-break: break-all;
+                background-color: #f4f4f4;
+                padding: 10px;
+                border-radius: 4px;
+                font-family: monospace;
+                font-size: 12px;
+              "
+            >
               ${verificationLink}
             </p>
-            
+
             <div class="security-note">
-              <strong>Security Note:</strong> If you did not create this account, you can ignore this email. The link will expire in 24 hours.
+              <strong>Security Note:</strong>
+              If you did not create this account, you can ignore this email.
+              The link will expire in 24 hours.
             </div>
           </div>
-          
+
           <div class="footer">
-            <p>© 2026 SUBRA Scientific. All rights reserved.</p>
-            <p>www.subrascientific.com</p>
+            <p>© ${currentYear} Patient Scientific. All rights reserved.</p>
+            <p>www.Patientscientific.com</p>
           </div>
+
         </div>
       </body>
     </html>
@@ -133,7 +166,7 @@ export async function sendVerificationEmail(
   await transporter.sendMail({
     from: process.env.EMAIL_USER,
     to: email,
-    subject: "Verify Your Email - SUBRA Scientific",
+    subject: "Verify Your Email - Patient Scientific",
     html: htmlContent,
   });
 }
@@ -143,9 +176,10 @@ export async function sendResetPasswordEmail(
   email: string,
   token: string
 ) {
+  const currentYear = new Date().getFullYear();
 
   const resetLink =
-`${process.env.NEXT_PUBLIC_APP_URL}/reset-password?token=${token}`;
+    `${process.env.NEXT_PUBLIC_APP_URL}/reset-password?token=${token}`;
 
   const htmlContent = `
     <!DOCTYPE html>
@@ -153,6 +187,7 @@ export async function sendResetPasswordEmail(
       <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
         <style>
           body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -162,6 +197,7 @@ export async function sendResetPasswordEmail(
             margin: 0;
             padding: 0;
           }
+
           .container {
             max-width: 600px;
             margin: 20px auto;
@@ -170,28 +206,34 @@ export async function sendResetPasswordEmail(
             overflow: hidden;
             box-shadow: 0 2px 8px rgba(0,0,0,0.1);
           }
+
           .header {
             background: linear-gradient(135deg, #ff2b2b 0%, #cc2222 100%);
             color: white;
             padding: 30px;
             text-align: center;
           }
+
           .header h1 {
             margin: 0;
             font-size: 28px;
             font-weight: bold;
           }
+
           .content {
             padding: 30px;
           }
+
           .content h2 {
             color: #ff2b2b;
             margin-top: 0;
           }
+
           .content p {
             margin: 15px 0;
             font-size: 16px;
           }
+
           .button {
             display: inline-block;
             background: linear-gradient(135deg, #ff2b2b 0%, #cc2222 100%);
@@ -203,9 +245,7 @@ export async function sendResetPasswordEmail(
             margin: 20px 0;
             text-align: center;
           }
-          .button:hover {
-            opacity: 0.9;
-          }
+
           .footer {
             background-color: #f4f4f4;
             padding: 20px;
@@ -214,6 +254,7 @@ export async function sendResetPasswordEmail(
             color: #666;
             border-top: 1px solid #eee;
           }
+
           .security-note {
             background-color: #f8d7da;
             border-left: 4px solid #f5c6cb;
@@ -222,6 +263,7 @@ export async function sendResetPasswordEmail(
             font-size: 14px;
             color: #721c24;
           }
+
           .expiry {
             background-color: #d1ecf1;
             border-left: 4px solid #bee5eb;
@@ -232,40 +274,69 @@ export async function sendResetPasswordEmail(
           }
         </style>
       </head>
+
       <body>
         <div class="container">
+
           <div class="header">
-            <h1>SUBRA</h1>
-            <p style="margin: 5px 0; font-size: 14px;">Password Reset Request</p>
+            <h1>Patient</h1>
+
+            <p style="margin: 5px 0; font-size: 14px;">
+              Password Reset Request
+            </p>
           </div>
-          
+
           <div class="content">
             <h2>Reset Your Password</h2>
-            
-            <p>We received a request to reset your password. Click the button below to create a new password:</p>
-            
+
+            <p>
+              We received a request to reset your password.
+              Click the button below to create a new password:
+            </p>
+
             <div style="text-align: center;">
-              <a href="${resetLink}" class="button">Reset Password</a>
+              <a
+                href="${resetLink}"
+                class="button"
+                style="color: white; text-decoration: none;"
+              >
+                Reset Password
+              </a>
             </div>
-            
+
             <p>Or copy and paste this link in your browser:</p>
-            <p style="word-break: break-all; background-color: #f4f4f4; padding: 10px; border-radius: 4px; font-family: monospace; font-size: 12px;">
+
+            <p
+              style="
+                word-break: break-all;
+                background-color: #f4f4f4;
+                padding: 10px;
+                border-radius: 4px;
+                font-family: monospace;
+                font-size: 12px;
+              "
+            >
               ${resetLink}
             </p>
-            
+
             <div class="expiry">
-              <strong>⏰ Link Expires:</strong> This reset link will expire in 1 hour for security reasons.
+              <strong>⏰ Link Expires:</strong>
+              This reset link will expire in 1 hour for security reasons.
             </div>
-            
+
             <div class="security-note">
-              <strong>⚠️ Security Alert:</strong> If you did not request a password reset, please ignore this email. Your password will remain unchanged. Do not share this link with anyone.
+              <strong>⚠️ Security Alert:</strong>
+              If you did not request a password reset, please ignore this email.
+              Your password will remain unchanged.
+              Do not share this link with anyone.
             </div>
           </div>
-          
+
           <div class="footer">
-            <p>© 2026 SUBRA Scientific. All rights reserved.</p>
-            <p>www.subrascientific.com</p>
+            <p>© ${currentYear} Patient Scientific. All rights reserved.</p>
+            <p>www.Patientscientific.com</p>
           </div>
+
         </div>
       </body>
     </html>
@@ -274,7 +345,7 @@ export async function sendResetPasswordEmail(
   await transporter.sendMail({
     from: process.env.EMAIL_USER,
     to: email,
-    subject: "Reset Your Password - SUBRA Scientific",
+    subject: "Reset Your Password - Patient Scientific",
     html: htmlContent,
   });
 }

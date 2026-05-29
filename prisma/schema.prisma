@@ -23,6 +23,10 @@ model User {
   email         String  @unique
   password      String
   role          Role    @default(user)
+
+  name          String?
+  profile       String?
+
   emailVerified Boolean @default(false)
 
   verificationToken  String?

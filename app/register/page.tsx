@@ -43,7 +43,6 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  // ✅ PASSWORD RULES (FIXED - OUTSIDE JSX)
   const passwordRules = {
     length: password.length >= 8,
     uppercase: /[A-Z]/.test(password),
@@ -79,7 +78,6 @@ export default function RegisterPage() {
       return false;
     }
 
-    // ✅ FIXED PASSWORD VALIDATION
     if (!isPasswordValid) {
       setError(
         "Password must be 8+ chars with uppercase, lowercase, number & special character"
@@ -155,7 +153,7 @@ export default function RegisterPage() {
                 <h1
                   className={`${montserrat.className} text-[42px] font-extrabold leading-none tracking-tight text-[#ff2b2b] sm:text-[52px] lg:text-[68px]`}
                 >
-                  SUBRA
+                  Patient
                 </h1>
 
                 <p className="mt-1 text-[13px] font-semibold tracking-[0.35em] text-white sm:text-[15px] lg:text-[17px]">
@@ -163,7 +161,7 @@ export default function RegisterPage() {
                 </p>
 
                 <p className="mt-2 text-sm tracking-widest text-gray-300">
-                  www.subrascientific.com
+                  www.Patientscientific.com
                 </p>
               </div>
 
@@ -329,7 +327,7 @@ export default function RegisterPage() {
               <button
                 onClick={handleRegister}
                 disabled={loading || !isPasswordValid}
-                className="mt-5 h-11 w-full rounded-xl bg-gradient-to-b from-[#1f8dff] to-[#005fe0] text-sm font-semibold text-white transition-all duration-300 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                className="mt-5 h-11 w-full cursor-pointer rounded-xl bg-gradient-to-b from-[#1f8dff] to-[#005fe0] text-sm font-semibold text-white transition-all duration-300 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {loading ? "REGISTERING..." : "REGISTER"}
               </button>

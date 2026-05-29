@@ -53,7 +53,7 @@ export default function Hero() {
             </p>
 
             <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold leading-tight mb-3">
-              SUBRA CATALOGUE
+              Patient CATALOGUE
             </h1>
 
             <div className="w-16 sm:w-20 h-1 bg-blue-500 mb-4"></div>
