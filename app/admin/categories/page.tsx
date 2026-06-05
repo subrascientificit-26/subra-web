@@ -1,11 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import DataTable from "react-data-table-component";
+import { useRouter } from "next/navigation";
 
 import {
   FaEdit,
   FaTrash,
   FaImage,
+  FaSearch,
+  FaEye,
 } from "react-icons/fa";
 
 import {
@@ -44,6 +48,8 @@ export default function CategoryPage() {
 
   const [confirmDeleteId, setConfirmDeleteId] =
     useState<number | null>(null);
+  const [search, setSearch] = useState("");
+  const router = useRouter();
 
   // LOAD
 
@@ -115,6 +121,18 @@ export default function CategoryPage() {
     }, 3000);
   };
 
+  const handleEdit = (cat: any) => {
+    router.push(`/admin/categories/edit/${cat.id}`, {
+      scroll: false,
+    });
+  };
+
+  const handleView = (cat: any) => {
+    router.push(`/admin/categories/view/${cat.id}`, {
+      scroll: false,
+    });
+  };
+
   // SAVE
 
   const handleSave = async () => {
@@ -182,23 +200,6 @@ export default function CategoryPage() {
     }
   };
 
-  // EDIT
-
-  const handleEdit = (cat: any) => {
-    setEditingId(cat.id);
-
-    setName(cat.name);
-
-    setDescription(cat.description || "");
-
-    setImagePreview(cat.image || null);
-
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
-  };
-
   // DELETE
 
   const handleDelete = (id: number) => {
@@ -239,6 +240,123 @@ export default function CategoryPage() {
       );
     }
   };
+
+const filteredCategories = categories.filter(
+  (cat) =>
+    cat.name
+      ?.toLowerCase()
+      .includes(search.toLowerCase()) ||
+    cat.description
+      ?.toLowerCase()
+      .includes(search.toLowerCase())
+);
+
+const columns: any = [
+  {
+    name: "Image",
+    cell: (row: any) => (
+      <img
+        src={row.image || "/noimage.jpg"}
+        alt={row.name}
+        className="w-12 h-12 rounded-lg object-cover"
+      />
+    ),
+    width: "100px",
+  },
+  {
+    name: "Category Name",
+    selector: (row: any) => row.name,
+    sortable: true,
+  },
+  {
+    name: "Description",
+    selector: (row: any) =>
+      row.description || "-",
+    sortable: true,
+    grow: 2,
+  },
+  {
+    name: "Sub Categories",
+    selector: (row: any) =>
+      row.subcategories?.length || 0,
+    sortable: true,
+    center: true,
+  },
+  {
+    name: "Actions",
+    center: true,
+    cell: (row: any) => (
+      <div className="flex gap-2">
+            <button
+          onClick={() => handleView(row)}
+          className="
+            p-2 rounded-lg
+            bg-cyan-500/10
+            text-cyan-400
+            hover:bg-cyan-500/20
+          "
+        >
+          <FaEye />
+        </button>
+
+        <button
+          onClick={() => handleEdit(row)}
+          className="
+            p-2 rounded-lg
+            bg-blue-500/10
+            text-blue-400
+            hover:bg-blue-500/20
+          "
+        >
+          <FaEdit />
+        </button>
+
+        <button
+          onClick={() =>
+            handleDelete(row.id)
+          }
+          className="
+            p-2 rounded-lg
+            bg-red-500/10
+            text-red-400
+            hover:bg-red-500/20
+          "
+        >
+          <FaTrash />
+        </button>
+      </div>
+    ),
+  },
+];
+
+const customStyles = {
+  rows: {
+    style: {
+      backgroundColor: "#0b1220",
+      color: "#fff",
+      minHeight: "65px",
+    },
+  },
+  headCells: {
+    style: {
+      backgroundColor: "#111827",
+      color: "#94a3b8",
+      fontWeight: "600",
+      fontSize: "14px",
+    },
+  },
+  cells: {
+    style: {
+      color: "#fff",
+    },
+  },
+  pagination: {
+    style: {
+      backgroundColor: "#0b1220",
+      color: "#fff",
+    },
+  },
+};
 
   const inputClass =
     "w-full bg-[#0f172a] border border-[#1e293b] rounded-xl h-11 px-4 text-white placeholder:text-[#64748b] outline-none focus:border-[#2563eb] text-sm";
@@ -494,162 +612,66 @@ export default function CategoryPage() {
           )}
         </div>
       </div>
+<div className="mb-5 relative">
+  <FaSearch
+    className="
+      absolute left-4 top-1/2
+      -translate-y-1/2
+      text-[#64748b]
+    "
+  />
 
-      {/* LIST */}
-
-      {categories.length === 0 ? (
-        <div
-          className="
-            bg-[#0b1220]
-            border border-[#1e293b]
-            rounded-2xl
-            p-12
-            text-center
-            text-[#94a3b8]
-          "
-        >
-          No categories found
-        </div>
-      ) : (
-        <div
-          className="
-            grid
-            grid-cols-1
-            sm:grid-cols-2
-            lg:grid-cols-3
-            xl:grid-cols-4
-            gap-4
-          "
-        >
-          {categories.map((cat: any) => (
-            <div
-              key={cat.id}
-              className="
-                bg-[#0b1220]
-                border border-[#1e293b]
-                rounded-2xl
-                overflow-hidden
-                hover:border-[#2563eb]
-                transition-all duration-300
-              "
-            >
-              {/* IMAGE */}
-
-              <div className="h-[170px] bg-[#020617]">
-                <img
-                  src={
-                    cat.image ||
-                    "/no-image.png"
-                  }
-                  alt={cat.name}
-                  className="
-                    w-full h-full
-                    object-cover
-                  "
-                />
-              </div>
-
-              {/* CONTENT */}
-
-              <div className="p-4">
-                <h2
-                  className="
-                    text-white
-                    font-semibold
-                    text-lg
-                    line-clamp-1
-                  "
-                >
-                  {cat.name}
-                </h2>
-
-                <p
-                  className="
-                    text-sm
-                    text-[#94a3b8]
-                    mt-2
-                    line-clamp-2
-                    min-h-[40px]
-                  "
-                >
-                  {cat.description ||
-                    "No description"}
-                </p>
-
-                {/* SUB CATEGORY */}
-
-                <div className="mt-3">
-                  <span
-                    className="
-                      text-xs
-                      bg-[#172033]
-                      text-[#cbd5e1]
-                      px-3 py-1
-                      rounded-full
-                    "
-                  >
-                    {cat.subcategories
-                      ?.length || 0}{" "}
-                    Subcategories
-                  </span>
-                </div>
-
-                {/* BUTTONS */}
-
-                <div className="mt-4 flex gap-2">
-                  {/* EDIT */}
-
-                  <button
-                    onClick={() =>
-                      handleEdit(cat)
-                    }
-                    className="
-                      flex-1
-                      h-9
-                      rounded-xl
-                      bg-[#2563eb]
-                      hover:bg-[#1d4ed8]
-                      text-white
-                      flex items-center
-                      justify-center
-                      gap-2
-                      text-sm
-                      transition-all duration-300
-                    "
-                  >
-                    <FaEdit size={12} />
-                    Edit
-                  </button>
-
-                  {/* DELETE */}
-
-                  <button
-                    onClick={() =>
-                      handleDelete(cat.id)
-                    }
-                    className="
-                      flex-1
-                      h-9
-                      rounded-xl
-                      bg-[#dc2626]
-                      hover:bg-[#b91c1c]
-                      text-white
-                      flex items-center
-                      justify-center
-                      gap-2
-                      text-sm
-                      transition-all duration-300
-                    "
-                  >
-                    <FaTrash size={12} />
-                    Delete
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+  <input
+    type="text"
+    placeholder="Search category..."
+    value={search}
+    onChange={(e) =>
+      setSearch(e.target.value)
+    }
+    className="
+      w-full
+      h-11
+      pl-11 pr-4
+      rounded-xl
+      bg-[#0f172a]
+      border border-[#1e293b]
+      text-white
+      outline-none
+      focus:border-[#2563eb]
+    "
+  />
+</div>
+     <div
+  className="
+    rounded-2xl
+    overflow-hidden
+    border border-[#1e293b]
+    bg-[#0b1220]
+  "
+>
+  <DataTable
+    columns={columns}
+    data={filteredCategories}
+    pagination
+    responsive
+    highlightOnHover
+    striped
+    persistTableHead
+    customStyles={customStyles}
+    paginationPerPage={10}
+    paginationRowsPerPageOptions={[
+      10,
+      25,
+      50,
+      100,
+    ]}
+    noDataComponent={
+      <div className="py-10 text-[#94a3b8]">
+        No Categories Found
+      </div>
+    }
+  />
+</div>
     </div>
   );
 }

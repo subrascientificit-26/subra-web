@@ -512,8 +512,13 @@ export async function DELETE(req: Request) {
       return NextResponse.json({ error: 'Product not found' }, { status: 404 });
     }
 
-    await prisma.product.delete({
+    await prisma.product.update({
       where: { id },
+
+      data: {
+        isDeleted: true,
+        deletedAt: new Date(),
+      },
     });
 
     return NextResponse.json({ message: 'Product deleted successfully' });
@@ -525,6 +530,7 @@ export async function DELETE(req: Request) {
 export async function GET() {
   try {
     const products = await prisma.product.findMany({
+      where: { isDeleted: false },
       include: {
         subCategory: { include: { category: true } },
         specifications: true,

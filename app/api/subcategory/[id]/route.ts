@@ -1,33 +1,69 @@
-import { prisma } from "@/lib/prisma";
+﻿import { prisma } from '@/lib/prisma';
 
-export async function PUT(req: Request, context: any) {
+function parseIdFromReq(req: Request, context: any) {
+  const paramId = context?.params?.id;
+
+  if (paramId) {
+    const n = Number(paramId);
+    if (!Number.isNaN(n)) return n;
+  }
+
   try {
-    const id = Number(context.params?.id);
-    const body = await req.formData();
+    const url = new URL(req.url);
+    const parts = url.pathname.split('/').filter(Boolean);
+    const last = parts[parts.length - 1];
+    const n = Number(last);
+    if (!Number.isNaN(n)) return n;
+  } catch (e) {
+    // ignore
+  }
 
-    const name = body.get("name")?.toString();
-    const description = body.get("description")?.toString();
+  return null;
+}
 
-    if (!id) {
-      return Response.json(
-        { error: "Invalid ID" },
-        { status: 400 }
-      );
-    }
+export async function GET(req: Request, context: any) {
+  const id = parseIdFromReq(req, context);
 
-    const updated = await prisma.category.update({
-      where: { id },
-      data: {
-        name,
-        description,
-      },
-    });
+  if (!id) {
+    return Response.json({ error: 'Invalid ID' }, { status: 400 });
+  }
 
-    return Response.json(updated);
-  } catch (err: any) {
+  const subcategory = await prisma.subCategory.findUnique({
+    where: { id },
+    include: { category: true, products: true },
+  });
+
+  if (!subcategory) {
+    return Response.json({ error: 'Not found' }, { status: 404 });
+  }
+
+  return Response.json(subcategory);
+}
+
+export async function DELETE(req: Request, context: any) {
+  const id = parseIdFromReq(req, context);
+
+  if (!id) {
+    return Response.json({ error: 'Invalid ID' }, { status: 400 });
+  }
+
+  const subcategory = await prisma.subCategory.findUnique({
+    where: { id },
+    include: { products: true },
+  });
+
+  if (!subcategory) {
+    return Response.json({ error: 'Not found' }, { status: 404 });
+  }
+
+  if (subcategory.products.length > 0) {
     return Response.json(
-      { error: err.message },
-      { status: 500 }
+      { error: 'Cannot delete subcategory with products' },
+      { status: 400 }
     );
   }
+
+  await prisma.subCategory.delete({ where: { id } });
+
+  return Response.json({ message: 'Subcategory deleted' });
 }

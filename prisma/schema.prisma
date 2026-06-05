@@ -74,7 +74,7 @@ model Product {
   casNumber        String?
   molecularFormula String?
   molecularWeight  Float?
-  
+
   applications     String? @db.LongText
   safetyInfo       String? @db.LongText
 
@@ -86,11 +86,19 @@ model Product {
   isFeatured   Boolean @default(false)
   isFavorite   Boolean @default(false)
 
+  isDeleted Boolean   @default(false)
+  deletedAt DateTime?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   subCategoryId Int
-  subCategory   SubCategory @relation(fields: [subCategoryId], references: [id], onDelete: Restrict)
+  subCategory SubCategory
+    @relation(
+      fields: [subCategoryId],
+      references: [id],
+      onDelete: Restrict
+    )
 
   images         ProductImage[]
   specifications ProductSpecification[]

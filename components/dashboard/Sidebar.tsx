@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 
 import {
   X,
@@ -45,6 +45,7 @@ export default function Sidebar({
   sidebarOpen,
   setSidebarOpen,
 }: SidebarProps) {
+  const pathname = usePathname();
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const router = useRouter();
   const menuItems: MenuItem[] = [
@@ -245,9 +246,9 @@ export default function Sidebar({
           CATALOGUE
         </h2>
 
-        <p className="text-[#00bfff] text-[11px] mt-2">
+        {/* <p className="text-[#00bfff] text-[11px] mt-2">
           A Unit of Patient SCIENTIFIC
-        </p>
+        </p> */}
       </div>
 
       {/* MENU */}
@@ -271,16 +272,17 @@ export default function Sidebar({
           <li>
             <Link
               href="/admin/dashboard"
-              className="
+              className={`
                 w-full
-                bg-[#0b5cff]
                 flex items-center justify-between
                 px-3 py-3
                 rounded-xl
-              "
+                transition-all duration-300
+                ${pathname === '/admin/dashboard' ? 'bg-[#0b5cff] text-white' : 'hover:bg-[#07152b]'}
+              `}
             >
               <div className="flex items-center gap-4">
-                <Home size={15} />
+                <Home size={15} className={`${pathname === '/admin/dashboard' ? 'text-white' : 'text-[#d7dfeb]'}`} />
 
                 <span className="font-medium">
                   Dashboard
@@ -293,11 +295,19 @@ export default function Sidebar({
 
           {menuItems.map((item, index) => {
             const Icon = item.icon;
-
-            const hasSubmenu =
-              item.submenu && item.submenu.length > 0;
-
-            const isOpen = openMenu === item.title;
+            const hasSubmenu = item.submenu && item.submenu.length > 0;
+            const itemActive =
+              item.href
+                ? pathname === item.href || pathname?.startsWith(item.href + '/')
+                : false;
+            const submenuActive = hasSubmenu
+              ? item.submenu!.some(
+                  (subItem) =>
+                    pathname === subItem.href ||
+                    pathname?.startsWith(subItem.href + '/')
+                )
+              : false;
+            const isOpen = openMenu === item.title || submenuActive;
 
             return (
               <li key={index}>
@@ -309,31 +319,29 @@ export default function Sidebar({
                       onClick={() =>
                         toggleMenu(item.title)
                       }
-                      className="
+                      className={`
                         w-full
                         flex items-center justify-between
                         px-3 py-3
                         rounded-xl
-                        hover:bg-[#07152b]
                         transition-all duration-300
                         group
-                      "
+                        ${submenuActive ? 'bg-[#07152b]' : 'hover:bg-[#07152b]'}
+                      `}
                     >
                       <div className="flex items-center gap-4">
                         <Icon
                           size={15}
-                          className="
-                            text-[#d7dfeb]
-                            group-hover:text-white
-                          "
+                          className={`
+                            ${submenuActive ? 'text-white' : 'text-[#d7dfeb]'}
+                          `}
                         />
 
                         <span
-                          className="
-                            text-[#d7dfeb]
+                          className={`
                             text-[14px]
-                            group-hover:text-white
-                          "
+                            ${submenuActive ? 'text-white' : 'text-[#d7dfeb]'}
+                          `}
                         >
                           {item.title}
                         </span>
@@ -357,26 +365,31 @@ export default function Sidebar({
                     {isOpen && (
                       <ul className="mt-1 ml-7 space-y-1">
                         {item.submenu?.map(
-                          (subItem, subIndex) => (
-                            <li key={subIndex}>
-                              <Link
-                                href={subItem.href}
-                                className="
-                                  block
-                                  w-full
-                                  px-3 py-2
-                                  rounded-lg
-                                  text-[13px]
-                                  text-[#9fb0c7]
-                                  hover:bg-[#07152b]
-                                  hover:text-white
-                                  transition-all
-                                "
-                              >
-                                {subItem.title}
-                              </Link>
-                            </li>
-                          )
+                          (subItem, subIndex) => {
+                            const active =
+                              pathname === subItem.href ||
+                              pathname?.startsWith(subItem.href + '/');
+                            return (
+                              <li key={subIndex}>
+                                <Link
+                                  href={subItem.href}
+                                  className={`
+                                    block
+                                    w-full
+                                    px-3 py-2
+                                    rounded-lg
+                                    text-[13px]
+                                    transition-all
+                                    ${active
+                                      ? 'bg-[#0b5cff] text-white'
+                                      : 'text-[#9fb0c7] hover:bg-[#07152b] hover:text-white'}
+                                  `}
+                                >
+                                  {subItem.title}
+                                </Link>
+                              </li>
+                            );
+                          }
                         )}
                       </ul>
                     )}
@@ -386,31 +399,29 @@ export default function Sidebar({
 
                   <Link
                     href={item.href || '#'}
-                    className="
+                    className={`
                       w-full
                       flex items-center justify-between
                       px-3 py-3
                       rounded-xl
-                      hover:bg-[#07152b]
                       transition-all duration-300
                       group
-                    "
+                      ${itemActive ? 'bg-[#0b5cff]' : 'hover:bg-[#07152b]'}
+                    `}
                   >
                     <div className="flex items-center gap-4">
                       <Icon
                         size={15}
-                        className="
-                          text-[#d7dfeb]
-                          group-hover:text-white
-                        "
+                        className={`
+                          ${itemActive ? 'text-white' : 'text-[#d7dfeb]'}
+                        `}
                       />
 
                       <span
-                        className="
-                          text-[#d7dfeb]
+                        className={`
                           text-[14px]
-                          group-hover:text-white
-                        "
+                          ${itemActive ? 'text-white' : 'text-[#d7dfeb]'}
+                        `}
                       >
                         {item.title}
                       </span>

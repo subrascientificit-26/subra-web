@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import Sidebar from "@/components/dashboard/Sidebar";
+import Header from "@/components/dashboard/Header";
+import Footer from "@/components/dashboard/Footer";
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -15,8 +17,14 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       <div className="flex">
         <Sidebar sidebarOpen={sidebarOpen} setSidebarOpen={setSidebarOpen} />
 
-        <main className="flex-1 lg:ml-[250px] min-h-screen">
-          {children}
+        <main className="flex-1 lg:ml-[250px] min-h-screen flex flex-col">
+          <Header setSidebarOpen={setSidebarOpen} />
+
+          <div className="flex-1 pt-[75px] pb-[110px]">
+            {children}
+          </div>
+
+          <Footer />
         </main>
       </div>
     </div>
