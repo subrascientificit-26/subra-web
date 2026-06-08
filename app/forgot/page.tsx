@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { ToastContainer } from "@/components/Toast";
+import { useToast } from "@/lib/useToast";
 import { useRouter } from "next/navigation";
 import { Inter } from "next/font/google";
 import { FaEnvelope, FaArrowLeft } from "react-icons/fa";
@@ -12,17 +14,16 @@ export default function ForgotPasswordPage() {
 
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState("");
+  const { toasts, removeToast, showError, showSuccess } = useToast();
 
   const handleForgotPassword = async () => {
-    setError("");
     setSuccess("");
     setMessage("");
 
     if (!email) {
-      setError("Email required");
+      showError("Email required");
       return;
     }
 
@@ -43,19 +44,20 @@ export default function ForgotPasswordPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || "Failed to send reset link");
+        showError(data.error || "Failed to send reset link");
         return;
       }
 
       const successMsg = "Reset link sent to your email! Check your inbox.";
       setSuccess(successMsg);
       setMessage(successMsg);
+      showSuccess(successMsg);
 
       setTimeout(() => {
         router.push("/login");
       }, 3000);
     } catch (error) {
-      setError("Something went wrong");
+      showError("Something went wrong");
     } finally {
       setLoading(false);
     }
@@ -88,17 +90,7 @@ export default function ForgotPasswordPage() {
 
           <div className="mx-auto mt-4 h-[3px] w-10 bg-[#1d8fff]" />
 
-          {error && (
-            <div className="mt-4 rounded-lg border border-red-500/40 bg-red-500/20 px-4 py-3 text-sm text-red-300">
-              {error}
-            </div>
-          )}
-
-          {message && (
-            <div className="mt-4 rounded-lg border border-green-500/40 bg-green-500/20 px-4 py-3 text-sm text-green-300">
-              {message}
-            </div>
-          )}
+          <ToastContainer toasts={toasts} onClose={removeToast} />
 
           <div className="mt-6">
             <div className="flex h-11 items-center rounded-xl border border-white/15 px-4">

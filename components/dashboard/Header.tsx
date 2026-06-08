@@ -16,7 +16,7 @@ interface UserData {
 export default function Header({
   setSidebarOpen,
 }: HeaderProps) {
-  const [notificationCount, setNotificationCount] = useState(6);
+  // const [notificationCount, setNotificationCount] = useState(6);
 
   const [user, setUser] = useState<UserData>({
     name: '',
@@ -73,24 +73,6 @@ export default function Header({
       </div>
 
       <div className="flex items-center gap-5">
-        <div className="relative cursor-pointer">
-          <Bell size={17} />
-
-          {notificationCount > 0 && (
-            <span
-              className="
-                absolute -top-2 -right-2
-                w-[18px] h-[18px]
-                rounded-full bg-red-500
-                text-[10px]
-                flex items-center justify-center
-              "
-            >
-              {notificationCount}
-            </span>
-          )}
-        </div>
-
         <div className="hidden md:block text-right">
           <p className="text-[12px]">
             {new Date().toLocaleDateString('en-US', {

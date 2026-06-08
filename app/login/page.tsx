@@ -17,6 +17,8 @@ import {
 } from "react-icons/fa";
 
 import { HiOutlineUserGroup } from "react-icons/hi2";
+import { ToastContainer } from "@/components/Toast";
+import { useToast } from "@/lib/useToast";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -44,7 +46,7 @@ export default function LoginPage() {
 
   const [loading, setLoading] =
     useState(false);
-
+  const { toasts, removeToast, showError, showSuccess } = useToast();
   const [error, setError] =
     useState("");
 
@@ -75,10 +77,10 @@ export default function LoginPage() {
   // VALIDATION
   // =========================
   const validate = () => {
-    setError("");
+    // clear previous success state
 
     if (!email || !password) {
-      setError(
+      showError(
         "Email and password are required"
       );
       return false;
@@ -88,21 +90,21 @@ export default function LoginPage() {
       /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailRegex.test(email)) {
-      setError(
+      showError(
         "Enter a valid email address"
       );
       return false;
     }
 
     if (password.length < 8) {
-      setError(
+      showError(
         "Password must be at least 8 characters"
       );
       return false;
     }
 
     if (!/[A-Z]/.test(password)) {
-      setError(
+      showError(
         "Password must contain at least one uppercase letter"
       );
       return false;
@@ -143,7 +145,7 @@ export default function LoginPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(
+        showError(
           data.error || "Login failed"
         );
 
@@ -219,7 +221,7 @@ export default function LoginPage() {
         err
       );
 
-      setError(
+      showError(
         "Something went wrong. Please try again."
       );
 
@@ -338,11 +340,7 @@ export default function LoginPage() {
                 </div>
               )}
 
-              {error && (
-                <div className="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-300">
-                  ⚠ {error}
-                </div>
-              )}
+              <ToastContainer toasts={toasts} onClose={removeToast} />
 
               <form onSubmit={handleLogin}>
                 <div className="mt-5 space-y-3">

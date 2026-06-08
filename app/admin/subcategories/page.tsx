@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
 import DataTable from "react-data-table-component";
 import { useRouter } from "next/navigation";
+import { z } from "zod";
 
 import {
   FaEdit,
@@ -10,235 +11,149 @@ import {
   FaImage,
   FaSearch,
   FaEye,
+  FaTimes,
+  FaFolder,
 } from "react-icons/fa";
-
-import {
-  FolderTree,
-  Layers3,
-} from "lucide-react";
-
+import { FolderTree, Layers3, RefreshCw, AlertTriangle } from "lucide-react";
 import ConfirmDialog from "@/components/ConfirmDialog";
+import { ToastContainer } from "@/components/Toast";
+import { useToast } from "@/lib/useToast";
+
+// =========================
+// VALIDATION SCHEMAS
+// =========================
+const subcategoryFormSchema = z.object({
+  categoryId: z.string().min(1, "Please select a parent category"),
+  name: z.string().min(2, "Subcategory name must be at least 2 characters").max(50),
+  description: z.string().max(200, "Description cannot exceed 200 characters").optional(),
+});
 
 export default function SubCategoryPage() {
-  const [subcategories, setSubcategories] =
-    useState<any[]>([]);
-
-  const [categories, setCategories] =
-    useState<any[]>([]);
-
-  const [editingId, setEditingId] =
-    useState<number | null>(null);
-
-  const [name, setName] = useState("");
-
-  const [description, setDescription] =
-    useState("");
-
-  const [categoryId, setCategoryId] =
-    useState("");
-
-  const [image, setImage] =
-    useState<File | null>(null);
-
-  const [imagePreview, setImagePreview] =
-    useState<string | null>(null);
-
-  const [loading, setLoading] =
-    useState(false);
-
-  const [error, setError] =
-    useState("");
-
-  const [success, setSuccess] =
-    useState("");
-
-  const [confirmDeleteId, setConfirmDeleteId] =
-    useState<number | null>(null);
-
-  const [search, setSearch] =
-    useState("");
-
   const router = useRouter();
 
-  // =========================
-  // LOAD SUBCATEGORIES
-  // =========================
+  // Core Data States
+  const [subcategories, setSubcategories] = useState<any[]>([]);
+  const [categories, setCategories] = useState<any[]>([]);
 
-  const load = async () => {
+  // Form States
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [categoryId, setCategoryId] = useState("");
+  const [image, setImage] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+
+  // UI Flow States
+  const [loading, setLoading] = useState(false);
+  const [tableLoading, setTableLoading] = useState(true);
+  const { toasts, removeToast, showError, showSuccess } = useToast();
+  const [success, setSuccess] = useState("");
+  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+  const [search, setSearch] = useState("");
+
+  // =========================
+  // DATA SYNC LOGIC
+  // =========================
+  const loadSubcategories = useCallback(async () => {
     try {
-      const res = await fetch("/api/subcategory");
+      setTableLoading(true);
+      const res = await fetch("/api/subcategory", { cache: "no-store" });
+      const data = await res.json();
+      setSubcategories(Array.isArray(data) ? data : []);
+    } catch {
+      showError("Failed to sync subcategories matrix.");
+    } finally {
+      setTableLoading(false);
+    }
+  }, []);
 
+  const loadCategories = useCallback(async () => {
+    try {
+      const res = await fetch("/api/category");
+      const data = await res.json();
+      setCategories(Array.isArray(data) ? data : []);
+    } catch {
+      showError("Failed to sync parent categories.");
+    }
+  }, []);
+
+  useEffect(() => {
+    loadSubcategories();
+    loadCategories();
+  }, [loadSubcategories, loadCategories]);
+
+  // =========================
+  // MUTATION HANDLERS
+  // =========================
+  const handleSave = async () => {
+    setSuccess("");
+    setFormErrors({});
+
+    // Client-side Validation Checks
+    const validation = subcategoryFormSchema.safeParse({ categoryId, name, description });
+    if (!validation.success) {
+      const fieldErrors: Record<string, string> = {};
+      const flattenedErrors = validation.error.flatten().fieldErrors;
+
+      // Map the errors type-safely into your form errors state
+      Object.entries(flattenedErrors).forEach(([key, messages]) => {
+        if (messages && messages[0]) {
+          fieldErrors[key] = messages[0];
+        }
+      });
+
+      setFormErrors(fieldErrors);
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const formData = new FormData();
+      if (editingId) formData.append("id", String(editingId));
+      formData.append("name", name.trim());
+      formData.append("description", description.trim());
+      formData.append("categoryId", categoryId);
+      if (image) formData.append("image", image);
+
+      const res = await fetch("/api/subcategory", {
+        method: editingId ? "PUT" : "POST",
+        body: formData,
+      });
       const data = await res.json();
 
-      console.log("SUBCATEGORY DATA", data);
+      if (!res.ok) throw new Error(data.error || "Failed to commit modifications.");
 
-      setSubcategories(
-        Array.isArray(data) ? data : []
-      );
-    } catch {
-      setError("Failed to load subcategories");
+      setSuccess(editingId ? "Subcategory updated successfully" : "Subcategory created successfully");
+      resetForm();
+      loadSubcategories();
+    } catch (err: any) {
+      showError(err.message || "An unexpected error occurred");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleConfirmDelete = async () => {
+    if (confirmDeleteId === null) return;
+    try {
+      const res = await fetch(`/api/subcategory?id=${confirmDeleteId}`, { method: "DELETE" });
+      const data = await res.json();
+
+      if (!res.ok) throw new Error(data.error || "Disposal failed.");
+
+      setSuccess("Subcategory dropped successfully");
+      showSuccess("Subcategory dropped successfully");
+      setConfirmDeleteId(null);
+      loadSubcategories();
+    } catch (err: any) {
+      showError(err.message);
     }
   };
 
   // =========================
-  // LOAD CATEGORIES
+  // UTILITIES & STYLES
   // =========================
-
-  const loadCategories =
-    async () => {
-      try {
-        const res = await fetch(
-          "/api/category"
-        );
-
-        const data =
-          await res.json();
-
-        setCategories(
-          Array.isArray(data)
-            ? data
-            : []
-        );
-      } catch {
-        setError(
-          "Failed to load categories"
-        );
-      }
-    };
-
-  useEffect(() => {
-    load();
-    loadCategories();
-  }, []);
-
-  // =========================
-  // SEARCH FILTER
-  // =========================
-
-  const filteredSubcategories =
-    useMemo(() => {
-      return subcategories.filter(
-        (sub) =>
-          [
-            sub.name,
-            sub.description,
-            sub.category?.name,
-          ]
-            .filter(Boolean)
-            .some((value) =>
-              value
-                .toString()
-                .toLowerCase()
-                .includes(
-                  search.toLowerCase()
-                )
-            )
-      );
-    }, [subcategories, search]);
-
-  // =========================
-  // DATATABLE COLUMNS
-  // =========================
-
-  const columns = [
-  {
-    id: "image",
-    name: "Image",
-    width: "90px",
-    cell: (row: any) => (
-      <img
-        src={row.image || "/noimage.jpg"}
-        alt={row.name}
-        className="w-12 h-12 rounded-lg object-cover"
-      />
-    ),
-  },
-
-  {
-    id: "sub-id",
-    name: "ID",
-    selector: (row: any) => row.id,
-    sortable: true,
-    width: "80px",
-  },
-
-  {
-    id: "sub-name",
-    name: "Subcategory",
-    selector: (row: any) => row.name,
-    sortable: true,
-  },
-
-  {
-    id: "category-name",
-    name: "Category",
-    selector: (row: any) => row.category?.name || "-",
-    sortable: true,
-  },
-
-  {
-    id: "description",
-    name: "Description",
-    selector: (row: any) => row.description || "-",
-    grow: 2,
-  },
-
-  {
-    id: "actions",
-    name: "Actions",
-    center: true,
-    cell: (row: any) => (
-      <div className="flex gap-2">
-        ...
-      </div>
-    ),
-  },
-];
-
-  // =========================
-  // TABLE STYLES
-  // =========================
-
-  const customStyles = {
-    rows: {
-      style: {
-        backgroundColor:
-          "#0b1220",
-        color: "#fff",
-        minHeight: "65px",
-      },
-    },
-
-    headCells: {
-      style: {
-        backgroundColor:
-          "#111827",
-        color: "#94a3b8",
-        fontWeight: "700",
-        fontSize: "14px",
-      },
-    },
-
-    cells: {
-      style: {
-        color: "#fff",
-      },
-    },
-
-    pagination: {
-      style: {
-        backgroundColor:
-          "#0b1220",
-        color: "#fff",
-        borderTop:
-          "1px solid #1e293b",
-      },
-    },
-  };
-  // =========================
-  // RESET FORM
-  // =========================
-
   const resetForm = () => {
     setName("");
     setDescription("");
@@ -246,590 +161,208 @@ export default function SubCategoryPage() {
     setImage(null);
     setImagePreview(null);
     setEditingId(null);
-    setError("");
+    setFormErrors({});
   };
 
-  // =========================
-  // ALERT HELPERS
-  // =========================
-
-  const showError = (
-    msg: string
-  ) => {
-    setError(msg);
-
-    setTimeout(() => {
-      setError("");
-    }, 3000);
-  };
-
-  const showSuccess = (
-    msg: string
-  ) => {
-    setSuccess(msg);
-
-    setTimeout(() => {
-      setSuccess("");
-    }, 3000);
-  };
-
-  // =========================
-  // IMAGE CHANGE
-  // =========================
-
-  const handleImageChange = (
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const file =
-      e.target.files?.[0];
-
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
     if (!file) return;
 
     setImage(file);
-
-    const reader =
-      new FileReader();
-
-    reader.onloadend = () => {
-      setImagePreview(
-        reader.result as string
-      );
-    };
-
+    const reader = new FileReader();
+    reader.onloadend = () => setImagePreview(reader.result as string);
     reader.readAsDataURL(file);
   };
 
-  // =========================
-  // SAVE
-  // =========================
+  const populateEditForm = (item: any) => {
+    setEditingId(item.id);
+    setName(item.name);
+    setDescription(item.description || "");
+    setCategoryId(String(item.category?.id || ""));
+    setImagePreview(item.image || null);
+    setImage(null);
+  };
 
-  const handleSave =
-    async () => {
-      setError("");
-      setSuccess("");
-
-      if (!categoryId) {
-        showError(
-          "Please select category"
-        );
-
-        return;
-      }
-
-      if (!name.trim()) {
-        showError(
-          "Subcategory name is required"
-        );
-
-        return;
-      }
-
-      setLoading(true);
-
-      try {
-        const formData =
-          new FormData();
-
-        if (editingId) {
-          formData.append(
-            "id",
-            String(editingId)
-          );
-        }
-
-        formData.append(
-          "name",
-          name
-        );
-
-        formData.append(
-          "description",
-          description
-        );
-
-        formData.append(
-          "categoryId",
-          categoryId
-        );
-
-        if (image) {
-          formData.append(
-            "image",
-            image
-          );
-        }
-
-        const res =
-          await fetch(
-            "/api/subcategory",
-            {
-              method: editingId
-                ? "PUT"
-                : "POST",
-              body: formData,
-            }
-          );
-
-        const data =
-          await res.json();
-
-        if (!res.ok) {
-          showError(
-            data.error ||
-            "Failed to save subcategory"
-          );
-
-          return;
-        }
-
-        showSuccess(
-          editingId
-            ? "Subcategory updated successfully"
-            : "Subcategory created successfully"
-        );
-
-        resetForm();
-
-        load();
-      } catch (err: any) {
-        showError(
-          err.message ||
-          "Something went wrong"
-        );
-      } finally {
-        setLoading(false);
-      }
-    };
-
-  // =========================
-  // EDIT
-  // =========================
-
-  const handleEdit = (
-    item: any
-  ) => {
-    router.push(
-      `/admin/subcategories/edit/${item.id}`,
-      {
-        scroll: false,
-      }
+  const filteredSubcategories = useMemo(() => {
+    const query = search.toLowerCase().trim();
+    if (!query) return subcategories;
+    return subcategories.filter((sub) =>
+      [sub.name, sub.description, sub.category?.name]
+        .filter(Boolean)
+        .some((val) => val.toString().toLowerCase().includes(query))
     );
-  };
-
-  const handleView = (
-    item: any
-  ) => {
-    router.push(
-      `/admin/subcategories/view/${item.id}`,
-      {
-        scroll: false,
-      }
-    );
-  };
+  }, [subcategories, search]);
 
   // =========================
-  // DELETE
+  // UI DATATABLE SCHEMA
   // =========================
-
-  const handleDelete = (
-    id: number
-  ) => {
-    setConfirmDeleteId(id);
-  };
-
-  const handleConfirmDelete =
-    async () => {
-      if (
-        confirmDeleteId === null
-      )
-        return;
-
-      try {
-        const res =
-          await fetch(
-            `/api/subcategory?id=${confirmDeleteId}`,
-            {
-              method: "DELETE",
-            }
-          );
-
-        const data =
-          await res.json();
-
-        if (!res.ok) {
-          showError(
-            data.error ||
-            "Failed to delete"
-          );
-
-          return;
-        }
-
-        showSuccess(
-          "Subcategory deleted successfully"
-        );
-
-        setConfirmDeleteId(
-          null
-        );
-
-        load();
-      } catch (err: any) {
-        showError(
-          err.message ||
-          "Delete failed"
-        );
-      }
-    };
-
-  // =========================
-  // INPUT STYLES
-  // =========================
-
-  const inputClass =
-    `
-    w-full
-    h-10
-    rounded-xl
-    bg-[#0f172a]
-    border border-[#1e293b]
-    px-3
-    text-sm
-    text-white
-    placeholder:text-[#64748b]
-    outline-none
-    focus:border-[#2563eb]
-  `;
-
-  const textareaClass =
-    `
-    w-full
-    rounded-xl
-    bg-[#0f172a]
-    border border-[#1e293b]
-    px-4 py-3
-    text-sm
-    text-white
-    placeholder:text-[#64748b]
-    outline-none
-    focus:border-[#2563eb]
-  `;
-  return (
-    <div className="min-h-screen bg-[#020817] p-3">
-      <div className="max-w-7xl mx-auto">
-
-        {/* HEADER */}
-
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-4">
-          <div>
-            <h1 className="text-3xl font-bold text-white">
-              Subcategories
-            </h1>
-
-            <p className="text-[#94a3b8] mt-1">
-              Manage your subcategories
-            </p>
-          </div>
-
-          <div
-            className="
-              bg-[#0f172a]
-              border border-[#1e293b]
-              rounded-xl
-              px-4 py-3
-              flex items-center gap-3
-            "
-          >
-            <Layers3
-              size={18}
-              className="text-cyan-400"
-            />
-
-            <div>
-              <p className="text-xs text-[#94a3b8]">
-                Total
-              </p>
-
-              <h3 className="text-white font-semibold">
-                {subcategories.length}
-              </h3>
-            </div>
-          </div>
+  const columns = [
+    {
+      name: "Graphic",
+      width: "80px",
+      cell: (row: any) => (
+        <div className="relative w-10 h-10 rounded-xl overflow-hidden border border-slate-800 bg-slate-950 flex items-center justify-center">
+          {row.image ? (
+            <img src={row.image} alt="" className="w-full h-full object-cover" />
+          ) : (
+            <FaFolder className="text-slate-700" size={16} />
+          )}
         </div>
+      ),
+    },
+    {
+      name: "Identity mapping",
+      grow: 2,
+      sortable: true,
+      selector: (row: any) => row.name,
+      cell: (row: any) => (
+        <div className="py-2">
+          <div className="font-semibold text-slate-200 text-sm">{row.name}</div>
+          <div className="text-[11px] text-slate-500 font-mono">ID: {row.id}</div>
+        </div>
+      ),
+    },
+    {
+      name: "Parent Category",
+      sortable: true,
+      selector: (row: any) => row.category?.name,
+      cell: (row: any) => (
+        <span className="px-2.5 py-1 text-xs font-medium rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-400">
+          {row.category?.name || "Unassigned"}
+        </span>
+      ),
+    },
+    {
+      name: "Description Summary",
+      grow: 2,
+      cell: (row: any) => <span className="text-xs text-slate-400 line-clamp-2">{row.description || "—"}</span>,
+    },
+    {
+      name: "Actions",
+      width: "140px",
+      center: true,
+      cell: (row: any) => (
+        <div className="flex gap-1.5">
+          <button onClick={() => router.push(`/admin/subcategories/view/${row.id}`)} className="p-2 rounded-lg bg-slate-900 border border-slate-800 hover:border-cyan-500/30 text-slate-400 hover:text-cyan-400 transition-all" title="View"><FaEye size={12} /></button>
+          <button onClick={() => populateEditForm(row)} className="p-2 rounded-lg bg-slate-900 border border-slate-800 hover:border-yellow-500/30 text-slate-400 hover:text-yellow-400 transition-all" title="Inline Edit"><FaEdit size={12} /></button>
+          <button onClick={() => setConfirmDeleteId(row.id)} className="p-2 rounded-lg bg-slate-900 border border-slate-800 hover:border-red-500/30 text-slate-400 hover:text-red-400 transition-all" title="Drop"><FaTrash size={12} /></button>
+        </div>
+      ),
+    },
+  ];
 
-        {/* ALERTS */}
+  const customTableStyles = {
+    table: { style: { backgroundColor: "transparent" } },
+    rows: {
+      style: {
+        backgroundColor: "#0b1329",
+        color: "#f1f5f9",
+        minHeight: "68px",
+        borderBottomColor: "#1e293b",
+        "&:hover": { backgroundColor: "#111c40" },
+      },
+    },
+    headCells: {
+      style: {
+        backgroundColor: "#111a36",
+        color: "#94a3b8",
+        fontWeight: "700",
+        fontSize: "11px",
+        textTransform: "uppercase",
+        letterSpacing: "0.05em",
+      },
+    },
+    pagination: {
+      style: {
+        backgroundColor: "#0b1329",
+        color: "#94a3b8",
+        borderTop: "1px solid #1e293b",
+      },
+      pageButtonsStyle: {
+        borderRadius: "8px",
+        color: "#3b82f6", // arrow color
+        fill: "#3b82f6", // svg arrow color
+        backgroundColor: "transparent",
 
-        {error && (
-          <div
-            className="
-              mb-4
-              rounded-xl
-              border border-red-500/30
-              bg-red-500/10
-              px-4 py-3
-              text-red-300
-              text-sm
-            "
-          >
-            {error}
-          </div>
-        )}
+        "&:hover:not(:disabled)": {
+          backgroundColor: "#1e40af",
+          color: "#ffffff",
+        },
 
-        {success && (
-          <div
-            className="
-              mb-4
-              rounded-xl
-              border border-green-500/30
-              bg-green-500/10
-              px-4 py-3
-              text-green-300
-              text-sm
-            "
-          >
-            {success}
-          </div>
-        )}
+        "&:disabled": {
+          color: "#475569",
+          fill: "#475569",
+        },
+      },
+    },
+  };
 
-        {/* DELETE DIALOG */}
+  return (
+    <div className="bg-[#030712] text-slate-100 p-4 lg:p-8 selection:bg-blue-500/30">
+      <div className="max-w-7xl mx-auto space-y-6">
 
-        <ConfirmDialog
-          open={confirmDeleteId !== null}
-          title="Delete Subcategory"
-          description="Are you sure want to delete this subcategory?"
-          confirmLabel="Delete"
-          onConfirm={handleConfirmDelete}
-          onCancel={() =>
-            setConfirmDeleteId(null)
-          }
-        />
+        <ToastContainer toasts={toasts} onClose={removeToast} />
 
-        <div className="grid grid-cols-1 xl:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 xl:grid-cols-4 gap-6 items-start">
 
-          {/* LEFT FORM */}
-
-          <div
-            className="
-              xl:col-span-1
-              rounded-2xl
-              bg-[#0b1220]
-              border border-[#1e293b]
-              p-4
-              h-fit
-              sticky top-5
-            "
-          >
-            <div className="flex items-center gap-2 mb-4">
-              <FolderTree
-                size={18}
-                className="text-cyan-400"
-              />
-
-              <h2 className="text-white font-semibold">
-                {editingId
-                  ? "Edit Subcategory"
-                  : "Create Subcategory"}
+          {/* CONTROL WRAPPER FORM */}
+          <div className="xl:col-span-1 rounded-2xl bg-[#0b1329]/60 border border-slate-800/80 p-5 backdrop-blur-xl sticky top-6 shadow-xl space-y-5">
+            {/* <div className="flex items-center gap-2 border-b border-slate-800/60 pb-3">
+              <FolderTree size={18} className="text-blue-500" />
+              <h2 className="text-sm font-bold tracking-wide uppercase text-slate-200">
+                {editingId ? "Modify Sub Segment" : "New Definition"}
               </h2>
-            </div>
+            </div> */}
 
             <div className="space-y-4">
-
-              {/* CATEGORY */}
-
               <div>
-                <label className="block text-sm text-slate-300 mb-2">
-                  Category
-                </label>
-
-                <select
-                  value={categoryId}
-                  onChange={(e) =>
-                    setCategoryId(
-                      e.target.value
-                    )
-                  }
-                  className={inputClass}
-                >
-                  <option value="">
-                    Select Category
-                  </option>
-
-                  {categories.map(
-                    (cat: any) => (
-                      <option
-                        key={cat.id}
-                        value={cat.id}
-                      >
-                        {cat.name}
-                      </option>
-                    )
-                  )}
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Category Name</label>
+                <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className={`w-full h-11 rounded-xl bg-slate-950 border ${formErrors.categoryId ? 'border-red-500/50' : 'border-slate-800'} px-3 text-sm text-slate-200 outline-none focus:border-blue-500 transition-all`}>
+                  <option value="">Choose active node...</option>
+                  {categories.map((cat: any) => <option key={cat.id} value={cat.id}>{cat.name}</option>)}
                 </select>
+                {formErrors.categoryId && <p className="text-[11px] text-red-400 mt-1">{formErrors.categoryId}</p>}
               </div>
-
-              {/* NAME */}
 
               <div>
-                <label className="block text-sm text-slate-300 mb-2">
-                  Name
-                </label>
-
-                <input
-                  value={name}
-                  placeholder="Enter name"
-                  onChange={(e) =>
-                    setName(
-                      e.target.value
-                    )
-                  }
-                  className={inputClass}
-                />
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Subcategory Name</label>
+                <input value={name} placeholder="e.g., Aliphatic Hydrocarbons" onChange={(e) => setName(e.target.value)} className={`w-full h-11 rounded-xl bg-slate-950 border ${formErrors.name ? 'border-red-500/50' : 'border-slate-800'} px-3 text-sm text-slate-200 outline-none focus:border-blue-500 transition-all`} />
+                {formErrors.name && <p className="text-[11px] text-red-400 mt-1">{formErrors.name}</p>}
               </div>
-
-              {/* DESCRIPTION */}
 
               <div>
-                <label className="block text-sm text-slate-300 mb-2">
-                  Description
-                </label>
-
-                <textarea
-                  rows={3}
-                  value={description}
-                  placeholder="Description"
-                  onChange={(e) =>
-                    setDescription(
-                      e.target.value
-                    )
-                  }
-                  className={textareaClass}
-                />
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Details</label>
+                <textarea rows={3} value={description} placeholder="Describe the subcategory..." onChange={(e) => setDescription(e.target.value)} className={`w-full rounded-xl bg-slate-950 border ${formErrors.description ? 'border-red-500/50' : 'border-slate-800'} p-3 text-sm text-slate-200 outline-none focus:border-blue-500 transition-all resize-none`} />
+                {formErrors.description && <p className="text-[11px] text-red-400 mt-1">{formErrors.description}</p>}
               </div>
-
-              {/* IMAGE */}
 
               <div>
-                <label className="block text-sm text-slate-300 mb-2">
-                  Image
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Image</label>
+                <label className="h-18 rounded-xl border border-dashed border-slate-800 bg-slate-950 hover:border-blue-500/50 flex flex-col items-center justify-center gap-1.5 cursor-pointer transition-all relative overflow-hidden group">
+                  {imagePreview ? (
+                    <>
+                      <img src={imagePreview} alt="Preview" className="w-full h-full object-cover opacity-40 group-hover:opacity-20 transition-all" />
+                      <div className="absolute inset-0 flex flex-col items-center justify-center">
+                        <FaImage className="text-blue-400 mb-1" />
+                        <span className="text-[11px] text-slate-300 font-medium">Change Matrix Graphic</span>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <FaImage className="text-slate-600 group-hover:text-blue-400 transition-colors" size={18} />
+                      <span className="text-[11px] text-slate-500">Drop asset file here</span>
+                    </>
+                  )}
+                  <input type="file" accept="image/*" onChange={handleImageChange} className="hidden" />
                 </label>
-
-                {imagePreview ? (
-                  <div className="relative">
-                    <img
-                      src={imagePreview}
-                      alt="Preview"
-                      className="
-                        w-full
-                        h-40
-                        rounded-xl
-                        object-cover
-                        border border-[#1e293b]
-                      "
-                    />
-
-                    <button
-                      onClick={() => {
-                        setImage(null);
-                        setImagePreview(
-                          null
-                        );
-                      }}
-                      className="
-                        absolute
-                        top-2
-                        right-2
-                        h-8
-                        w-8
-                        rounded-lg
-                        bg-red-600
-                        text-white
-                        flex
-                        items-center
-                        justify-center
-                      "
-                    >
-                      <FaTrash
-                        size={12}
-                      />
-                    </button>
-                  </div>
-                ) : (
-                  <label
-                    className="
-                      flex
-                      flex-col
-                      items-center
-                      justify-center
-                      gap-2
-                      py-6
-                      rounded-xl
-                      border
-                      border-dashed
-                      border-[#334155]
-                      bg-[#0f172a]
-                      cursor-pointer
-                    "
-                  >
-                    <FaImage
-                      size={18}
-                      className="text-slate-500"
-                    />
-
-                    <span className="text-sm text-slate-400">
-                      Upload Image
-                    </span>
-
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={
-                        handleImageChange
-                      }
-                      className="hidden"
-                    />
-                  </label>
-                )}
               </div>
 
-              {/* BUTTONS */}
-
-              <div className="flex gap-2">
-                <button
-                  onClick={handleSave}
-                  disabled={loading}
-                  className="
-                    flex-1
-                    h-10
-                    rounded-xl
-                    bg-blue-600
-                    hover:bg-blue-700
-                    text-white
-                    font-medium
-                    disabled:opacity-50
-                  "
-                >
-                  {loading
-                    ? "Saving..."
-                    : editingId
-                      ? "Update"
-                      : "Create"}
+              <div className="flex gap-2 pt-2">
+                <button onClick={handleSave} disabled={loading} className="flex-1 h-11 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-sm disabled:opacity-40 transition-all shadow-lg shadow-blue-600/10">
+                  {loading ? "Processing..." : editingId ? "Update Subcategory" : "Create Subcategory"}
                 </button>
-
                 {editingId && (
-                  <button
-                    onClick={
-                      resetForm
-                    }
-                    className="
-                      flex-1
-                      h-10
-                      rounded-xl
-                      bg-slate-800
-                      border
-                      border-slate-700
-                      text-white
-                    "
-                  >
+                  <button onClick={resetForm} className="h-11 px-4 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 text-sm hover:bg-slate-800 transition-all">
                     Cancel
                   </button>
                 )}
@@ -837,79 +370,64 @@ export default function SubCategoryPage() {
             </div>
           </div>
 
-          {/* RIGHT SIDE */}
-
-          <div className="xl:col-span-3">
-
-            {/* SEARCH */}
-
-            <div className="mb-4">
-              <div className="relative">
-                <FaSearch
-                  className="
-                    absolute
-                    left-3
-                    top-1/2
-                    -translate-y-1/2
-                    text-slate-500
-                  "
-                />
-
-                <input
-                  type="text"
-                  placeholder="Search subcategories..."
-                  value={search}
-                  onChange={(e) =>
-                    setSearch(
-                      e.target.value
-                    )
-                  }
-                  className="
-                    w-full
-                    h-11
-                    pl-10
-                    pr-4
-                    rounded-xl
-                    bg-[#0f172a]
-                    border
-                    border-[#1e293b]
-                    text-white
-                    placeholder:text-slate-500
-                    outline-none
-                  "
-                />
-              </div>
+          {/* MASTER REGISTRY CONTROL */}
+          <div className="xl:col-span-3 space-y-4">
+            {/* <div className="flex items-center justify-between gap-4 bg-[#0b1329]/40 border border-slate-800/80 p-3.5 rounded-2xl"> */}
+            <div className="relative flex-1 max-w-md">
+              <FaSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" size={12} />
+              <input type="text" placeholder="Filter node maps by keyword structures..." value={search} onChange={(e) => setSearch(e.target.value)} className="w-full h-10 pl-10 pr-8 rounded-xl bg-slate-950 border border-slate-800/80 text-xs text-white placeholder:text-slate-600 outline-none focus:border-slate-700 transition-all" />
+              {search && (
+                <button onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-400">
+                  <FaTimes size={10} />
+                </button>
+              )}
             </div>
+            {/* <button onClick={() => { loadSubcategories(); loadCategories(); }} className="p-2.5 rounded-xl bg-slate-950 border border-slate-800/80 text-slate-400 hover:text-white transition-colors" title="Sync Layout Matrix">
+                <RefreshCw size={14} className={tableLoading ? "animate-spin" : ""} />
+              </button> */}
+            {/* </div> */}
 
-            {/* TABLE */}
-
-            <div
-              className="
-                rounded-2xl
-                border
-                border-[#1e293b]
-                overflow-hidden
-                bg-[#0b1220]
-              "
-            >
+            <div className="rounded-2xl border border-slate-800/80 overflow-hidden shadow-2xl bg-[#0b1329]/30 backdrop-blur-md">
               <DataTable
                 columns={columns}
-                data={filteredSubcategories.map(
-                  (item, index) => ({
-                    ...item,
-                    uniqueKey: `${item.id}-${index}`,
-                  })
-                )}
-                keyField="uniqueKey"
+                data={filteredSubcategories}
+                keyField="id"
                 pagination
+                paginationPerPage={5}
+                paginationRowsPerPageOptions={[5]}
+                paginationComponentOptions={{
+                  noRowsPerPage: true,
+                }}
                 responsive
-                customStyles={customStyles}
+                highlightOnHover
+                progressPending={tableLoading}
+                progressComponent={
+                  <div className="py-24 flex flex-col items-center gap-3 bg-slate-950/20">
+                    <div className="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+                    <span className="text-xs text-slate-500 font-medium tracking-wider uppercase">Evaluating Segment Structs...</span>
+                  </div>
+                }
+                customStyles={customTableStyles}
+                noDataComponent={
+                  <div className="py-20 text-center text-slate-600 text-xs bg-slate-950/10">
+                    No matching subcategory nodes detected.
+                  </div>
+                }
               />
             </div>
-
           </div>
+
         </div>
       </div>
+
+      <ConfirmDialog
+        open={confirmDeleteId !== null}
+        title="Confirm Pipeline Deletion"
+        description="Proceeding will break operational dependencies bound to this subcategory mapping link. Are you sure?"
+        confirmLabel="Drop Mapping"
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setConfirmDeleteId(null)}
+      />
     </div>
   );
 }

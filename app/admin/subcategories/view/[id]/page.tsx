@@ -4,12 +4,15 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
+import { ToastContainer } from '@/components/Toast';
+import { useToast } from '@/lib/useToast';
 
 export default function SubcategoryViewPage() {
   const params = useParams();
   const id = params?.id;
   const [subcategory, setSubcategory] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const { toasts, removeToast, showError } = useToast();
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -29,7 +32,7 @@ export default function SubcategoryViewPage() {
 
         setSubcategory(await res.json());
       } catch (err: any) {
-        setError(err.message || 'Failed to load subcategory');
+        showError(err.message || 'Failed to load subcategory');
       } finally {
         setLoading(false);
       }
@@ -48,7 +51,10 @@ export default function SubcategoryViewPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-[#020817] p-4 text-red-300">{error}</div>
+      <div className="min-h-screen bg-[#020817] p-4 text-white">
+        <ToastContainer toasts={toasts} onClose={removeToast} />
+        <div className="text-sm text-gray-300">Failed to load subcategory. Return to list.</div>
+      </div>
     );
   }
 

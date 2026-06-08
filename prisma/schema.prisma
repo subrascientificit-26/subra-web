@@ -19,13 +19,13 @@ enum DocumentType {
 }
 
 model User {
-  id            Int     @id @default(autoincrement())
-  email         String  @unique
-  password      String
-  role          Role    @default(user)
+  id       Int    @id @default(autoincrement())
+  email    String @unique
+  password String
+  role     Role   @default(user)
 
-  name          String?
-  profile       String?
+  name    String?
+  profile String?
 
   emailVerified Boolean @default(false)
 
@@ -75,8 +75,8 @@ model Product {
   molecularFormula String?
   molecularWeight  Float?
 
-  applications     String? @db.LongText
-  safetyInfo       String? @db.LongText
+  applications String? @db.LongText
+  safetyInfo   String? @db.LongText
 
   price Float
   stock Int   @default(0)
@@ -93,12 +93,7 @@ model Product {
   updatedAt DateTime @updatedAt
 
   subCategoryId Int
-  subCategory SubCategory
-    @relation(
-      fields: [subCategoryId],
-      references: [id],
-      onDelete: Restrict
-    )
+  subCategory   SubCategory @relation(fields: [subCategoryId], references: [id], onDelete: Restrict)
 
   images         ProductImage[]
   specifications ProductSpecification[]
@@ -176,24 +171,24 @@ model Enquiry {
 }
 
 model CustomRequirement {
-  id                  Int      @id @default(autoincrement())
+  id Int @id @default(autoincrement())
 
-  productName         String
-  casNo               String?
-  molecularFormula    String?
+  productName      String
+  casNo            String?
+  molecularFormula String?
 
-  purity              String
-  quantity            String
-  quantityUnit        String
+  purity       String
+  quantity     String
+  quantityUnit String
 
-  packSize            String?
+  packSize String?
 
-  application         String
-  deliveryLocation    String
+  application      String
+  deliveryLocation String
 
   detailedRequirement String
 
-  attachment          String?
+  attachment String?
 
-  createdAt           DateTime @default(now())
+  createdAt DateTime @default(now())
 }

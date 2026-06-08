@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { ToastContainer } from '@/components/Toast';
+import { useToast } from '@/lib/useToast';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, Save } from 'lucide-react';
@@ -16,6 +18,7 @@ export default function CategoryEditPage() {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [pageLoading, setPageLoading] = useState(true);
+  const { toasts, removeToast, showError, showSuccess } = useToast();
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
@@ -39,7 +42,7 @@ export default function CategoryEditPage() {
         setDescription(category.description || '');
         setImagePreview(category.image || null);
       } catch (err: any) {
-        setError(err.message || 'Failed to load category');
+        showError(err.message || 'Failed to load category');
       } finally {
         setPageLoading(false);
       }
@@ -48,15 +51,7 @@ export default function CategoryEditPage() {
     loadCategory();
   }, [id]);
 
-  const showError = (message: string) => {
-    setError(message);
-    setTimeout(() => setError(''), 3000);
-  };
-
-  const showSuccess = (message: string) => {
-    setSuccess(message);
-    setTimeout(() => setSuccess(''), 3000);
-  };
+  
 
   const handleImageChange = (
     event: React.ChangeEvent<HTMLInputElement>
@@ -73,7 +68,6 @@ export default function CategoryEditPage() {
   };
 
   const handleSave = async () => {
-    setError('');
     setSuccess('');
 
     if (!name.trim()) {
@@ -143,17 +137,7 @@ export default function CategoryEditPage() {
           </div>
         </div>
 
-        {error && (
-          <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
-            {error}
-          </div>
-        )}
-
-        {success && (
-          <div className="rounded-xl border border-green-500/30 bg-green-500/10 p-4 text-sm text-green-300">
-            {success}
-          </div>
-        )}
+        <ToastContainer toasts={toasts} onClose={removeToast} />
 
         <div className="grid gap-4 lg:grid-cols-2">
           <div>

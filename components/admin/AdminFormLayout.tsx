@@ -30,8 +30,8 @@ export default function AdminFormLayout({
   const router = useRouter();
 
   return (
-    <div className="min-h-screen bg-[#020817] p-4 md:p-6 lg:p-8">
-      <div className="w-full max-w-3xl mx-auto">
+    <div className="min-h-screen bg-[#020817] p-3">
+      <div className="max-w-7xl mx-auto w-full">
         {/* HEADER */}
         <div className="flex items-center gap-3 mb-6">
           {showBackButton && (

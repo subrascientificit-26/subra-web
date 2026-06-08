@@ -15,6 +15,8 @@ import {
   FaAward,
   FaUserShield,
 } from "react-icons/fa";
+import { ToastContainer } from "@/components/Toast";
+import { useToast } from "@/lib/useToast";
 
 
 const inter = Inter({
@@ -35,7 +37,7 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-
+  const { toasts, removeToast, showError, showSuccess } = useToast();
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
@@ -64,29 +66,28 @@ export default function RegisterPage() {
   }, []);
 
   const validate = () => {
-    setError("");
     setSuccess("");
 
     if (!email || !password || !confirmPassword) {
-      setError("All fields are required");
+      showError("All fields are required");
       return false;
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
-      setError("Enter a valid email address");
+      showError("Enter a valid email address");
       return false;
     }
 
     if (!isPasswordValid) {
-      setError(
+      showError(
         "Password must be 8+ chars with uppercase, lowercase, number & special character"
       );
       return false;
     }
 
     if (password !== confirmPassword) {
-      setError("Passwords do not match");
+      showError("Passwords do not match");
       return false;
     }
 
@@ -113,12 +114,12 @@ export default function RegisterPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error || "Registration failed");
+        showError(data.error || "Registration failed");
         return;
       }
 
-      setError("");
       setSuccess("Registration successful! Please check your email to verify your account.");
+      showSuccess("Registration successful! Please check your email to verify your account.");
 
       setTimeout(() => {
         setEmail("");
@@ -127,7 +128,7 @@ export default function RegisterPage() {
         router.push("");
       }, 2000);
     } catch (err) {
-      setError("Server error. Please try again");
+      showError("Server error. Please try again");
     } finally {
       setLoading(false);
     }
@@ -223,17 +224,7 @@ export default function RegisterPage() {
 
               <div className="mx-auto mt-4 h-[3px] w-10 bg-[#1d8fff]" />
 
-              {error && (
-                <div className="mt-4 rounded-lg bg-red-500/20 p-3 text-sm text-red-300">
-                  {error}
-                </div>
-              )}
-
-              {success && (
-                <div className="mt-4 rounded-lg bg-green-500/20 p-3 text-sm text-green-300">
-                  {success}
-                </div>
-              )}
+              <ToastContainer toasts={toasts} onClose={removeToast} />
 
               <div className="mt-5 space-y-3">
 

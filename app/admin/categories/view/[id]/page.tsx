@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, Eye } from 'lucide-react';
+import { ToastContainer } from '@/components/Toast';
+import { useToast } from '@/lib/useToast';
 
 export default function CategoryViewPage() {
   const params = useParams();
@@ -11,6 +13,7 @@ export default function CategoryViewPage() {
 
   const [category, setCategory] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const { toasts, removeToast, showError } = useToast();
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -30,7 +33,7 @@ export default function CategoryViewPage() {
 
         setCategory(await res.json());
       } catch (err: any) {
-        setError(err.message || 'Failed to load category');
+        showError(err.message || 'Failed to load category');
       } finally {
         setLoading(false);
       }
@@ -49,8 +52,9 @@ export default function CategoryViewPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-[#020817] p-4 text-red-300">
-        {error}
+      <div className="min-h-screen bg-[#020817] p-4 text-white">
+        <ToastContainer toasts={toasts} onClose={removeToast} />
+        <div className="text-sm text-gray-300">Failed to load category. Return to list.</div>
       </div>
     );
   }

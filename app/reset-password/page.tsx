@@ -12,6 +12,8 @@ import {
   FaEyeSlash,
   FaKey,
 } from "react-icons/fa";
+import { ToastContainer } from "@/components/Toast";
+import { useToast } from "@/lib/useToast";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -48,10 +50,7 @@ export default function ResetPasswordPage() {
 
   const [loading, setLoading] =
     useState(false);
-
-  const [error, setError] =
-    useState("");
-
+  const { toasts, removeToast, showError, showSuccess } = useToast();
   const [success, setSuccess] =
     useState("");
 
@@ -77,7 +76,6 @@ export default function ResetPasswordPage() {
   // RESET PASSWORD
   const handleResetPassword =
     async () => {
-      setError("");
       setSuccess("");
 
       // VALIDATION
@@ -85,15 +83,15 @@ export default function ResetPasswordPage() {
         !password ||
         !confirmPassword
       ) {
-        setError(
-          "All fields are required"
-        );
+        showError(
+            "All fields are required"
+          );
         return;
       }
 
       // PASSWORD VALIDATION
       if (!isPasswordValid) {
-        setError(
+        showError(
           "Password must be 8+ chars with uppercase, lowercase, number & special character"
         );
         return;
@@ -103,7 +101,7 @@ export default function ResetPasswordPage() {
         password !==
         confirmPassword
       ) {
-        setError(
+        showError(
           "Passwords do not match"
         );
         return;
@@ -131,7 +129,7 @@ export default function ResetPasswordPage() {
           await res.json();
 
         if (!res.ok) {
-          setError(
+          showError(
             data.error ||
               "Reset failed"
           );
@@ -141,6 +139,7 @@ export default function ResetPasswordPage() {
         setSuccess(
           "Password reset successful"
         );
+        showSuccess("Password reset successful");
 
         setTimeout(() => {
           router.push("/login");
@@ -148,9 +147,9 @@ export default function ResetPasswordPage() {
       } catch (err) {
         console.error(err);
 
-        setError(
-          "Something went wrong"
-        );
+          showError(
+            "Something went wrong"
+          );
       } finally {
         setLoading(false);
       }
@@ -191,18 +190,7 @@ export default function ResetPasswordPage() {
           <div className="mx-auto mt-4 h-[3px] w-10 bg-[#1d8fff]" />
 
           {/* SUCCESS */}
-          {success && (
-            <div className="mt-4 rounded-lg border border-green-500/40 bg-green-500/20 px-4 py-3 text-sm text-green-300">
-              {success}
-            </div>
-          )}
-
-          {/* ERROR */}
-          {error && (
-            <div className="mt-4 rounded-lg border border-red-500/40 bg-red-500/20 px-4 py-3 text-sm text-red-300">
-              {error}
-            </div>
-          )}
+          <ToastContainer toasts={toasts} onClose={removeToast} />
 
           {/* FORM */}
           <div className="mt-6 space-y-4">

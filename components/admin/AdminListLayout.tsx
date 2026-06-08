@@ -27,8 +27,8 @@ export default function AdminListLayout({
   success,
 }: AdminListLayoutProps) {
   return (
-    <div className="min-h-screen bg-[#020817] p-4 md:p-6 lg:p-8">
-      <div className="w-full">
+    <div className="bg-[#020817] p-3">
+      <div className="max-w-7xl mx-auto w-full">
         {/* ALERTS */}
         {error && (
           <div className="mb-4 p-4 bg-red-500/10 border border-red-500/30 rounded-lg text-red-400">
