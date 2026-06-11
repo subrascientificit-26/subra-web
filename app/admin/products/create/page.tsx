@@ -40,6 +40,8 @@ export default function ProductFormPage() {
   const [stock, setStock] = useState('');
   const [categoryId, setCategoryId] = useState('');
   const [subCategoryId, setSubCategoryId] = useState('');
+  const [categoryIds, setCategoryIds] = useState<number[]>([]);
+  const [subCategoryIds, setSubCategoryIds] = useState<number[]>([]);
   const [specifications, setSpecifications] = useState<any[]>([]);
   const [documents, setDocuments] = useState<any[]>([]);
   
@@ -139,7 +141,7 @@ export default function ProductFormPage() {
 
     // 3. Numeric Ingestion Boundaries Checks
     const numericalPrice = parseFloat(price);
-    if (isNaN(numericalPrice) || numericalPrice <= 0) {
+    if (price.trim() && (isNaN(numericalPrice) || numericalPrice <= 0)) {
       showError('Catalog value pricing must be verified as a valid functional positive digit.');
       return false;
     }
@@ -230,7 +232,7 @@ export default function ProductFormPage() {
   };
 
   // Styled Component Classes
-  const cardClass = "bg-slate-900/60 backdrop-blur-md border border-slate-800/80 rounded-xl p-6 shadow-xl transition-all duration-200 hover:border-slate-700/50";
+  const cardClass = "bg-slate-900 backdrop-blur-md border border-slate-800/80 rounded-xl p-6 shadow-xl transition-all duration-200 hover:border-slate-700/50";
   const labelClass = "block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2";
   const inputClass = "w-full h-11 rounded-lg bg-slate-950/80 border border-slate-800 px-4 text-sm text-slate-100 placeholder:text-slate-600 focus:border-blue-500/80 focus:ring-1 focus:ring-blue-500/30 transition-all outline-none disabled:opacity-50 disabled:cursor-not-allowed";
   const textareaClass = "w-full rounded-lg bg-slate-950/80 border border-slate-800 px-4 py-3 text-sm text-slate-100 placeholder:text-slate-600 focus:border-blue-500/80 focus:ring-1 focus:ring-blue-500/30 transition-all outline-none disabled:opacity-50 disabled:cursor-not-allowed resize-none";
@@ -245,22 +247,20 @@ export default function ProductFormPage() {
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-blue-500/30">
-      <header className="border-b border-slate-900 bg-slate-950/80 backdrop-blur-md sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+      <header className="backdrop-blur-md sticky top-0 z-30">
+        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <Link href="/admin/products" className="h-10 w-10 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-slate-100 hover:border-slate-700 transition-all">
               <ArrowLeft size={16} />
             </Link>
             <div>
               <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-blue-500 animate-pulse" />
                 <h1 className="text-xl font-bold tracking-tight">
-                  {isCreate && 'New Chemical Definition'}
-                  {isEdit && 'Modify Core Properties'}
-                  {isView && 'Inspect Product Properties'}
+                  {isCreate && 'Create Product'}
+                  {isEdit && 'Edit Product'}
+                  {isView && 'Product Details'}
                 </h1>
               </div>
-              <p className="text-xs text-slate-500 font-medium tracking-wide uppercase mt-0.5">Admin Registry Portal</p>
             </div>
           </div>
 
@@ -275,7 +275,7 @@ export default function ProductFormPage() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-6 py-8">
+      <main className="max-w-7xl mx-auto px-6 pt-3 pb-10">
         <ToastContainer toasts={toasts} onClose={removeToast} />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
@@ -308,7 +308,7 @@ export default function ProductFormPage() {
 
             {/* MOLECULAR MATRIX BLOCK */}
             <div className={cardClass}>
-              <h2 className="text-sm font-bold tracking-wide uppercase text-slate-200 mb-5 border-b border-slate-800/60 pb-3">Molecular Composition Matrix</h2>
+              <h2 className="text-sm font-bold tracking-wide uppercase text-slate-200 mb-5 border-b border-slate-800/60 pb-3">Chemical Specifications</h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                   <label className={labelClass}>CAS Registry Key</label>
@@ -348,7 +348,7 @@ export default function ProductFormPage() {
                     </thead>
                     <tbody className="divide-y divide-slate-800/60">
                       {specifications.map((spec, idx) => (
-                        <tr key={idx} className="hover:bg-slate-900/40 transition-colors">
+                        <tr key={idx} className="hover:bg-slate-900 transition-colors">
                           <td className="px-4 py-3 font-medium text-slate-200">{spec.testParameter}</td>
                           <td className="px-4 py-3 text-slate-400 font-mono">{spec.specification}</td>
                           {!disabled && (
@@ -386,7 +386,7 @@ export default function ProductFormPage() {
 
           {/* SIDEBAR NAVIGATION RIGHT COL */}
           <div className="space-y-6 lg:sticky lg:top-28">
-            <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
+            <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Logistics & Classification</h3>
               
               <div>
@@ -407,11 +407,11 @@ export default function ProductFormPage() {
 
               <div className="grid grid-cols-2 gap-3 border-t border-slate-800/80 pt-4">
                 <div>
-                  <label className={labelClass}>Price ($) *</label>
+                  <label className={labelClass}>Price ($)</label>
                   <input disabled={disabled} type="number" step="any" value={price} onChange={(e) => setPrice(e.target.value)} className={inputClass} placeholder="0.00" />
                 </div>
                 <div>
-                  <label className={labelClass}>Total Quant Stock *</label>
+                  <label className={labelClass}>Total Quant Stock</label>
                   <input disabled={disabled} type="number" value={stock} onChange={(e) => setStock(e.target.value)} className={inputClass} placeholder="Units" />
                 </div>
               </div>
@@ -433,7 +433,7 @@ export default function ProductFormPage() {
             </div>
 
             {/* VISIBILITY STATE FLAG MATRIX */}
-            <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-5 shadow-xl space-y-3">
+            <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-3">
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Visibility & Status Flags</h3>
               <div className="space-y-2">
                 {[
@@ -450,7 +450,7 @@ export default function ProductFormPage() {
             </div>
 
             {/* SEGREGATED MEDIA STORAGE ARCHITECTURE */}
-            <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-5 shadow-xl space-y-5">
+            <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-5">
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Asset Representation</h3>
 
               {/* SINGLE INPUT SYSTEM */}
@@ -519,7 +519,7 @@ export default function ProductFormPage() {
             </div>
 
             {/* DOCUMENT COMPLIANCE LOOPS */}
-            <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
+            <div className="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">Safety & Certification Documents</h3>
               {documents.length > 0 && (
                 <div className="space-y-2">

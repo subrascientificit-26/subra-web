@@ -326,17 +326,14 @@ export default function LoginPage() {
               </h2>
 
               <p className="mt-2 text-center text-sm text-gray-300">
-                Please sign in to access
-                your account
+                Please sign in to access your account
               </p>
 
               <div className="mx-auto mt-4 h-[3px] w-10 bg-[#1d8fff]" />
 
               {verified === "true" && (
                 <div className="mt-4 rounded-lg border border-green-500/50 bg-green-500/20 px-4 py-3 text-sm text-green-300">
-                  Email verified
-                  successfully. Please
-                  login.
+                  Email verified successfully. Please login.
                 </div>
               )}
 
