@@ -10,20 +10,20 @@ import {
   FaTrash,
   FaImage,
   FaSearch,
-  FaEye,
   FaTimes,
   FaFolder,
 } from "react-icons/fa";
-import { FolderTree, Layers3, RefreshCw, AlertTriangle } from "lucide-react";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { ToastContainer } from "@/components/Toast";
 import { useToast } from "@/lib/useToast";
+import AdminListLayout from "@/components/admin/AdminListLayout";
+import { Package } from "lucide-react";
 
 // =========================
 // VALIDATION SCHEMAS
 // =========================
 const subcategoryFormSchema = z.object({
-  categoryId: z.string().min(1, "Please select a parent category"),
+  categoryId: z.string().min(1, "Please select a subcategory"),
   name: z.string().min(2, "Subcategory name must be at least 2 characters").max(50),
   description: z.string().max(200, "Description cannot exceed 200 characters").optional(),
 });
@@ -74,7 +74,7 @@ export default function SubCategoryPage() {
       const data = await res.json();
       setCategories(Array.isArray(data) ? data : []);
     } catch {
-      showError("Failed to sync parent categories.");
+      showError("Failed to sync subcategories.");
     }
   }, []);
 
@@ -198,7 +198,7 @@ export default function SubCategoryPage() {
   // =========================
   const columns = [
     {
-      name: "Graphic",
+      name: "Image",
       width: "80px",
       cell: (row: any) => (
         <div className="relative w-10 h-10 rounded-xl overflow-hidden border border-slate-800 bg-slate-950 flex items-center justify-center">
@@ -211,7 +211,7 @@ export default function SubCategoryPage() {
       ),
     },
     {
-      name: "Identity mapping",
+      name: "Category Name",
       grow: 2,
       sortable: true,
       selector: (row: any) => row.name,
@@ -223,7 +223,7 @@ export default function SubCategoryPage() {
       ),
     },
     {
-      name: "Parent Category",
+      name: "Subcategory Name",
       sortable: true,
       selector: (row: any) => row.category?.name,
       cell: (row: any) => (
@@ -233,7 +233,7 @@ export default function SubCategoryPage() {
       ),
     },
     {
-      name: "Description Summary",
+      name: "Subcategory Summary",
       grow: 2,
       cell: (row: any) => <span className="text-xs text-slate-400 line-clamp-2">{row.description || "—"}</span>,
     },
@@ -243,7 +243,6 @@ export default function SubCategoryPage() {
       center: true,
       cell: (row: any) => (
         <div className="flex gap-1.5">
-          <button onClick={() => router.push(`/admin/subcategories/view/${row.id}`)} className="p-2 rounded-lg bg-slate-900 border border-slate-800 hover:border-cyan-500/30 text-slate-400 hover:text-cyan-400 transition-all" title="View"><FaEye size={12} /></button>
           <button onClick={() => populateEditForm(row)} className="p-2 rounded-lg bg-slate-900 border border-slate-800 hover:border-yellow-500/30 text-slate-400 hover:text-yellow-400 transition-all" title="Inline Edit"><FaEdit size={12} /></button>
           <button onClick={() => setConfirmDeleteId(row.id)} className="p-2 rounded-lg bg-slate-900 border border-slate-800 hover:border-red-500/30 text-slate-400 hover:text-red-400 transition-all" title="Drop"><FaTrash size={12} /></button>
         </div>
@@ -298,7 +297,10 @@ export default function SubCategoryPage() {
   };
 
   return (
-    <div className="bg-[#030712] text-slate-100 p-4 lg:p-8 selection:bg-blue-500/30">
+    <AdminListLayout>
+      
+      <h2 className="text-xl font-bold text-slate-100 mb-3">Subcategory</h2>
+    <div className="bg-[#030712] text-slate-100 p-4 lg:p-0 selection:bg-blue-500/30">
       <div className="max-w-7xl mx-auto space-y-6">
 
         <ToastContainer toasts={toasts} onClose={removeToast} />
@@ -307,12 +309,6 @@ export default function SubCategoryPage() {
 
           {/* CONTROL WRAPPER FORM */}
           <div className="xl:col-span-1 rounded-2xl bg-[#0b1329]/60 border border-slate-800/80 p-5 backdrop-blur-xl sticky top-6 shadow-xl space-y-5">
-            {/* <div className="flex items-center gap-2 border-b border-slate-800/60 pb-3">
-              <FolderTree size={18} className="text-blue-500" />
-              <h2 className="text-sm font-bold tracking-wide uppercase text-slate-200">
-                {editingId ? "Modify Sub Segment" : "New Definition"}
-              </h2>
-            </div> */}
 
             <div className="space-y-4">
               <div>
@@ -331,7 +327,7 @@ export default function SubCategoryPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Details</label>
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Subcategory Summary</label>
                 <textarea rows={3} value={description} placeholder="Describe the subcategory..." onChange={(e) => setDescription(e.target.value)} className={`w-full rounded-xl bg-slate-950 border ${formErrors.description ? 'border-red-500/50' : 'border-slate-800'} p-3 text-sm text-slate-200 outline-none focus:border-blue-500 transition-all resize-none`} />
                 {formErrors.description && <p className="text-[11px] text-red-400 mt-1">{formErrors.description}</p>}
               </div>
@@ -344,7 +340,7 @@ export default function SubCategoryPage() {
                       <img src={imagePreview} alt="Preview" className="w-full h-full object-cover opacity-40 group-hover:opacity-20 transition-all" />
                       <div className="absolute inset-0 flex flex-col items-center justify-center">
                         <FaImage className="text-blue-400 mb-1" />
-                        <span className="text-[11px] text-slate-300 font-medium">Change Matrix Graphic</span>
+                        <span className="text-[11px] text-slate-300 font-medium">Change Image</span>
                       </div>
                     </>
                   ) : (
@@ -375,45 +371,86 @@ export default function SubCategoryPage() {
             {/* <div className="flex items-center justify-between gap-4 bg-[#0b1329]/40 border border-slate-800/80 p-3.5 rounded-2xl"> */}
             <div className="relative flex-1 max-w-md">
               <FaSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" size={12} />
-              <input type="text" placeholder="Filter node maps by keyword structures..." value={search} onChange={(e) => setSearch(e.target.value)} className="w-full h-10 pl-10 pr-8 rounded-xl bg-slate-950 border border-slate-800/80 text-xs text-white placeholder:text-slate-600 outline-none focus:border-slate-700 transition-all" />
+              <input type="text" placeholder="Search Sub Categories" value={search} onChange={(e) => setSearch(e.target.value)} className="w-full h-10 pl-10 pr-8 rounded-xl bg-slate-950 border border-slate-800/80 text-xs text-white placeholder:text-slate-600 outline-none focus:border-slate-700 transition-all" />
               {search && (
                 <button onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-400">
                   <FaTimes size={10} />
                 </button>
               )}
             </div>
-            {/* <button onClick={() => { loadSubcategories(); loadCategories(); }} className="p-2.5 rounded-xl bg-slate-950 border border-slate-800/80 text-slate-400 hover:text-white transition-colors" title="Sync Layout Matrix">
-                <RefreshCw size={14} className={tableLoading ? "animate-spin" : ""} />
-              </button> */}
-            {/* </div> */}
 
             <div className="rounded-2xl border border-slate-800/80 overflow-hidden shadow-2xl bg-[#0b1329]/30 backdrop-blur-md">
-              <DataTable
-                columns={columns}
-                data={filteredSubcategories}
-                keyField="id"
-                pagination
-                paginationPerPage={5}
-                paginationRowsPerPageOptions={[5]}
-                paginationComponentOptions={{
-                  noRowsPerPage: true,
-                }}
-                responsive
-                highlightOnHover
-                progressPending={tableLoading}
-                progressComponent={
-                  <div className="py-24 flex flex-col items-center gap-3 bg-slate-950/20">
-                    <div className="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
-                    <span className="text-xs text-slate-500 font-medium tracking-wider uppercase">Evaluating Segment Structs...</span>
-                  </div>
-                }
-                customStyles={customTableStyles}
-                noDataComponent={
-                  <div className="py-20 text-center text-slate-600 text-xs bg-slate-950/10">
-                    No matching subcategory nodes detected.
-                  </div>
-                }
-              />
+              {tableLoading ? (
+                <table className="w-full">
+                  <thead>
+                    <tr style={{ backgroundColor: "#111a36" }}>
+                      <th className="px-4 py-3 text-left">
+                        <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">Image</div>
+                      </th>
+                      <th className="px-4 py-3 text-left">
+                        <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">Category Name</div>
+                      </th>
+                      <th className="px-4 py-3 text-left">
+                        <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">Subcategory Name</div>
+                      </th>
+                      <th className="px-4 py-3 text-left">
+                        <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">Subcategory Summary</div>
+                      </th>
+                      <th className="px-4 py-3 text-left">
+                        <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">Actions</div>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[...Array(5)].map((_, idx) => (
+                      <tr key={idx} style={{ backgroundColor: "#0b1329", borderBottomColor: "#1e293b", borderBottomWidth: "1px", minHeight: "68px" }}>
+                        <td className="px-4 py-3">
+                          <div className="w-10 h-10 rounded-xl bg-slate-900 animate-pulse" />
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="space-y-2">
+                            <div className="h-4 bg-slate-800 rounded animate-pulse w-32" />
+                            <div className="h-3 bg-slate-900 rounded animate-pulse w-24" />
+                          </div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="h-6 bg-slate-800 rounded-lg animate-pulse w-28" />
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="h-4 bg-slate-800 rounded animate-pulse w-40" />
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex gap-2">
+                            <div className="w-8 h-8 bg-slate-800 rounded-lg animate-pulse" />
+                            <div className="w-8 h-8 bg-slate-800 rounded-lg animate-pulse" />
+                            <div className="w-8 h-8 bg-slate-800 rounded-lg animate-pulse" />
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : (
+                <DataTable
+                  columns={columns}
+                  data={filteredSubcategories}
+                  keyField="id"
+                  pagination
+                  paginationPerPage={5}
+                  paginationRowsPerPageOptions={[5]}
+                  paginationComponentOptions={{
+                    noRowsPerPage: true,
+                  }}
+                  responsive
+                  highlightOnHover
+                  customStyles={customTableStyles}
+                 noDataComponent={
+  <div className="w-full py-20 text-center text-slate-400 text-xs bg-[#090f1c]">
+    No matching subcategory nodes detected.
+  </div>
+}
+                />
+              )}
             </div>
           </div>
 
@@ -429,5 +466,6 @@ export default function SubCategoryPage() {
         onCancel={() => setConfirmDeleteId(null)}
       />
     </div>
+    </AdminListLayout>
   );
 }

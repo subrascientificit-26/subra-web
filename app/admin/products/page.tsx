@@ -2,12 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FaEdit, FaTrash, FaEye, FaSearch } from "react-icons/fa";
+import { FaEdit, FaTrash, FaSearch } from "react-icons/fa";
 import {
   Package,
-  Filter,
-  SlidersHorizontal,
-  Trash2,
   AlertCircle,
 } from "lucide-react";
 
@@ -70,10 +67,15 @@ export default function ProductsPage() {
   }, [products]);
 
   const subcategories = useMemo(() => {
+    // If a category is selected, scope the subcategories dropdown options down dynamically
+    const baseProducts = selectedCategory 
+      ? products.filter((p: any) => p.subCategory?.category?.name === selectedCategory)
+      : products;
+
     return Array.from(
-      new Set(products.map((p: any) => p.subCategory?.name).filter(Boolean)),
+      new Set(baseProducts.map((p: any) => p.subCategory?.name).filter(Boolean)),
     );
-  }, [products]);
+  }, [products, selectedCategory]);
 
   // DELETION OPERATIONS
   const handleDelete = (id: number) => {
@@ -95,11 +97,9 @@ export default function ProductsPage() {
         return;
       }
 
-      setSuccess("Target inventory item securely cleared to archive");
+      showSuccess("Target inventory item securely cleared to archive");
       setProducts((prev) => prev.filter((item) => item.id !== confirmDeleteId));
       setConfirmDeleteId(null);
-
-      setTimeout(() => setSuccess(""), 4000);
     } catch (err: any) {
       showError(err.message || "Server stack handling mutation crash");
     }
@@ -108,10 +108,6 @@ export default function ProductsPage() {
   // ROUTING SLOTS
   const handleEdit = (product: any) => {
     router.push(`/admin/products/edit/${product.id}`, { scroll: false });
-  };
-
-  const handleView = (product: any) => {
-    router.push(`/admin/products/view/${product.id}`, { scroll: false });
   };
 
   // RUNTIME COMPUTATIONAL SEARCH BLOCK
@@ -164,40 +160,39 @@ export default function ProductsPage() {
       ),
     },
     {
-      name: "Product Details",
+      name: "Product Name",
       selector: (row: any) => row.name,
       sortable: true,
       wrap: true,
       grow: 2,
       cell: (row: any) => (
         <div className="py-2">
-          <div
-            className="font-semibold text-slate-100 text-sm tracking-tight hover:text-blue-400 transition-colors cursor-pointer"
-            onClick={() => handleView(row)}
-          >
+          <div className="font-semibold text-slate-100 text-sm tracking-tight">
             {row.name || "Unnamed Chemical Template"}
           </div>
-          {row.casNumber && (
-            <span className="inline-block mt-1 text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800 text-slate-400">
-              CAS: {row.casNumber}
-            </span>
-          )}
         </div>
       ),
     },
     {
-      name: "Taxonomy Matrix",
+      name: "Category",
       selector: (row: any) => row.subCategory?.category?.name || "",
       sortable: true,
+      width: "140px",
       cell: (row: any) => (
-        <div className="text-xs">
-          <div className="font-medium text-slate-300 uppercase tracking-wider text-[10px] bg-slate-900 border border-slate-800 px-2 py-0.5 rounded-md inline-block">
-            {row.subCategory?.category?.name || "Unclassified"}
-          </div>
-          <div className="text-slate-500 font-medium mt-1 pl-1 border-l border-slate-800">
-            {row.subCategory?.name || "Base Segment"}
-          </div>
-        </div>
+        <span className="px-2.5 py-1 text-xs font-medium rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-400">
+          {row.subCategory?.category?.name || "Unclassified"}
+        </span>
+      ),
+    },
+    {
+      name: "Subcategory",
+      selector: (row: any) => row.subCategory?.name || "",
+      sortable: true,
+      width: "140px",
+      cell: (row: any) => (
+        <span className="px-2.5 py-1 text-xs font-medium rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">
+          {row.subCategory?.name || "Base Segment"}
+        </span>
       ),
     },
     {
@@ -215,7 +210,7 @@ export default function ProductsPage() {
       ),
     },
     {
-      name: "Inventory Status",
+      name: "Stock",
       selector: (row: any) => Number(row.stock) || 0,
       sortable: true,
       width: "140px",
@@ -238,21 +233,11 @@ export default function ProductsPage() {
       },
     },
     {
-      name: "Actions Operations",
-      width: "160px",
+      name: "Actions",
+      width: "120px",
       right: true,
       cell: (row: any) => (
         <div className="flex items-center gap-1.5 justify-end w-full">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleView(row);
-            }}
-            className="p-2 rounded-lg bg-slate-900 border border-slate-800 hover:border-cyan-500/40 text-slate-400 hover:text-cyan-400 transition-all"
-            title="Inspect Payload"
-          >
-            <FaEye size={13} />
-          </button>
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -303,35 +288,40 @@ export default function ProductsPage() {
         fontWeight: "700",
         fontSize: "11px",
         textTransform: "uppercase" as const,
-        trackingLetter: "0.05em",
+        letterSpacing: "0.05em",
       },
     },
     cells: { style: { fontSize: "13px" } },
     pagination: {
       style: {
-        backgroundColor: "#090f1c",
+        backgroundColor: "#0b1329",
         color: "#94a3b8",
         borderTop: "1px solid #1e293b",
-        borderBottomLeftRadius: "16px",
-        borderBottomRightRadius: "16px",
+      },
+      pageButtonsStyle: {
+        borderRadius: "8px",
+        color: "#3b82f6",
+        fill: "#3b82f6",
+        backgroundColor: "transparent",
+        "&:hover:not(:disabled)": {
+          backgroundColor: "#1e40af",
+          color: "#ffffff",
+        },
+        "&:disabled": {
+          color: "#475569",
+          fill: "#475569",
+        },
       },
     },
   };
 
   return (
-    <AdminListLayout
-      // title="Chemical Catalog Matrix"
-      // description="System monitoring control node for deployed inventory items, tracking, and pricing layers."
-      // icon={<Package className="text-blue-500" />}
-      // onCreateClick={() => router.push('/admin/products/create')}
-      // createButtonLabel="Create New Product"
-      error={""}
-      success={success}
-    >
+    <AdminListLayout>
       <ToastContainer toasts={toasts} onClose={removeToast} />
-      {/* FILTER & LOOKUP CORE GRID BLOCK */}
 
-      <div className="flex items-center gap-3 mb-5">
+      <h2 className="text-xl font-bold text-slate-100 mb-3">Product List</h2>
+      {/* FILTER & LOOKUP CORE GRID BLOCK */}
+      <div className="flex items-center gap-3 mb-5 mx-auto">
         {/* Search */}
         <div className="relative flex-1">
           <FaSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs" />
@@ -340,7 +330,7 @@ export default function ProductsPage() {
             placeholder="Search Product..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full h-11 pl-10 pr-4 rounded-xl bg-slate-950/80 border border-slate-800 text-sm text-slate-100"
+            className="w-full h-11 pl-10 pr-4 rounded-xl bg-slate-950/80 border border-slate-800 text-sm text-slate-100 placeholder:text-slate-600 focus:border-blue-500/80 outline-none transition-all"
           />
         </div>
 
@@ -351,7 +341,7 @@ export default function ProductsPage() {
             setSelectedCategory(e.target.value);
             setSelectedSubcategory("");
           }}
-          className="h-11 w-44 rounded-xl bg-slate-950/80 border border-slate-800 px-3 text-sm text-slate-300"
+          className="h-11 w-44 rounded-xl bg-slate-950/80 border border-slate-800 px-3 text-sm text-slate-300 outline-none focus:border-blue-500/80 transition-all"
         >
           <option value="">All Categories</option>
           {categories.map((c) => (
@@ -365,7 +355,7 @@ export default function ProductsPage() {
         <select
           value={selectedSubcategory}
           onChange={(e) => setSelectedSubcategory(e.target.value)}
-          className="h-11 w-44 rounded-xl bg-slate-950/80 border border-slate-800 px-3 text-sm text-slate-300"
+          className="h-11 w-44 rounded-xl bg-slate-950/80 border border-slate-800 px-3 text-sm text-slate-300 outline-none focus:border-blue-500/80 transition-all"
         >
           <option value="">All Sub Categories</option>
           {subcategories.map((s) => (
@@ -379,7 +369,7 @@ export default function ProductsPage() {
         <select
           value={stockFilter}
           onChange={(e) => setStockFilter(e.target.value)}
-          className="h-11 w-40 rounded-xl bg-slate-950/80 border border-slate-800 px-3 text-sm text-slate-300"
+          className="h-11 w-40 rounded-xl bg-slate-950/80 border border-slate-800 px-3 text-sm text-slate-300 outline-none focus:border-blue-500/80 transition-all"
         >
           <option value="all">All Stock</option>
           <option value="in">In Stock</option>
@@ -389,48 +379,102 @@ export default function ProductsPage() {
         {/* Create Button */}
         <button
           onClick={() => router.push("/admin/products/create")}
-          className="h-11 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white whitespace-nowrap"
+          className="h-11 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white whitespace-nowrap text-sm font-semibold transition-colors active:scale-[0.99]"
         >
           Create Product
         </button>
       </div>
 
-      {/* RE-FILTER FOOTER MATRIX */}
-
       {/* CORE WRAPPED DATA VIEW TABLE */}
       <div className="rounded-2xl border border-slate-800 bg-[#090f1c] shadow-2xl overflow-hidden">
-        <DataTable
-          columns={dtColumns}
-          data={filtered}
-          pagination
-          responsive
-          progressPending={loading}
-          progressComponent={
-            <div className="py-20 flex flex-col items-center justify-center gap-3 bg-[#090f1c]">
-              <div className="h-8 w-8 animate-spin rounded-full border-2 border-slate-800 border-t-blue-500" />
-              <span className="text-xs text-slate-500 tracking-wider font-mono">
-                Syncing Database Matrix...
-              </span>
-            </div>
-          }
-          highlightOnHover
-          persistTableHead
-          customStyles={customStyles}
-          paginationPerPage={10}
-          paginationRowsPerPageOptions={[10, 25, 50, 100]}
-          noDataComponent={
-            <div className="py-16 text-center flex flex-col items-center justify-center gap-2 bg-[#090f1c]">
-              <AlertCircle size={24} className="text-slate-600 mb-1" />
-              <div className="text-sm font-semibold text-slate-400">
-                No Registry Signatures Found
+        {loading ? (
+          <table className="w-full">
+            <thead style={{ backgroundColor: "#111827" }}>
+              <tr style={{ borderBottom: "1px solid #1e293b" }}>
+                <th className="px-4 py-3 text-left">
+                  <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">ID</div>
+                </th>
+                <th className="px-4 py-3 text-left">
+                  <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">Product Name</div>
+                </th>
+                <th className="px-4 py-3 text-left">
+                  <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">Taxonomy Matrix</div>
+                </th>
+                <th className="px-4 py-3 text-left">
+                  <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">Unit Price</div>
+                </th>
+                <th className="px-4 py-3 text-left">
+                  <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">Stock</div>
+                </th>
+                <th className="px-4 py-3 text-right">
+                  <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">Actions Operations</div>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {[...Array(5)].map((_, idx) => (
+                <tr key={idx} style={{ backgroundColor: "#090f1c", borderBottom: "1px solid #1e293b", minHeight: "70px" }}>
+                  <td className="px-4 py-3">
+                    <div className="h-4 bg-slate-800 rounded animate-pulse w-12" />
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="space-y-2">
+                      <div className="h-4 bg-slate-800 rounded animate-pulse w-40" />
+                      <div className="h-3 bg-slate-900 rounded animate-pulse w-24" />
+                    </div>
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="space-y-2">
+                      <div className="h-4 bg-slate-800 rounded animate-pulse w-28" />
+                      <div className="h-3 bg-slate-900 rounded animate-pulse w-32" />
+                    </div>
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="h-4 bg-slate-800 rounded animate-pulse w-20" />
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="space-y-2">
+                      <div className="h-4 bg-slate-800 rounded-full animate-pulse w-28" />
+                      <div className="h-3 bg-slate-900 rounded animate-pulse w-20" />
+                    </div>
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex gap-2 justify-end">
+                      <div className="w-8 h-8 bg-slate-800 rounded-lg animate-pulse" />
+                      <div className="w-8 h-8 bg-slate-800 rounded-lg animate-pulse" />
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <DataTable
+            columns={dtColumns}
+            data={filtered}
+            pagination
+            paginationPerPage={5}
+            paginationRowsPerPageOptions={[5]}
+            paginationComponentOptions={{
+              noRowsPerPage: true,
+            }}
+            responsive
+            highlightOnHover
+            persistTableHead
+            customStyles={customStyles}
+            noDataComponent={
+              <div className="w-full h-full py-16 text-center flex flex-col items-center justify-center gap-2 bg-[#090f1c]">
+                <AlertCircle size={24} className="text-slate-600 mb-1" />
+                <div className="text-sm font-semibold text-slate-400">
+                  No Registry Signatures Found
+                </div>
+                <div className="text-xs text-slate-600 max-w-xs">
+                  Adjust your search criteria parameters or deploy a completely new item schema configuration flag.
+                </div>
               </div>
-              <div className="text-xs text-slate-600 max-w-xs">
-                Adjust your search criteria parameters or deploy a completely
-                new item schema configuration flag.
-              </div>
-            </div>
-          }
-        />
+            }
+          />
+        )}
       </div>
 
       {/* RE-ARCHIVED STRUCTURAL DELETE MODAL */}

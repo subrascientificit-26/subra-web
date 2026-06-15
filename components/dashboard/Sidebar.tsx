@@ -45,6 +45,7 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
   const pathname = usePathname();
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const router = useRouter();
+  
   const menuItems: MenuItem[] = [
     {
       title: "Users Management",
@@ -194,28 +195,39 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
 
   const handleLogout = async () => {
     try {
-      // Remove stored tokens
       localStorage.removeItem("token");
       sessionStorage.removeItem("token");
-
-      // Optional: clear remember me data
       localStorage.removeItem("rememberedEmail");
       localStorage.removeItem("rememberMe");
 
-      // Call backend logout API if available
       await fetch("/api/auth/logout", {
         method: "POST",
         credentials: "include",
       });
 
-      // Redirect to login
       window.location.href = "/login";
     } catch (error) {
       console.error("Logout error:", error);
-
-      // Still redirect even if API fails
       window.location.href = "/login";
     }
+  };
+
+  // Helper function to handle intelligent link highlighting configuration
+  const checkActiveLink = (targetHref: string) => {
+    if (!pathname) return false;
+    
+    // If target ends with /products, /users, or /orders, don't let sub-routes highlight it
+    if (
+      targetHref === "/admin/products" || 
+      targetHref === "/admin/users" || 
+      targetHref === "/admin/orders"
+    ) {
+      // It stays active only on exact match or dynamic view/edit sub-paths
+      return pathname === targetHref || pathname.startsWith(`${targetHref}/edit`) || pathname.startsWith(`${targetHref}/view`);
+    }
+
+    // Standard routing catch-all logic
+    return pathname === targetHref || pathname.startsWith(targetHref + "/");
   };
 
   return (
@@ -223,113 +235,67 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
       className={`fixed top-0 left-0 z-50 h-screen w-[250px] bg-[#020b1c] border-r border-[#11213b] transition-all duration-300 flex flex-col overflow-hidden ${sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"} `}
     >
       {/* MOBILE CLOSE BUTTON */}
-
       <button
         onClick={() => setSidebarOpen(false)}
-        className="
-          lg:hidden
-          absolute top-4 right-4
-          w-[34px] h-[34px]
-          rounded-lg
-          bg-[#07152b]
-          border border-[#17345f]
-          flex items-center justify-center
-        "
+        className="lg:hidden absolute top-4 right-4 w-[34px] h-[34px] rounded-lg bg-[#07152b] border border-[#17345f] flex items-center justify-center"
       >
         <X size={16} />
       </button>
 
       {/* LOGO */}
-
       <div className="sticky top-0 z-20 bg-[#020b1c] border-b border-[#11213b] px-4 py-5 shrink-0">
         <h1 className="text-[40px] font-black text-[#ff2d2d] leading-[38px]">
           Patient
         </h1>
-
         <h2 className="text-[18px] tracking-[5px] font-semibold">CATALOGUE</h2>
-
-        {/* <p className="text-[#00bfff] text-[11px] mt-2">
-          A Unit of Patient SCIENTIFIC
-        </p> */}
       </div>
 
       {/* MENU */}
-
       <div className="flex-1 min-h-0 overflow-y-auto py-3 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         <ul className="space-y-1 text-[14px] px-2">
           {/* DASHBOARD */}
-
           <li>
             <Link
               href="/admin/dashboard"
-              className={`w-full
-                flex items-center justify-between
-                px-3 py-3
-                rounded-xl
-                transition-all duration-300
-                ${pathname === "/admin/dashboard" ? "bg-[#0b5cff] text-white" : "hover:bg-[#07152b]"}
-              `}
+              className={`w-full flex items-center justify-between px-3 py-3 rounded-xl transition-all duration-300 ${pathname === "/admin/dashboard" ? "bg-[#0b5cff] text-white" : "hover:bg-[#07152b]"}`}
             >
               <div className="flex items-center gap-4">
                 <Home
                   size={15}
                   className={`${pathname === "/admin/dashboard" ? "text-white" : "text-[#d7dfeb]"}`}
                 />
-
                 <span className="font-medium">Dashboard</span>
               </div>
             </Link>
           </li>
 
           {/* MENU ITEMS */}
-
           {menuItems.map((item, index) => {
             const Icon = item.icon;
             const hasSubmenu = item.submenu && item.submenu.length > 0;
-            const itemActive = item.href
-              ? pathname === item.href || pathname?.startsWith(item.href + "/")
-              : false;
+            const itemActive = item.href ? checkActiveLink(item.href) : false;
+            
             const submenuActive = hasSubmenu
-              ? item.submenu!.some(
-                  (subItem) =>
-                    pathname === subItem.href ||
-                    pathname?.startsWith(subItem.href + "/"),
-                )
+              ? item.submenu!.some((subItem) => checkActiveLink(subItem.href))
               : false;
+              
             const isOpen = openMenu === item.title || submenuActive;
 
             return (
               <li key={index}>
                 {/* WITH SUBMENU */}
-
                 {hasSubmenu ? (
                   <>
                     <button
                       onClick={() => toggleMenu(item.title)}
-                      className={`
-                        w-full
-                        flex items-center justify-between
-                        px-3 py-3
-                        rounded-xl
-                        transition-all duration-300
-                        group
-                        ${submenuActive ? "bg-[#07152b]" : "hover:bg-[#07152b]"}
-                      `}
+                      className={`w-full flex items-center justify-between px-3 py-3 rounded-xl transition-all duration-300 group ${submenuActive ? "bg-[#07152b]" : "hover:bg-[#07152b]"}`}
                     >
                       <div className="flex items-center gap-4">
                         <Icon
                           size={15}
-                          className={`
-                            ${submenuActive ? "text-white" : "text-[#d7dfeb]"}
-                          `}
+                          className={`${submenuActive ? "text-white" : "text-[#d7dfeb]"}`}
                         />
-
-                        <span
-                          className={`
-                            text-[14px]
-                            ${submenuActive ? "text-white" : "text-[#d7dfeb]"}
-                          `}
-                        >
+                        <span className={`${submenuActive ? "text-white" : "text-[#d7dfeb]"} text-[14px]`}>
                           {item.title}
                         </span>
                       </div>
@@ -341,31 +307,20 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
                       )}
                     </button>
 
-                    {/* SUBMENU */}
-
+                    {/* SUBMENU PANEL */}
                     {isOpen && (
                       <ul className="mt-1 ml-7 space-y-1">
                         {item.submenu?.map((subItem, subIndex) => {
-                          const active =
-                            pathname === subItem.href ||
-                            pathname?.startsWith(subItem.href + "/");
+                          const active = checkActiveLink(subItem.href);
                           return (
                             <li key={subIndex}>
                               <Link
                                 href={subItem.href}
-                                className={`
-                                    block
-                                    w-full
-                                    px-3 py-2
-                                    rounded-lg
-                                    text-[13px]
-                                    transition-all
-                                    ${
-                                      active
-                                        ? "bg-[#0b5cff] text-white"
-                                        : "text-[#9fb0c7] hover:bg-[#07152b] hover:text-white"
-                                    }
-                                  `}
+                                className={`block w-full px-3 py-2 rounded-lg text-[13px] transition-all ${
+                                  active
+                                    ? "bg-[#0b5cff] text-white"
+                                    : "text-[#9fb0c7] hover:bg-[#07152b] hover:text-white"
+                                }`}
                               >
                                 {subItem.title}
                               </Link>
@@ -377,33 +332,16 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
                   </>
                 ) : (
                   /* WITHOUT SUBMENU */
-
                   <Link
                     href={item.href || "#"}
-                    className={`
-                      w-full
-                      flex items-center justify-between
-                      px-3 py-3
-                      rounded-xl
-                      transition-all duration-300
-                      group
-                      ${itemActive ? "bg-[#0b5cff]" : "hover:bg-[#07152b]"}
-                    `}
+                    className={`w-full flex items-center justify-between px-3 py-3 rounded-xl transition-all duration-300 group ${itemActive ? "bg-[#0b5cff]" : "hover:bg-[#07152b]"}`}
                   >
                     <div className="flex items-center gap-4">
                       <Icon
                         size={15}
-                        className={`
-                          ${itemActive ? "text-white" : "text-[#d7dfeb]"}
-                        `}
+                        className={`${itemActive ? "text-white" : "text-[#d7dfeb]"}`}
                       />
-
-                      <span
-                        className={`
-                          text-[14px]
-                          ${itemActive ? "text-white" : "text-[#d7dfeb]"}
-                        `}
-                      >
+                      <span className={`${itemActive ? "text-white" : "text-[#d7dfeb]"} text-[14px]`}>
                         {item.title}
                       </span>
                     </div>
@@ -416,16 +354,7 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
       </div>
 
       {/* LOGOUT */}
-
-      <div
-        className="
-          sticky bottom-0
-          bg-[#020b1c]
-          border-t border-[#11213b]
-          p-3
-          shrink-0
-        "
-      >
+      <div className="sticky bottom-0 bg-[#020b1c] border-t border-[#11213b] p-3 shrink-0">
         <button
           onClick={handleLogout}
           className="text-[#ff2d2d] text-[14px] flex items-center gap-3 hover:bg-[#07152b] px-3 py-3 rounded-xl w-full transition-all"

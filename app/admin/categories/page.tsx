@@ -10,14 +10,14 @@ import {
   FaTrash,
   FaImage,
   FaSearch,
-  FaEye,
   FaTimes,
   FaFolder,
 } from "react-icons/fa";
-import { Layers3, Plus, RefreshCw, AlertTriangle } from "lucide-react";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { ToastContainer } from "@/components/Toast";
 import { useToast } from "@/lib/useToast";
+import AdminListLayout from "@/components/admin/AdminListLayout";
+import { Package } from "lucide-react";
 
 // =========================
 // VALIDATION SCHEMAS
@@ -90,18 +90,13 @@ export default function CategoryPage() {
 
     if (!validation.success) {
       const fieldErrors: Record<string, string> = {};
+      const flattenedErrors = validation.error.flatten().fieldErrors;
 
-      // Defensively parse errors to prevent 'undefined' crashes
-      if (validation.error && Array.isArray(validation.error.errors)) {
-        validation.error.errors.forEach((err) => {
-          const fieldName = err.path[0];
-          if (typeof fieldName === "string" || typeof fieldName === "number") {
-            fieldErrors[fieldName.toString()] = err.message;
-          }
-        });
-      } else {
-        fieldErrors.name = "Invalid schema parameters detected.";
-      }
+      Object.entries(flattenedErrors).forEach(([key, messages]) => {
+        if (messages && messages[0]) {
+          fieldErrors[key] = messages[0];
+        }
+      });
 
       setFormErrors(fieldErrors);
       return;
@@ -210,7 +205,7 @@ export default function CategoryPage() {
       ),
     },
     {
-      name: "Identity Structure",
+      name: "Category Name",
       grow: 2,
       sortable: true,
       selector: (row: any) => row.name,
@@ -222,12 +217,12 @@ export default function CategoryPage() {
       ),
     },
     {
-      name: "Functional Summary",
+      name: "Category Summary",
       grow: 2,
       cell: (row: any) => <span className="text-xs text-slate-400 line-clamp-2 leading-relaxed">{row.description || "—"}</span>,
     },
     {
-      name: "Sub Dependencies",
+      name: "Subcategories",
       width: "140px",
       sortable: true,
       center: true,
@@ -247,7 +242,6 @@ export default function CategoryPage() {
       center: true,
       cell: (row: any) => (
         <div className="flex gap-1.5">
-          <button onClick={() => router.push(`/admin/categories/view/${row.id}`)} className="p-2 rounded-lg bg-slate-900 border border-slate-800 hover:border-cyan-500/30 text-slate-400 hover:text-cyan-400 transition-all shadow-sm" title="Inspect Layout"><FaEye size={12} /></button>
           <button onClick={() => populateEditForm(row)} className="p-2 rounded-lg bg-slate-900 border border-slate-800 hover:border-blue-500/30 text-slate-400 hover:text-blue-400 transition-all shadow-sm" title="Inline Form Mutate"><FaEdit size={12} /></button>
           <button onClick={() => setConfirmDeleteId(row.id)} className="p-2 rounded-lg bg-slate-900 border border-slate-800 hover:border-red-500/30 text-slate-400 hover:text-red-400 transition-all shadow-sm" title="Drop Structure"><FaTrash size={12} /></button>
         </div>
@@ -302,7 +296,10 @@ export default function CategoryPage() {
   };
 
   return (
-    <div className="bg-[#030712] text-slate-100 p-4 lg:p-8 selection:bg-blue-500/30 antialiased">
+    <AdminListLayout>
+      
+      <h2 className="text-xl font-bold text-slate-100 mb-3">Category</h2>
+    <div className="bg-[#030712] text-slate-100 p-4 lg:p-0 selection:bg-blue-500/30 antialiased">
       <div className="max-w-7xl mx-auto space-y-6">
 
         <ToastContainer toasts={toasts} onClose={removeToast} />
@@ -321,7 +318,7 @@ export default function CategoryPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Category Details</label>
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Category Summary</label>
                 <textarea rows={3} placeholder="Describe the category..." value={description} onChange={(e) => setDescription(e.target.value)} className={`w-full rounded-xl bg-slate-950 border ${formErrors.description ? 'border-red-500/50 focus:border-red-500' : 'border-slate-800 focus:border-blue-500'} p-3.5 text-sm text-slate-200 outline-none transition-all resize-none`} />
                 {formErrors.description && <p className="text-[11px] text-red-400 mt-1.5 font-medium">{formErrors.description}</p>}
               </div>
@@ -348,13 +345,12 @@ export default function CategoryPage() {
               </div>
 
               <div className="flex flex-col gap-2 pt-2">
-                <button onClick={handleSave} disabled={loading} className="w-full h-11 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm disabled:opacity-40 transition-all shadow-lg shadow-blue-600/10 inline-flex items-center justify-center gap-2">
-                  {/* <Plus size={14} className={loading ? "animate-spin" : ""} /> */}
+                <button onClick={handleSave} disabled={loading} className="w-full h-11 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm disabled:opacity-40 transition-all shadow-lg shadow-blue-600/10">
                   {loading ? "Processing Payload..." : editingId ? "Update Category" : "Create Category"}
                 </button>
                 {editingId && (
                   <button onClick={resetForm} className="w-full h-11 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 font-medium text-sm hover:bg-slate-800 hover:text-slate-200 transition-all">
-                    Abort Mutation
+                    Cancel
                   </button>
                 )}
               </div>
@@ -366,7 +362,7 @@ export default function CategoryPage() {
             {/* <div className="flex items-center justify-between gap-4 bg-[#0b1329]/40 border border-slate-800/80 p-3.5 rounded-2xl"> */}
             <div className="relative flex-1 max-w-md">
               <FaSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500" size={12} />
-              <input type="text" placeholder="Search" value={search} onChange={(e) => setSearch(e.target.value)} className="w-full h-10 pl-10 pr-8 rounded-xl bg-slate-950 border border-slate-800/80 text-xs text-white placeholder:text-slate-600 outline-none focus:border-slate-700 transition-all" />
+              <input type="text" placeholder="Search Categories" value={search} onChange={(e) => setSearch(e.target.value)} className="w-full h-10 pl-10 pr-8 rounded-xl bg-slate-950 border border-slate-800/80 text-xs text-white placeholder:text-slate-600 outline-none focus:border-slate-700 transition-all" />
               {search && (
                 <button onClick={() => setSearch("")} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-400">
                   <FaTimes size={10} />
@@ -379,32 +375,76 @@ export default function CategoryPage() {
             {/* </div> */}
 
             <div className="rounded-2xl border border-slate-800/80 overflow-hidden shadow-2xl bg-[#0b1329]/30 backdrop-blur-md">
-              <DataTable
-                columns={columns}
-                data={filteredCategories}
-                keyField="id"
-                pagination
-                paginationPerPage={5}
-                paginationRowsPerPageOptions={[5]}
-                paginationComponentOptions={{
-                  noRowsPerPage: true,
-                }}
-                responsive
-                highlightOnHover
-                progressPending={tableLoading}
-                progressComponent={
-                  <div className="py-24 flex flex-col items-center gap-3 bg-slate-950/20">
-                    <div className="w-8 h-8 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
-                    <span className="text-xs text-slate-500 font-medium tracking-wider uppercase">Loading Infrastructure Nodes...</span>
-                  </div>
-                }
-                customStyles={customTableStyles}
-                noDataComponent={
-                  <div className="py-20 text-center text-slate-600 text-xs bg-slate-950/10 font-medium tracking-wide">
-                    No active runtime categories found matching filter parameters.
-                  </div>
-                }
-              />
+              {tableLoading ? (
+                <table className="w-full">
+                  <thead>
+                    <tr style={{ backgroundColor: "#111a36" }}>
+                      <th className="px-4 py-3 text-left">
+                        <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">Image</div>
+                      </th>
+                      <th className="px-4 py-3 text-left">
+                        <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">Category Name</div>
+                      </th>
+                      <th className="px-4 py-3 text-left">
+                        <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">Category Summary</div>
+                      </th>
+                      <th className="px-4 py-3 text-left">
+                        <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">Subcategories</div>
+                      </th>
+                      <th className="px-4 py-3 text-left">
+                        <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">Actions</div>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[...Array(5)].map((_, idx) => (
+                      <tr key={idx} style={{ backgroundColor: "#0b1329", borderBottomColor: "#1e293b", borderBottomWidth: "1px", minHeight: "68px" }}>
+                        <td className="px-4 py-3">
+                          <div className="w-10 h-10 rounded-xl bg-slate-900 animate-pulse" />
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="space-y-2">
+                            <div className="h-4 bg-slate-800 rounded animate-pulse w-32" />
+                            <div className="h-3 bg-slate-900 rounded animate-pulse w-24" />
+                          </div>
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="h-4 bg-slate-800 rounded animate-pulse w-40" />
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="h-6 bg-slate-800 rounded-full animate-pulse w-24" />
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex gap-2">
+                            <div className="w-8 h-8 bg-slate-800 rounded-lg animate-pulse" />
+                            <div className="w-8 h-8 bg-slate-800 rounded-lg animate-pulse" />
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : (
+                <DataTable
+                  columns={columns}
+                  data={filteredCategories}
+                  keyField="id"
+                  pagination
+                  paginationPerPage={5}
+                  paginationRowsPerPageOptions={[5]}
+                  paginationComponentOptions={{
+                    noRowsPerPage: true,
+                  }}
+                  responsive
+                  highlightOnHover
+                  customStyles={customTableStyles}
+                 noDataComponent={
+  <div className="w-full py-20 text-center text-slate-400 text-xs font-medium tracking-wide bg-[#090f1c]">
+    No categories found. Try adjusting your search criteria.
+  </div>
+}
+                />
+              )}
             </div>
           </div>
 
@@ -420,5 +460,6 @@ export default function CategoryPage() {
         onCancel={() => setConfirmDeleteId(null)}
       />
     </div>
+    </AdminListLayout>
   );
 }
