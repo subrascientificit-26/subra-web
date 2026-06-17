@@ -166,8 +166,8 @@ export default function ProductsPage() {
       wrap: true,
       grow: 2,
       cell: (row: any) => (
-        <div className="py-2">
-          <div className="font-semibold text-slate-100 text-sm tracking-tight">
+<div className="py-2">
+            <div className="font-semibold text-slate-100 text-sm tracking-tight">
             {row.name || "Unnamed Chemical Template"}
           </div>
         </div>
@@ -219,7 +219,7 @@ export default function ProductsPage() {
         return amt > 0 ? (
           <div className="flex flex-col gap-1">
             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 w-fit">
-              Active Stock
+                Active Stock
             </span>
             <span className="text-xs font-mono text-slate-400 font-semibold pl-1">
               {amt} units left
@@ -270,7 +270,7 @@ export default function ProductsPage() {
       style: {
         backgroundColor: "#090f1c",
         color: "#cbd5e1",
-        minHeight: "70px",
+        minHeight: "55px",
         borderBottom: "1px solid #1e293b",
         "&:hover": { backgroundColor: "#0f172a !important" },
       },
@@ -280,6 +280,7 @@ export default function ProductsPage() {
         backgroundColor: "#111827",
         borderBottom: "1px solid #1e293b",
         borderRadius: "12px 12px 0 0",
+        minHeight: "45px", 
       },
     },
     headCells: {
@@ -289,14 +290,23 @@ export default function ProductsPage() {
         fontSize: "11px",
         textTransform: "uppercase" as const,
         letterSpacing: "0.05em",
+        paddingLeft: "8px",
+        paddingRight: "8px",
       },
     },
-    cells: { style: { fontSize: "13px" } },
+    cells: { 
+      style: { 
+        fontSize: "13px",
+        paddingLeft: "8px",
+        paddingRight: "8px",
+      } 
+    },
     pagination: {
       style: {
         backgroundColor: "#0b1329",
         color: "#94a3b8",
         borderTop: "1px solid #1e293b",
+        minHeight: "50px",
       },
       pageButtonsStyle: {
         borderRadius: "8px",
@@ -412,7 +422,7 @@ export default function ProductsPage() {
               </tr>
             </thead>
             <tbody>
-              {[...Array(5)].map((_, idx) => (
+               {[...Array(5)].map((_, idx) => (
                 <tr key={idx} style={{ backgroundColor: "#090f1c", borderBottom: "1px solid #1e293b", minHeight: "70px" }}>
                   <td className="px-4 py-3">
                     <div className="h-4 bg-slate-800 rounded animate-pulse w-12" />

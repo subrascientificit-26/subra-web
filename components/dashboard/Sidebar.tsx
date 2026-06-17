@@ -90,58 +90,9 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
     },
 
     {
-      title: "Orders Management",
-      icon: ShoppingCart,
-      submenu: [
-        {
-          title: "All Orders",
-          href: "/admin/orders",
-        },
-        {
-          title: "Pending Orders",
-          href: "/admin/orders/pending",
-        },
-        {
-          title: "Completed Orders",
-          href: "/admin/orders/completed",
-        },
-      ],
-    },
-
-    {
       title: "Enquiries",
       icon: Mail,
-      href: "/admin/enquiries",
-    },
-
-    {
-      title: "Quotes Management",
-      icon: FileText,
-      href: "/admin/quotes",
-    },
-
-    {
-      title: "Categories",
-      icon: Folder,
-      href: "/admin/categories",
-    },
-
-    {
-      title: "Manufacturers",
-      icon: Building2,
-      href: "/admin/manufacturers",
-    },
-
-    {
-      title: "Inventory",
-      icon: Boxes,
-      href: "/admin/inventory",
-    },
-
-    {
-      title: "Banners Management",
-      icon: ImageIcon,
-      href: "/admin/banners",
+      href: "/admin/enquiry",
     },
 
     {
@@ -176,12 +127,6 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
           href: "/admin/settings/security",
         },
       ],
-    },
-
-    {
-      title: "Activity Logs",
-      icon: History,
-      href: "/admin/activity-logs",
     },
   ];
 

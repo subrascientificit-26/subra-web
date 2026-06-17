@@ -42,7 +42,7 @@ export default function AdminListLayout({
         )}
 
         {/* HEADER */}
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-2 my-0">
           <div className="flex items-center gap-3">
             {icon && <div className="text-2xl">{icon}</div>}
             <div>
@@ -61,23 +61,14 @@ export default function AdminListLayout({
             {onCreateClick && (
               <button
                 onClick={onCreateClick}
-                className="
-                  h-10 px-4
-                  rounded-lg
-                  bg-[#2563eb] hover:bg-[#1d4ed8]
-                  text-white text-sm
-                  font-medium
-                  flex items-center gap-2
-                  transition-all duration-200
-                  cursor-pointer
-                "
+                className="h-10 px-4 rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm font-medium flex items-center gap-2 transition-all duration-200 cursor-pointer"
               >
                 <Plus size={16} />
                 {createButtonLabel}
               </button>
             )}
 
-            {totalCount !== undefined && (
+            {/* {totalCount !== undefined && (
               <div className="
                 bg-[#0f172a]
                 border border-[#1e293b]
@@ -88,7 +79,7 @@ export default function AdminListLayout({
                 <span>Total: </span>
                 <span className="text-white font-semibold">{totalCount}</span>
               </div>
-            )}
+            )} */}
           </div>
         </div>
 

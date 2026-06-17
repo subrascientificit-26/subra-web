@@ -70,7 +70,7 @@ export default function TablesSection() {
         </div>
       </div>
 
-      <div
+      {/* <div
         className="bg-[#041427]
         border border-[#17345f]
         rounded-xl p-4"
@@ -96,7 +96,7 @@ export default function TablesSection() {
             </span>
           </div>
         </div>
-      </div>
+      </div> */}
     </div>
   );
 }
