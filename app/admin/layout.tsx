@@ -20,7 +20,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         <main className="flex-1 lg:ml-[250px] min-h-screen flex flex-col">
           <Header setSidebarOpen={setSidebarOpen} />
 
-          <div className="flex-1 pt-[75px] pb-[50px]">
+          <div className="flex-1 py-[75px]">
             {children}
           </div>
 

@@ -41,48 +41,6 @@ export default function AdminListLayout({
           </div>
         )}
 
-        {/* HEADER */}
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-2 my-0">
-          <div className="flex items-center gap-3">
-            {icon && <div className="text-2xl">{icon}</div>}
-            <div>
-              <h1 className="text-2xl lg:text-3xl font-bold text-white">
-                {title}
-              </h1>
-              {description && (
-                <p className="text-[#94a3b8] mt-1 text-sm">
-                  {description}
-                </p>
-              )}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 flex-wrap">
-            {onCreateClick && (
-              <button
-                onClick={onCreateClick}
-                className="h-10 px-4 rounded-lg bg-[#2563eb] hover:bg-[#1d4ed8] text-white text-sm font-medium flex items-center gap-2 transition-all duration-200 cursor-pointer"
-              >
-                <Plus size={16} />
-                {createButtonLabel}
-              </button>
-            )}
-
-            {/* {totalCount !== undefined && (
-              <div className="
-                bg-[#0f172a]
-                border border-[#1e293b]
-                rounded-lg
-                px-4 py-2
-                text-sm text-[#94a3b8]
-              ">
-                <span>Total: </span>
-                <span className="text-white font-semibold">{totalCount}</span>
-              </div>
-            )} */}
-          </div>
-        </div>
-
         {/* CONTENT */}
         {children}
       </div>

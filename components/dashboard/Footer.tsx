@@ -3,14 +3,7 @@
 export default function Footer() {
   return (
     <footer
-      className="
-        fixed bottom-0 right-0 left-0
-        lg:left-[250px]
-        z-40
-
-        h-[70px]
-
-        bg-[#020817]/95
+      className="fixed bottom-0 right-0 left-0 lg:left-[250px] z-40 h-[70px] bg-[#020817]/95
         backdrop-blur-md
 
         border-t border-[#11213b]
