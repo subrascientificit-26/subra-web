@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { ToastContainer } from "@/components/Toast";
 import { useToast } from "@/lib/useToast";
+import { RequiredMark } from "@/components/ui/FieldLabel";
 
 export default function ProductFormPage() {
   const router = useRouter();
@@ -435,7 +436,10 @@ export default function ProductFormPage() {
 
               <div className="space-y-4">
                 <div>
-                  <label className={labelClass}>Product Name *</label>
+                  <label className={labelClass}>
+                    Product Name
+                    <RequiredMark />
+                  </label>
                   <input
                     disabled={disabled}
                     value={name}
@@ -481,7 +485,10 @@ export default function ProductFormPage() {
                 </div>
 
                 <div>
-                  <label className={labelClass}>Description *</label>
+                  <label className={labelClass}>
+                    Description
+                    <RequiredMark />
+                  </label>
                   <textarea
                     disabled={disabled}
                     rows={4}
@@ -648,7 +655,10 @@ export default function ProductFormPage() {
 
               <div className="space-y-4">
                 <div>
-                  <label className={labelClass}>Category *</label>
+                  <label className={labelClass}>
+                    Category
+                    <RequiredMark />
+                  </label>
                   <select
                     disabled={disabled}
                     value={categoryId}
@@ -668,7 +678,10 @@ export default function ProductFormPage() {
                 </div>
 
                 <div>
-                  <label className={labelClass}>Sub Category *</label>
+                  <label className={labelClass}>
+                    Sub Category
+                    <RequiredMark />
+                  </label>
                   <select
                     disabled={disabled}
                     value={subCategoryId}

@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { Heart } from "lucide-react";
 import { useEffect, useState } from "react";
+import { ROUTES } from "@/lib/routes";
+import { DEFAULT_PRODUCT_IMAGE } from "@/lib/products";
 
 interface ProductCardProps {
   id: string;
@@ -17,8 +19,6 @@ interface ProductCardProps {
   onFavoriteToggle?: () => void;
 }
 
-const DEFAULT_IMAGE = "/noimage.jpg";
-
 export default function ProductCard({
   id,
   name,
@@ -31,15 +31,15 @@ export default function ProductCard({
   category,
   subCategory,
 }: ProductCardProps) {
-  const [imageSrc, setImageSrc] = useState(image || DEFAULT_IMAGE);
+  const [imageSrc, setImageSrc] = useState(image || DEFAULT_PRODUCT_IMAGE);
 
   useEffect(() => {
-    setImageSrc(image || DEFAULT_IMAGE);
+    setImageSrc(image || DEFAULT_PRODUCT_IMAGE);
   }, [image]);
 
   const handleImageError = () => {
     setImageSrc((current) =>
-      current === DEFAULT_IMAGE ? current : DEFAULT_IMAGE
+      current === DEFAULT_PRODUCT_IMAGE ? current : DEFAULT_PRODUCT_IMAGE
     );
   };
 
@@ -59,7 +59,7 @@ export default function ProductCard({
         </button>
       </div>
 
-      <Link href={`/products/${id}`} className="flex h-full flex-col">
+      <Link href={ROUTES.productDetail(id)} className="flex h-full flex-col">
         <div className="relative h-32 overflow-hidden bg-gray-800">
           <Image
             src={imageSrc}

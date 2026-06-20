@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import type { TableColumn } from "react-data-table-component";
+import AdminListLayout from "@/components/admin/AdminListLayout";
+import AdminTableSection from "@/components/admin/AdminTableSection";
+import AdminCrudLayout from "@/components/admin/AdminCrudLayout";
+import { ToastContainer } from "@/components/Toast";
+import { useToast } from "@/lib/useToast";
 
 interface Enquiry {
   id: string;
@@ -17,54 +23,63 @@ interface Enquiry {
 export default function AdminEnquiryPage() {
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
   const [loading, setLoading] = useState(true);
+  const { toasts, removeToast, showError } = useToast();
 
   useEffect(() => {
     fetch("/api/enquiry")
       .then((res) => res.json())
       .then((data) => {
-        setEnquiries(data);
+        setEnquiries(Array.isArray(data) ? data : []);
         setLoading(false);
       })
-      .catch(() => setLoading(false));
+      .catch(() => {
+        showError("Failed to load enquiries");
+        setLoading(false);
+      });
   }, []);
 
+  const columns: TableColumn<Enquiry>[] = useMemo(
+    () => [
+      {
+        name: "Name",
+        grow: 1.5,
+        selector: (row) => row.fullName,
+        cell: (row) => (
+          <span className="font-semibold text-slate-200">{row.fullName}</span>
+        ),
+      },
+      { name: "Company", grow: 1.5, selector: (row) => row.companyName },
+      { name: "Email", grow: 2, selector: (row) => row.email },
+      { name: "Phone", width: "130px", selector: (row) => row.phoneNumber },
+      { name: "Product", grow: 1.5, selector: (row) => row.productCategory },
+      {
+        name: "Date",
+        width: "120px",
+        selector: (row) => row.date,
+        cell: (row) =>
+          row.date ? new Date(row.date).toLocaleDateString() : "—",
+      },
+    ],
+    []
+  );
+
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold mb-6">Enquiries</h1>
+    <AdminListLayout>
+      <ToastContainer toasts={toasts} onClose={removeToast} />
 
-      {loading ? (
-        <p>Loading...</p>
-      ) : (
-        <div className="overflow-x-auto rounded-lg border">
-          <table className="w-full">
-            <thead className="bg-slate-100">
-              <tr>
-                <th className="p-3 text-left">Enquiry ID</th>
-                <th className="p-3 text-left">Name</th>
-                <th className="p-3 text-left">Company</th>
-                <th className="p-3 text-left">Email</th>
-                <th className="p-3 text-left">Phone</th>
-                <th className="p-3 text-left">Product</th>
-                <th className="p-3 text-left">Date</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {enquiries.map((item) => (
-                <tr key={item.id} className="border-t">
-                  <td className="p-3">{item.id}</td>
-                  <td className="p-3">{item.fullName}</td>
-                  <td className="p-3">{item.companyName}</td>
-                  <td className="p-3">{item.email}</td>
-                  <td className="p-3">{item.phoneNumber}</td>
-                  <td className="p-3">{item.productCategory}</td>
-                  <td className="p-3">{item.date}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </div>
+      <AdminCrudLayout
+        title="Enquiries"
+        description="View and manage all customer product enquiries."
+        fullWidth
+      >
+        <AdminTableSection
+          columns={columns}
+          data={enquiries}
+          loading={loading}
+          fullWidth
+          noDataMessage="No enquiries found."
+        />
+      </AdminCrudLayout>
+    </AdminListLayout>
   );
 }

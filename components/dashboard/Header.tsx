@@ -26,7 +26,7 @@ export default function Header({
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const res = await fetch('/api/user/profile');
+        const res = await fetch('/api/user/profile', { credentials: 'include' });
 
         const data = await res.json();
 

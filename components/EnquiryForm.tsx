@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Mail, FileUp, Send, RotateCcw } from 'lucide-react';
+import { RequiredMark } from '@/components/ui/FieldLabel';
 
 export default function EnquiryForm() {
   const [formData, setFormData] = useState({
@@ -149,8 +150,8 @@ export default function EnquiryForm() {
           {/* Full Name */}
           <div>
             <label className="block text-sm font-medium text-slate-200 mb-2">
-              Full Name{' '}
-              <span className="text-red-500">*</span>
+              Full Name
+              <RequiredMark />
             </label>
 
             <input
@@ -167,8 +168,8 @@ export default function EnquiryForm() {
           {/* Company */}
           <div>
             <label className="block text-sm font-medium text-slate-200 mb-2">
-              Company / Organization{' '}
-              <span className="text-red-500">*</span>
+              Company / Organization
+              <RequiredMark />
             </label>
 
             <input
@@ -188,8 +189,8 @@ export default function EnquiryForm() {
           {/* Email */}
           <div>
             <label className="block text-sm font-medium text-slate-200 mb-2">
-              Email Address{' '}
-              <span className="text-red-500">*</span>
+              Email Address
+              <RequiredMark />
             </label>
 
             <input
@@ -206,8 +207,8 @@ export default function EnquiryForm() {
           {/* Phone */}
           <div>
             <label className="block text-sm font-medium text-slate-200 mb-2">
-              Phone Number{' '}
-              <span className="text-red-500">*</span>
+              Phone Number
+              <RequiredMark />
             </label>
 
             <div className="flex gap-2">
@@ -234,8 +235,8 @@ export default function EnquiryForm() {
           {/* Subject */}
           <div>
             <label className="block text-sm font-medium text-slate-200 mb-2">
-              Subject{' '}
-              <span className="text-red-500">*</span>
+              Subject
+              <RequiredMark />
             </label>
 
             <select
@@ -293,8 +294,8 @@ export default function EnquiryForm() {
         {/* Message */}
         <div>
           <label className="block text-sm font-medium text-slate-200 mb-2">
-            Your Message / Requirements{' '}
-            <span className="text-red-500">*</span>
+            Your Message / Requirements
+            <RequiredMark />
           </label>
 
           <textarea

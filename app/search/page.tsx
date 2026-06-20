@@ -1,401 +1,172 @@
 'use client';
 
-import { useState, useMemo } from 'react';
-import { Search, Heart, ShoppingCart, Settings, List } from 'lucide-react';
-import SearchFilters from '@/components/SearchFilters';
-import SearchSidebar from '@/components/SearchSidebar';
-import SearchProductCard from '@/components/SearchProductCard';
+import { Suspense, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
+import Link from 'next/link';
 
-interface Product {
-  id: string;
-  name: string;
-  casNo: string;
-  purity: string;
-  packSize: string;
-  brand: string;
-  price: number;
-  inStock: boolean;
-  badge?: 'Best Seller' | 'Popular';
-  image: string;
-}
+import Navbar from '@/components/Navbar';
+import Footer from '@/components/Footer';
+import ProductCard from '@/components/ProductCard';
+import {
+  CategorySidebar,
+  EmptyState,
+  ListingToolbar,
+  LoadingState,
+  PageHero,
+  Pagination,
+  SearchInput,
+} from '@/components/ui';
+import { ROUTES } from '@/lib/routes';
+import {
+  filterProducts,
+  formatProducts,
+  sortProducts,
+  type FormattedProduct,
+  type SortOption,
+} from '@/lib/products';
 
-const SAMPLE_PRODUCTS: Product[] = [
-  {
-    id: '1',
-    name: 'Acetone AR Grade',
-    casNo: '67-64-1',
-    purity: 'Min. 99.5%',
-    packSize: '500 ml',
-    brand: 'Patient',
-    price: 350.0,
-    inStock: true,
-    badge: 'Best Seller',
-    image: '/acetone.jpg',
-  },
-  {
-    id: '2',
-    name: 'Acetone Extra Pure',
-    casNo: '67-64-1',
-    purity: 'Min. 99.8%',
-    packSize: '1 L',
-    brand: 'Qualigens',
-    price: 680.0,
-    inStock: true,
-    badge: 'Popular',
-    image: '/acetone.jpg',
-  },
-  {
-    id: '3',
-    name: 'Acetone HPLC Grade',
-    casNo: '67-64-1',
-    purity: 'Min. 99.8%',
-    packSize: '1 L',
-    brand: 'Merck',
-    price: 1250.0,
-    inStock: true,
-    image: '/acetone.jpg',
-  },
-  {
-    id: '4',
-    name: 'Acetone LR Grade',
-    casNo: '67-64-1',
-    purity: 'Min. 99.9%',
-    packSize: '500 ml',
-    brand: 'Rankem',
-    price: 280.0,
-    inStock: true,
-    image: '/acetone.jpg',
-  },
-  {
-    id: '5',
-    name: 'Acetone AR Grade',
-    casNo: '67-64-1',
-    purity: 'Min. 99.5%',
-    packSize: '2.5 L',
-    brand: 'Patient',
-    price: 1450.0,
-    inStock: true,
-    image: '/acetone.jpg',
-  },
-  {
-    id: '6',
-    name: 'Acetone Extra Pure',
-    casNo: '67-64-1',
-    purity: 'Min. 99.8%',
-    packSize: '4 L',
-    brand: 'Qualigens',
-    price: 2350.0,
-    inStock: true,
-    image: '/acetone.jpg',
-  },
-  {
-    id: '7',
-    name: 'Acetone HPLC Grade',
-    casNo: '67-64-1',
-    purity: 'Min. 99.8%',
-    packSize: '2.5 L',
-    brand: 'Merck',
-    price: 2850.0,
-    inStock: true,
-    image: '/acetone.jpg',
-  },
-  {
-    id: '8',
-    name: 'Acetone HPLC Grade',
-    casNo: '67-64-1',
-    purity: 'Min. 99.9%',
-    packSize: '4 L',
-    brand: 'Rankem',
-    price: 4950.0,
-    inStock: true,
-    image: '/acetone.jpg',
-  },
-  {
-    id: '9',
-    name: 'Acetone AR Grade',
-    casNo: '67-64-1',
-    purity: 'Min. 99.5%',
-    packSize: '500 ml',
-    brand: 'Loba Chemie',
-    price: 320.0,
-    inStock: true,
-    image: '/acetone.jpg',
-  },
-  {
-    id: '10',
-    name: 'Acetone Extra Pure',
-    casNo: '67-64-1',
-    purity: 'Min. 99.8%',
-    packSize: '1 L',
-    brand: 'Patient',
-    price: 720.0,
-    inStock: true,
-    image: '/acetone.jpg',
-  },
-  {
-    id: '11',
-    name: 'Acetone HPLC Grade',
-    casNo: '67-64-1',
-    purity: 'Min. 99.8%',
-    packSize: '500 ml',
-    brand: 'Qualigens',
-    price: 680.0,
-    inStock: true,
-    image: '/acetone.jpg',
-  },
-  {
-    id: '12',
-    name: 'Acetone LR Grade',
-    casNo: '67-64-1',
-    purity: 'Min. 99.5%',
-    packSize: '1 L',
-    brand: 'Merck',
-    price: 890.0,
-    inStock: true,
-    image: '/acetone.jpg',
-  },
+const ITEMS_PER_PAGE = 5;
+
+const SORT_OPTIONS = [
+  { value: 'relevance', label: 'Relevance' },
+  { value: 'price-low', label: 'Price: Low to High' },
+  { value: 'price-high', label: 'Price: High to Low' },
+  { value: 'name', label: 'Product Name' },
 ];
 
-export default function SearchResultsPage() {
-  const searchQuery = 'acetone';
+function SearchPageContent() {
+  const searchParams = useSearchParams();
+  const query = searchParams.get('q') ?? '';
+
+  const [products, setProducts] = useState<FormattedProduct[]>([]);
+  const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
-  const [sortBy, setSortBy] = useState('relevance');
+  const [sortBy, setSortBy] = useState<SortOption>('relevance');
   const [currentPage, setCurrentPage] = useState(1);
-  const [filters, setFilters] = useState<{
-    categories: string[];
-    brands: string[];
-    packSizes: string[];
-    purities: string[];
-  }>({
-    categories: [],
-    brands: [],
-    packSizes: [],
-    purities: [],
-  });
+  const [selectedCategory, setSelectedCategory] = useState('All Categories');
 
-  const itemsPerPage = 12;
+  useEffect(() => {
+    fetch('/api/products')
+      .then((res) => res.json())
+      .then((data) => setProducts(formatProducts(data)))
+      .catch(() => setProducts([]))
+      .finally(() => setLoading(false));
+  }, []);
 
-  // Filter products based on selected filters
+  const sidebarCategories = useMemo(() => {
+    const categories = products
+      .map((product) => product.category)
+      .filter((category) => category && category !== 'N/A');
+    return Array.from(new Set(categories)).sort((a, b) => a.localeCompare(b));
+  }, [products]);
+
   const filteredProducts = useMemo(() => {
-    return SAMPLE_PRODUCTS.filter((product) => {
-      if (
-        filters.brands.length > 0 &&
-        !filters.brands.includes(product.brand)
-      ) {
-        return false;
-      }
-      if (
-        filters.packSizes.length > 0 &&
-        !filters.packSizes.includes(product.packSize)
-      ) {
-        return false;
-      }
-      if (
-        filters.purities.length > 0 &&
-        !filters.purities.includes(product.purity)
-      ) {
-        return false;
-      }
-      return true;
+    const byQuery = filterProducts(products, {
+      searchTerm: query,
+      category: selectedCategory,
     });
-  }, [filters]);
+    return byQuery;
+  }, [products, query, selectedCategory]);
 
-  // Sort products
-  const sortedProducts = useMemo(() => {
-    const products = [...filteredProducts];
-    switch (sortBy) {
-      case 'price-low':
-        return products.sort((a, b) => a.price - b.price);
-      case 'price-high':
-        return products.sort((a, b) => b.price - a.price);
-      case 'name':
-        return products.sort((a, b) => a.name.localeCompare(b.name));
-      default:
-        return products;
-    }
-  }, [filteredProducts, sortBy]);
+  const sortedProducts = useMemo(
+    () => sortProducts(filteredProducts, sortBy),
+    [filteredProducts, sortBy]
+  );
 
-  // Paginate products
-  const paginatedProducts = useMemo(() => {
-    const startIndex = (currentPage - 1) * itemsPerPage;
-    return sortedProducts.slice(startIndex, startIndex + itemsPerPage);
-  }, [sortedProducts, currentPage]);
+  const totalPages = Math.max(1, Math.ceil(sortedProducts.length / ITEMS_PER_PAGE));
+  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+  const paginatedProducts = sortedProducts.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
-  const totalPages = Math.ceil(sortedProducts.length / itemsPerPage);
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [query, selectedCategory, sortBy]);
+
+  if (loading) {
+    return <LoadingState message="Searching products..." fullScreen />;
+  }
+
+  const displayQuery = query.trim() || 'all products';
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white">
-      {/* Breadcrumb */}
-      <div className="bg-slate-900 px-4 md:px-8 py-4">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-center gap-2 text-sm">
-            <a href="/" className="text-blue-400 hover:text-blue-300">
-              Home
-            </a>
-            <span className="text-gray-500">›</span>
-            <span className="text-gray-400">Search</span>
-          </div>
-        </div>
-      </div>
+    <div className="min-h-screen flex flex-col bg-[#020817]">
+      <Navbar />
 
-      {/* Main Content */}
-      <div className="px-4 md:px-8 py-8">
-        <div className="max-w-7xl mx-auto">
-          {/* Header */}
-          <div className="mb-8">
-            <h1 className="text-4xl font-bold mb-2">
-              Search Results for "{searchQuery}"
-            </h1>
-            <p className="text-gray-400">
-              Showing {(currentPage - 1) * itemsPerPage + 1} to{' '}
-              {Math.min(currentPage * itemsPerPage, sortedProducts.length)} of{' '}
-              {sortedProducts.length} results
-            </p>
-          </div>
+      <div className="flex-grow">
+        <div className="mx-auto max-w-[1650px] px-3 py-4 sm:px-5 lg:px-6">
+          <PageHero
+            title={query.trim() ? `Search: "${query.trim()}"` : 'Search Products'}
+            description={`Showing results for ${displayQuery}. Refine with category filters or sort options.`}
+            breadcrumbs={[
+              { label: 'Home', href: ROUTES.home },
+              { label: 'Search' },
+            ]}
+          />
 
-          {/* Content Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-            {/* Left Sidebar - Filters */}
-            <div className="lg:col-span-1">
-              <SearchFilters filters={filters} setFilters={setFilters} />
-            </div>
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[280px_1fr]">
+            <CategorySidebar
+              categories={sidebarCategories}
+              selectedCategory={selectedCategory}
+              onSelectCategory={setSelectedCategory}
+            />
 
-            {/* Main Content */}
-            <div className="lg:col-span-2">
-              {/* Sort and View Options */}
-              <div className="flex items-center justify-between mb-8">
-                <div className="flex items-center gap-4">
-                  <label className="text-sm font-semibold">Sort by:</label>
-                  <select
-                    value={sortBy}
-                    onChange={(e) => {
-                      setSortBy(e.target.value);
-                      setCurrentPage(1);
-                    }}
-                    className="px-4 py-2 bg-slate-900 border border-gray-700 rounded-lg text-white focus:outline-none focus:border-blue-500"
-                  >
-                    <option value="relevance">Relevance</option>
-                    <option value="price-low">Price: Low to High</option>
-                    <option value="price-high">Price: High to Low</option>
-                    <option value="name">Product Name</option>
-                  </select>
-                </div>
+            <div className="min-w-0">
+              <ListingToolbar
+                sortBy={sortBy}
+                onSortChange={(value) => setSortBy(value as SortOption)}
+                sortOptions={SORT_OPTIONS}
+                viewMode={viewMode}
+                onViewModeChange={setViewMode}
+                resultCount={sortedProducts.length}
+              />
 
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => setViewMode('grid')}
-                    className={`p-2 rounded-lg transition ${
-                      viewMode === 'grid'
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-slate-900 text-gray-400 hover:bg-slate-800'
-                    }`}
-                  >
-                    <Settings size={20} />
-                  </button>
-                  <button
-                    onClick={() => setViewMode('list')}
-                    className={`p-2 rounded-lg transition ${
-                      viewMode === 'list'
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-slate-900 text-gray-400 hover:bg-slate-800'
-                    }`}
-                  >
-                    <List size={20} />
-                  </button>
-                </div>
-              </div>
-
-              {/* Products Grid */}
-              {paginatedProducts.length > 0 ? (
-                <div
-                  className={
-                    viewMode === 'grid'
-                      ? 'grid grid-cols-1 md:grid-cols-2 gap-6'
-                      : 'space-y-4'
+              {paginatedProducts.length === 0 ? (
+                <EmptyState
+                  title="No products found"
+                  description="Try a different search term or browse all products."
+                  action={
+                    <Link
+                      href={ROUTES.products}
+                      className="inline-block rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
+                    >
+                      Browse All Products
+                    </Link>
                   }
+                />
+              ) : (
+                <div
+                  className={`mb-8 grid gap-4 ${
+                    viewMode === 'grid'
+                      ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4'
+                      : 'grid-cols-1'
+                  }`}
                 >
                   {paginatedProducts.map((product) => (
-                    <SearchProductCard
-                      key={product.id}
-                      product={product}
-                      viewMode={viewMode}
-                    />
+                    <ProductCard key={product.id} {...product} />
                   ))}
                 </div>
-              ) : (
-                <div className="text-center py-12">
-                  <p className="text-gray-400 text-lg">No products found</p>
-                </div>
               )}
 
-              {/* Pagination */}
-              {totalPages > 1 && (
-                <div className="flex items-center justify-center gap-2 mt-12 pt-8 border-t border-gray-700">
-                  <button
-                    onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-                    disabled={currentPage === 1}
-                    className="px-3 py-2 bg-slate-900 border border-gray-700 rounded-lg text-white hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed transition"
-                  >
-                    ‹
-                  </button>
-
-                  {Array.from({ length: Math.min(totalPages, 5) }).map(
-                    (_, i) => {
-                      const pageNum = i + 1;
-                      return (
-                        <button
-                          key={pageNum}
-                          onClick={() => {
-                            setCurrentPage(pageNum);
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                          }}
-                          className={`px-3 py-2 rounded-lg transition ${
-                            currentPage === pageNum
-                              ? 'bg-blue-600 text-white'
-                              : 'bg-slate-900 border border-gray-700 text-white hover:bg-slate-800'
-                          }`}
-                        >
-                          {pageNum}
-                        </button>
-                      );
-                    }
-                  )}
-
-                  {totalPages > 5 && (
-                    <>
-                      <span className="text-gray-500">...</span>
-                      <button
-                        onClick={() => {
-                          setCurrentPage(totalPages);
-                          window.scrollTo({ top: 0, behavior: 'smooth' });
-                        }}
-                        className="px-3 py-2 bg-slate-900 border border-gray-700 rounded-lg text-white hover:bg-slate-800 transition"
-                      >
-                        {totalPages}
-                      </button>
-                    </>
-                  )}
-
-                  <button
-                    onClick={() =>
-                      setCurrentPage(Math.min(totalPages, currentPage + 1))
-                    }
-                    disabled={currentPage === totalPages}
-                    className="px-3 py-2 bg-slate-900 border border-gray-700 rounded-lg text-white hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed transition"
-                  >
-                    ›
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* Right Sidebar */}
-            <div className="lg:col-span-1">
-              <SearchSidebar />
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                totalItems={sortedProducts.length}
+                itemsPerPage={ITEMS_PER_PAGE}
+                onPageChange={setCurrentPage}
+              />
             </div>
           </div>
         </div>
       </div>
+
+      <Footer />
     </div>
+  );
+}
+
+export default function SearchResultsPage() {
+  return (
+    <Suspense fallback={<LoadingState message="Loading search..." fullScreen />}>
+      <SearchPageContent />
+    </Suspense>
   );
 }

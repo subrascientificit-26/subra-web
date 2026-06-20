@@ -61,6 +61,8 @@ model SubCategory {
   category   Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
 
   products Product[]
+
+  @@unique([categoryId, name])
 }
 
 model Product {
@@ -191,4 +193,28 @@ model CustomRequirement {
   attachment String?
 
   createdAt DateTime @default(now())
+}
+
+enum SidebarSection {
+  navbar
+  footer
+  footer_service
+  products_sidebar
+  admin
+}
+
+model SidebarItem {
+  id        Int            @id @default(autoincrement())
+  label     String
+  href      String
+  parentId  Int?
+  parent    SidebarItem?   @relation("SidebarTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children  SidebarItem[]  @relation("SidebarTree")
+  sortOrder Int            @default(0)
+  isActive  Boolean        @default(true)
+  section   SidebarSection @default(navbar)
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+
+  @@index([section, parentId, sortOrder])
 }

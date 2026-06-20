@@ -1,6 +1,12 @@
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/auth";
+import { NextResponse } from "next/server";
 import { writeFile, mkdir } from "fs/promises";
 import path from "path";
+import {
+  DUPLICATE_ERRORS,
+  findDuplicateCategory,
+} from "@/lib/duplicateNames";
 
 // GET ALL
 export async function GET() {
@@ -14,6 +20,9 @@ export async function GET() {
 
 // CREATE
 export async function POST(req: Request) {
+  const auth = await requireAdmin(req);
+  if (auth instanceof NextResponse) return auth;
+
   try {
     const formData = await req.formData();
 
@@ -23,6 +32,11 @@ export async function POST(req: Request) {
 
     if (!name) {
       return Response.json({ error: "Name required" }, { status: 400 });
+    }
+
+    const duplicate = await findDuplicateCategory(name);
+    if (duplicate) {
+      return Response.json({ error: DUPLICATE_ERRORS.category }, { status: 409 });
     }
 
     const uploadDir = path.join(process.cwd(), "public/uploads");
@@ -54,6 +68,9 @@ export async function POST(req: Request) {
 
 // UPDATE
 export async function PUT(req: Request) {
+  const auth = await requireAdmin(req);
+  if (auth instanceof NextResponse) return auth;
+
   try {
     const formData = await req.formData();
 
@@ -67,6 +84,11 @@ export async function PUT(req: Request) {
         { error: "ID and Name required" },
         { status: 400 }
       );
+    }
+
+    const duplicate = await findDuplicateCategory(name, id);
+    if (duplicate) {
+      return Response.json({ error: DUPLICATE_ERRORS.category }, { status: 409 });
     }
 
     const uploadDir = path.join(process.cwd(), "public/uploads");
@@ -103,6 +125,9 @@ export async function PUT(req: Request) {
 
 // DELETE (SAFE)
 export async function DELETE(req: Request) {
+  const auth = await requireAdmin(req);
+  if (auth instanceof NextResponse) return auth;
+
   const { searchParams } = new URL(req.url);
   const id = Number(searchParams.get("id"));
 

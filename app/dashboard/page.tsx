@@ -14,6 +14,7 @@ import {
 } from "react-icons/fa";
 import { ToastContainer } from "@/components/Toast";
 import { useToast } from "@/lib/useToast";
+import { ROUTES } from "@/lib/routes";
 
 const inter = Inter({ subsets: ["latin"] });
 const montserrat = Montserrat({ subsets: ["latin"], weight: ["800"] });
@@ -27,25 +28,24 @@ export default function UserDashboard() {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const token =
-          localStorage.getItem("token") ||
-          sessionStorage.getItem("token");
-        if (!token) {
-          router.push("/login");
+        const res = await fetch("/api/auth/me", { credentials: "include" });
+
+        if (!res.ok) {
+          router.push(ROUTES.login);
           return;
         }
 
-        const res = await fetch("/api/auth/me", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-
-        if (!res.ok) throw new Error("Unauthorized");
-
         const data = await res.json();
+
+        if (data.user?.role === "admin") {
+          router.push(ROUTES.admin.dashboard);
+          return;
+        }
+
         setUser(data.user);
       } catch {
         showError("Failed to load user data");
-        router.push("/login");
+        router.push(ROUTES.login);
       } finally {
         setLoading(false);
       }
@@ -54,11 +54,21 @@ export default function UserDashboard() {
     fetchUser();
   }, [router, showError]);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    try {
+      await fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "include",
+      });
+    } catch {
+      // Continue clearing client state even if API fails
+    }
+
     localStorage.removeItem("token");
+    sessionStorage.removeItem("token");
     localStorage.removeItem("rememberMe");
     showSuccess("Logged out successfully");
-    setTimeout(() => router.push("/login"), 1000);
+    setTimeout(() => router.push(ROUTES.login), 500);
   };
 
   if (loading)
@@ -72,7 +82,6 @@ export default function UserDashboard() {
     <div className={`${inter.className} min-h-screen bg-gradient-to-br from-slate-900 to-slate-800`}>
       <ToastContainer toasts={toasts} onClose={removeToast} />
 
-      {/* NAVBAR */}
       <nav className="bg-slate-950 border-b border-slate-700 shadow-lg">
         <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
           <h1 className={`${montserrat.className} text-2xl font-bold text-blue-600`}>
@@ -87,9 +96,7 @@ export default function UserDashboard() {
         </div>
       </nav>
 
-      {/* MAIN CONTENT */}
       <div className="max-w-7xl mx-auto px-4 py-8">
-        {/* WELCOME SECTION */}
         <div className="bg-gradient-to-r from-blue-600 to-blue-800 text-white rounded-lg p-6 mb-8">
           <div className="flex items-center gap-4">
             <FaUser className="w-12 h-12" />
@@ -100,7 +107,6 @@ export default function UserDashboard() {
           </div>
         </div>
 
-        {/* STATS CARDS */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <div className="bg-slate-700 rounded-lg p-6 border-l-4 border-blue-600">
             <div className="flex items-center justify-between">
@@ -133,7 +139,6 @@ export default function UserDashboard() {
           </div>
         </div>
 
-        {/* QUICK LINKS */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="bg-slate-700 rounded-lg p-6">
             <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
@@ -141,7 +146,7 @@ export default function UserDashboard() {
             </h3>
             <p className="text-slate-300 mb-4">View and manage all your orders</p>
             <Link
-              href="/orders"
+              href={ROUTES.orders}
               className="inline-block bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded cursor-pointer transition"
             >
               View Orders
@@ -154,7 +159,7 @@ export default function UserDashboard() {
             </h3>
             <p className="text-slate-300 mb-4">Track your custom product enquiries</p>
             <Link
-              href="/enquiry"
+              href={ROUTES.enquiry}
               className="inline-block bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded cursor-pointer transition"
             >
               View Enquiries

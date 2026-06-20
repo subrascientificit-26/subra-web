@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { ROUTES } from '@/lib/routes';
 import { useEffect, useState } from 'react';
 import {
   ArrowRight,
@@ -201,7 +202,7 @@ export default function GetInTouch() {
         </h2>
 
         <Link
-          href="/enquiry/view-all"
+          href={ROUTES.enquiry}
           className="flex items-center gap-1 text-sm text-blue-400 hover:text-blue-300 transition"
         >
           View All

@@ -1,7 +1,12 @@
 import { prisma } from '@/lib/prisma';
+import { requireAdmin, requireAuth } from '@/lib/auth';
 import { NextResponse } from 'next/server';
 import { mkdir, writeFile } from 'fs/promises';
 import path from 'path';
+import {
+  DUPLICATE_ERRORS,
+  findDuplicateProduct,
+} from '@/lib/duplicateNames';
 
 const documentTypes = ['COA', 'SDS', 'OTHER'] as const;
 
@@ -121,6 +126,9 @@ function sanitizeDocuments(value: any) {
 }
 
 export async function POST(req: Request) {
+  const auth = await requireAdmin(req);
+  if (auth instanceof NextResponse) return auth;
+
   try {
     const contentType = req.headers.get('content-type') || '';
 
@@ -202,6 +210,11 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Product name is required' }, { status: 400 });
     }
 
+    const duplicateProduct = await findDuplicateProduct(name.trim());
+    if (duplicateProduct) {
+      return NextResponse.json({ error: DUPLICATE_ERRORS.product }, { status: 409 });
+    }
+
     const parsedPrice = sanitizeNumber(price);
     const parsedStock = sanitizeNumber(stock);
     const parsedCategoryId = sanitizeNumber(subCategoryId);
@@ -277,6 +290,9 @@ export async function POST(req: Request) {
 }
 
 export async function PUT(req: Request) {
+  const auth = await requireAdmin(req);
+  if (auth instanceof NextResponse) return auth;
+
   try {
     const contentType = req.headers.get('content-type') || '';
 
@@ -373,6 +389,11 @@ export async function PUT(req: Request) {
       return NextResponse.json({ error: 'Invalid product ID' }, { status: 400 });
     }
 
+    const duplicateProduct = await findDuplicateProduct(name.trim(), parsedId);
+    if (duplicateProduct) {
+      return NextResponse.json({ error: DUPLICATE_ERRORS.product }, { status: 409 });
+    }
+
     if (price !== undefined && parsedPrice === null) {
       return NextResponse.json({ error: 'Please enter a valid price' }, { status: 400 });
     }
@@ -467,6 +488,9 @@ export async function PUT(req: Request) {
 }
 
 export async function PATCH(req: Request) {
+  const auth = await requireAuth(req);
+  if (auth instanceof NextResponse) return auth;
+
   try {
     const body = await req.json();
     const id = sanitizeNumber(body?.id);
@@ -496,6 +520,9 @@ export async function PATCH(req: Request) {
 }
 
 export async function DELETE(req: Request) {
+  const auth = await requireAdmin(req);
+  if (auth instanceof NextResponse) return auth;
+
   try {
     const { searchParams } = new URL(req.url);
     const id = Number(searchParams.get('id'));

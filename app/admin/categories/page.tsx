@@ -1,23 +1,19 @@
 "use client";
 
 import { useEffect, useState, useMemo, useCallback } from "react";
-import DataTable from "react-data-table-component";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 
-import {
-  FaEdit,
-  FaTrash,
-  FaImage,
-  FaSearch,
-  FaTimes,
-  FaFolder,
-} from "react-icons/fa";
+import { FaImage } from "react-icons/fa";
+import { RequiredMark } from "@/components/ui/FieldLabel";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { ToastContainer } from "@/components/Toast";
 import { useToast } from "@/lib/useToast";
 import AdminListLayout from "@/components/admin/AdminListLayout";
-import { Package } from "lucide-react";
+import AdminTableSection from "@/components/admin/AdminTableSection";
+import AdminActionButtons from "@/components/admin/AdminActionButtons";
+import { DescriptionCell, ImageCell } from "@/components/admin/DetailCells";
+import type { TableColumn } from "react-data-table-component";
 
 // =========================
 // VALIDATION SCHEMAS
@@ -202,56 +198,37 @@ export default function CategoryPage() {
   // =========================
   // DATATABLE CONFIGURATION
   // =========================
-  const columns = [
+  const columns: TableColumn<any>[] = [
     {
       name: "Image",
       width: "90px",
-      cell: (row: any) => (
-        <div className="relative w-10 h-10 rounded-xl overflow-hidden border border-slate-800/80 bg-slate-950 flex items-center justify-center shadow-inner">
-          {row.image ? (
-            <img
-              src={row.image}
-              alt=""
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <FaFolder className="text-slate-700" size={14} />
-          )}
-        </div>
-      ),
+      cell: (row) => <ImageCell src={row.image} alt={row.name} />,
     },
     {
       name: "Category Name",
       grow: 2,
       sortable: true,
-      selector: (row: any) => row.name,
-      cell: (row: any) => (
+      selector: (row) => row.name,
+      cell: (row) => (
         <div className="py-2">
           <div className="font-semibold text-slate-200 text-sm tracking-wide">
             {row.name}
-          </div>
-          <div className="text-[11px] text-slate-500 font-mono mt-0.5">
-            UUID/ID: {row.id}
           </div>
         </div>
       ),
     },
     {
-      name: "Category Summary",
+      name: "Description",
       grow: 2,
-      cell: (row: any) => (
-        <span className="text-xs text-slate-400 line-clamp-2 leading-relaxed">
-          {row.description || "—"}
-        </span>
-      ),
+      cell: (row) => <DescriptionCell text={row.description} />,
     },
     {
       name: "Subcategories",
       width: "140px",
       sortable: true,
       center: true,
-      selector: (row: any) => row.subcategories?.length,
-      cell: (row: any) => (
+      selector: (row) => row.subcategories?.length,
+      cell: (row) => (
         <span
           className={`px-2.5 py-0.5 text-xs font-semibold rounded-full font-mono ${
             row.subcategories?.length
@@ -267,72 +244,14 @@ export default function CategoryPage() {
       name: "Actions",
       width: "140px",
       center: true,
-      cell: (row: any) => (
-        <div className="flex gap-1.5">
-          <button
-            onClick={() => populateEditForm(row)}
-            className="p-2 rounded-lg bg-slate-900 border border-slate-800 hover:border-blue-500/30 text-slate-400 hover:text-blue-400 transition-all shadow-sm"
-            title="Inline Form Mutate"
-          >
-            <FaEdit size={12} />
-          </button>
-          <button
-            onClick={() => setConfirmDeleteId(row.id)}
-            className="p-2 rounded-lg bg-slate-900 border border-slate-800 hover:border-red-500/30 text-slate-400 hover:text-red-400 transition-all shadow-sm"
-            title="Drop Structure"
-          >
-            <FaTrash size={12} />
-          </button>
-        </div>
+      cell: (row) => (
+        <AdminActionButtons
+          onEdit={() => populateEditForm(row)}
+          onDelete={() => setConfirmDeleteId(row.id)}
+        />
       ),
     },
   ];
-
-  const customTableStyles = {
-    table: { style: { backgroundColor: "transparent" } },
-    rows: {
-      style: {
-        backgroundColor: "#0b1329",
-        color: "#f1f5f9",
-        minHeight: "68px",
-        borderBottomColor: "#1e293b",
-        "&:hover": { backgroundColor: "#111c40" },
-      },
-    },
-    headCells: {
-      style: {
-        backgroundColor: "#111a36",
-        color: "#94a3b8",
-        fontWeight: "700",
-        fontSize: "11px",
-        textTransform: "uppercase",
-        letterSpacing: "0.05em",
-      },
-    },
-    pagination: {
-      style: {
-        backgroundColor: "#0b1329",
-        color: "#94a3b8",
-        borderTop: "1px solid #1e293b",
-      },
-      pageButtonsStyle: {
-        borderRadius: "8px",
-        color: "#3b82f6", // arrow color
-        fill: "#3b82f6", // svg arrow color
-        backgroundColor: "transparent",
-
-        "&:hover:not(:disabled)": {
-          backgroundColor: "#1e40af",
-          color: "#ffffff",
-        },
-
-        "&:disabled": {
-          color: "#475569",
-          fill: "#475569",
-        },
-      },
-    },
-  };
 
   return (
     <AdminListLayout>
@@ -348,6 +267,7 @@ export default function CategoryPage() {
                 <div>
                   <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
                     Category Name
+                    <RequiredMark />
                   </label>
                   <input
                     type="text"
@@ -445,125 +365,17 @@ export default function CategoryPage() {
             </div>
 
             {/* MASTER METADATA DATAGRID PIPELINE */}
-            <div className="xl:col-span-3 space-y-4">
-              {/* <div className="flex items-center justify-between gap-4 bg-[#0b1329]/40 border border-slate-800/80 p-3.5 rounded-2xl"> */}
-              <div className="relative flex-1 max-w-md">
-                <FaSearch
-                  className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500"
-                  size={12}
-                />
-                <input
-                  type="text"
-                  placeholder="Search Categories"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  className="w-full h-10 pl-10 pr-8 rounded-xl bg-slate-950 border border-slate-800/80 text-xs text-white placeholder:text-slate-600 outline-none focus:border-slate-700 transition-all"
-                />
-                {search && (
-                  <button
-                    onClick={() => setSearch("")}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-400"
-                  >
-                    <FaTimes size={10} />
-                  </button>
-                )}
-              </div>
-              {/* <button onClick={loadCategories} className="p-2.5 rounded-xl bg-slate-950 border border-slate-800/80 text-slate-400 hover:text-white transition-colors" title="Force Sync Mapping Matrix">
-                <RefreshCw size={14} className={tableLoading ? "animate-spin" : ""} />
-              </button> */}
-              {/* </div> */}
-
-              <div className="rounded-2xl border border-slate-800/80 overflow-hidden shadow-2xl bg-[#0b1329]/30 backdrop-blur-md">
-                {tableLoading ? (
-                  <table className="w-full">
-                    <thead>
-                      <tr style={{ backgroundColor: "#111a36" }}>
-                        <th className="px-4 py-3 text-left">
-                          <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">
-                            Image
-                          </div>
-                        </th>
-                        <th className="px-4 py-3 text-left">
-                          <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">
-                            Category Name
-                          </div>
-                        </th>
-                        <th className="px-4 py-3 text-left">
-                          <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">
-                            Category Summary
-                          </div>
-                        </th>
-                        <th className="px-4 py-3 text-left">
-                          <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">
-                            Subcategories
-                          </div>
-                        </th>
-                        <th className="px-4 py-3 text-left">
-                          <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">
-                            Actions
-                          </div>
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {[...Array(5)].map((_, idx) => (
-                        <tr
-                          key={idx}
-                          style={{
-                            backgroundColor: "#0b1329",
-                            borderBottomColor: "#1e293b",
-                            borderBottomWidth: "1px",
-                            minHeight: "68px",
-                          }}
-                        >
-                          <td className="px-4 py-3">
-                            <div className="w-10 h-10 rounded-xl bg-slate-900 animate-pulse" />
-                          </td>
-                          <td className="px-4 py-3">
-                            <div className="space-y-2">
-                              <div className="h-4 bg-slate-800 rounded animate-pulse w-32" />
-                              <div className="h-3 bg-slate-900 rounded animate-pulse w-24" />
-                            </div>
-                          </td>
-                          <td className="px-4 py-3">
-                            <div className="h-4 bg-slate-800 rounded animate-pulse w-40" />
-                          </td>
-                          <td className="px-4 py-3">
-                            <div className="h-6 bg-slate-800 rounded-full animate-pulse w-24" />
-                          </td>
-                          <td className="px-4 py-3">
-                            <div className="flex gap-2">
-                              <div className="w-8 h-8 bg-slate-800 rounded-lg animate-pulse" />
-                              <div className="w-8 h-8 bg-slate-800 rounded-lg animate-pulse" />
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                ) : (
-                  <DataTable
-                    columns={columns}
-                    data={filteredCategories}
-                    keyField="id"
-                    pagination
-                    paginationPerPage={5}
-                    paginationRowsPerPageOptions={[5]}
-                    paginationComponentOptions={{
-                      noRowsPerPage: true,
-                    }}
-                    responsive
-                    highlightOnHover
-                    customStyles={customTableStyles}
-                    noDataComponent={
-                      <div className="w-full py-20 text-center text-slate-400 text-xs font-medium tracking-wide bg-[#090f1c]">
-                        No categories found. Try adjusting your search criteria.
-                      </div>
-                    }
-                  />
-                )}
-              </div>
-            </div>
+            <AdminTableSection
+              columns={columns}
+              data={filteredCategories}
+              loading={tableLoading}
+              search={{
+                value: search,
+                onChange: setSearch,
+                placeholder: "Search categories...",
+              }}
+              noDataMessage="No categories found. Try adjusting your search criteria."
+            />
           </div>
         </div>
 

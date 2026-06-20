@@ -1,18 +1,21 @@
 'use client';
 
 import React from 'react';
+import { RequiredMark } from '@/components/ui/FieldLabel';
 
 interface FormFieldProps {
   label: string;
   error?: string;
+  required?: boolean;
   children: React.ReactNode;
 }
 
-export function FormField({ label, error, children }: FormFieldProps) {
+export function FormField({ label, error, required = false, children }: FormFieldProps) {
   return (
     <div className="mb-6">
       <label className="block text-sm font-medium text-white mb-2">
         {label}
+        {required && <RequiredMark />}
       </label>
       {children}
       {error && (
@@ -26,13 +29,15 @@ interface FormInputProps
   extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
   error?: string;
+  required?: boolean;
 }
 
-export function FormInput({ label, error, ...props }: FormInputProps) {
+export function FormInput({ label, error, required = false, ...props }: FormInputProps) {
   return (
-    <FormField label={label || ''} error={error}>
+    <FormField label={label || ''} error={error} required={required}>
       <input
         {...props}
+        required={required}
         className={`
           w-full
           bg-[#0f172a]
@@ -57,13 +62,15 @@ interface FormTextAreaProps
   extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string;
   error?: string;
+  required?: boolean;
 }
 
-export function FormTextArea({ label, error, ...props }: FormTextAreaProps) {
+export function FormTextArea({ label, error, required = false, ...props }: FormTextAreaProps) {
   return (
-    <FormField label={label || ''} error={error}>
+    <FormField label={label || ''} error={error} required={required}>
       <textarea
         {...props}
+        required={required}
         className={`
           w-full
           bg-[#0f172a]
@@ -87,19 +94,22 @@ interface FormSelectProps
   extends React.SelectHTMLAttributes<HTMLSelectElement> {
   label?: string;
   error?: string;
+  required?: boolean;
   options: { value: string | number; label: string }[];
 }
 
 export function FormSelect({
   label,
   error,
+  required = false,
   options,
   ...props
 }: FormSelectProps) {
   return (
-    <FormField label={label || ''} error={error}>
+    <FormField label={label || ''} error={error} required={required}>
       <select
         {...props}
+        required={required}
         className={`
           w-full
           bg-[#0f172a]

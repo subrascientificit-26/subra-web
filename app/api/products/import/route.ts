@@ -1,5 +1,6 @@
 ﻿import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { requireAdmin } from '@/lib/auth';
 import * as XLSX from 'xlsx';
 
 type DocumentType = 'COA' | 'SDS' | 'OTHER';
@@ -358,6 +359,9 @@ function parseSpecifications(value: unknown) {
 }
 
 export async function POST(req: Request) {
+  const auth = await requireAdmin(req);
+  if (auth instanceof NextResponse) return auth;
+
   try {
     const formData = await req.formData();
 

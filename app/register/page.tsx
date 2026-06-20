@@ -17,6 +17,7 @@ import {
 } from "react-icons/fa";
 import { ToastContainer } from "@/components/Toast";
 import { useToast } from "@/lib/useToast";
+import { ROUTES } from "@/lib/routes";
 
 
 const inter = Inter({
@@ -125,7 +126,7 @@ export default function RegisterPage() {
         setEmail("");
         setPassword("");
         setConfirmPassword("");
-        router.push("");
+        router.push(ROUTES.login);
       }, 2000);
     } catch (err) {
       showError("Server error. Please try again");

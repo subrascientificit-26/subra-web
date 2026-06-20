@@ -67,17 +67,11 @@ if (!user.emailVerified) {
   );
 }
 
-if (!process.env.JWT_SECRET) {
-  return NextResponse.json(
-    { error: API_ERRORS.JWT_SECRET_MISSING },
-    { status: 500 }
-  );
-}
-
     const token = jwt.sign(
       {
         userId: user.id,
         email: user.email,
+        role: user.role,
       },
       process.env.JWT_SECRET,
       {

@@ -2,17 +2,17 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FaEdit, FaTrash, FaSearch } from "react-icons/fa";
-import {
-  Package,
-  AlertCircle,
-} from "lucide-react";
+import { Package } from "lucide-react";
 
 import ConfirmDialog from "@/components/ConfirmDialog";
 import AdminListLayout from "@/components/admin/AdminListLayout";
-import DataTable from "react-data-table-component";
+import AdminTableSection from "@/components/admin/AdminTableSection";
+import AdminActionButtons from "@/components/admin/AdminActionButtons";
+import { BadgeCell, DescriptionCell, ImageCell } from "@/components/admin/DetailCells";
+import type { TableColumn } from "react-data-table-component";
 import { ToastContainer } from "@/components/Toast";
 import { useToast } from "@/lib/useToast";
+import { ROUTES } from "@/lib/routes";
 
 export default function ProductsPage() {
   const router = useRouter();
@@ -147,16 +147,12 @@ export default function ProductsPage() {
   }, [products, search, selectedCategory, selectedSubcategory, stockFilter]);
 
   // DATA RE-ARCHITECTED DATA TABLE COLUMNS
-  const dtColumns = [
+  const dtColumns: TableColumn<any>[] = [
     {
-      name: "ID",
-      selector: (row: any) => row.id,
+      name: "Image",
       width: "80px",
-      sortable: true,
-      cell: (row: any) => (
-        <span className="font-mono text-xs text-slate-500 font-bold">
-          #{row.id}
-        </span>
+      cell: (row) => (
+        <ImageCell src={row.images?.[0]?.imageUrl} alt={row.name} size="sm" />
       ),
     },
     {
@@ -166,9 +162,9 @@ export default function ProductsPage() {
       wrap: true,
       grow: 2,
       cell: (row: any) => (
-<div className="py-2">
-            <div className="font-semibold text-slate-100 text-sm tracking-tight">
-            {row.name || "Unnamed Chemical Template"}
+        <div className="py-2">
+          <div className="font-semibold text-slate-100 text-sm tracking-tight">
+            {row.name || "Unnamed product"}
           </div>
         </div>
       ),
@@ -177,22 +173,31 @@ export default function ProductsPage() {
       name: "Category",
       selector: (row: any) => row.subCategory?.category?.name || "",
       sortable: true,
-      width: "140px",
+      width: "130px",
       cell: (row: any) => (
-        <span className="px-2.5 py-1 text-xs font-medium rounded-lg bg-blue-500/10 border border-blue-500/20 text-blue-400">
-          {row.subCategory?.category?.name || "Unclassified"}
-        </span>
+        <BadgeCell
+          label={row.subCategory?.category?.name || "Unclassified"}
+          tone="blue"
+        />
       ),
     },
     {
       name: "Subcategory",
       selector: (row: any) => row.subCategory?.name || "",
       sortable: true,
-      width: "140px",
+      width: "130px",
       cell: (row: any) => (
-        <span className="px-2.5 py-1 text-xs font-medium rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">
-          {row.subCategory?.name || "Base Segment"}
-        </span>
+        <BadgeCell
+          label={row.subCategory?.name || "Base Segment"}
+          tone="indigo"
+        />
+      ),
+    },
+    {
+      name: "Description",
+      grow: 2,
+      cell: (row: any) => (
+        <DescriptionCell text={row.shortDescription || row.description} />
       ),
     },
     {
@@ -235,257 +240,83 @@ export default function ProductsPage() {
     {
       name: "Actions",
       width: "120px",
-      right: true,
-      cell: (row: any) => (
-        <div className="flex items-center gap-1.5 justify-end w-full">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(row);
-            }}
-            className="p-2 rounded-lg bg-slate-900 border border-slate-800 hover:border-amber-500/40 text-slate-400 hover:text-amber-400 transition-all"
-            title="Modify Fields"
-          >
-            <FaEdit size={13} />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDelete(row.id);
-            }}
-            className="p-2 rounded-lg bg-slate-900 border border-slate-800 hover:bg-rose-500/10 hover:border-rose-500/40 text-slate-400 hover:text-rose-500 transition-all"
-            title="Archive Component"
-          >
-            <FaTrash size={12} />
-          </button>
-        </div>
+      center: true,
+      cell: (row) => (
+        <AdminActionButtons
+          onEdit={() => handleEdit(row)}
+          onDelete={() => handleDelete(row.id)}
+        />
       ),
     },
   ];
-
-  // CENTRAL THEME SKINNING ARRAYS
-  const customStyles = {
-    table: { style: { backgroundColor: "transparent" } },
-    rows: {
-      style: {
-        backgroundColor: "#090f1c",
-        color: "#cbd5e1",
-        minHeight: "55px",
-        borderBottom: "1px solid #1e293b",
-        "&:hover": { backgroundColor: "#0f172a !important" },
-      },
-    },
-    headRow: {
-      style: {
-        backgroundColor: "#111827",
-        borderBottom: "1px solid #1e293b",
-        borderRadius: "12px 12px 0 0",
-        minHeight: "45px", 
-      },
-    },
-    headCells: {
-      style: {
-        color: "#94a3b8",
-        fontWeight: "700",
-        fontSize: "11px",
-        textTransform: "uppercase" as const,
-        letterSpacing: "0.05em",
-        paddingLeft: "8px",
-        paddingRight: "8px",
-      },
-    },
-    cells: { 
-      style: { 
-        fontSize: "13px",
-        paddingLeft: "8px",
-        paddingRight: "8px",
-      } 
-    },
-    pagination: {
-      style: {
-        backgroundColor: "#0b1329",
-        color: "#94a3b8",
-        borderTop: "1px solid #1e293b",
-        minHeight: "50px",
-      },
-      pageButtonsStyle: {
-        borderRadius: "8px",
-        color: "#3b82f6",
-        fill: "#3b82f6",
-        backgroundColor: "transparent",
-        "&:hover:not(:disabled)": {
-          backgroundColor: "#1e40af",
-          color: "#ffffff",
-        },
-        "&:disabled": {
-          color: "#475569",
-          fill: "#475569",
-        },
-      },
-    },
-  };
 
   return (
     <AdminListLayout>
       <ToastContainer toasts={toasts} onClose={removeToast} />
 
       <h2 className="text-xl font-bold text-slate-100 mb-3">Product List</h2>
-      {/* FILTER & LOOKUP CORE GRID BLOCK */}
-      <div className="flex items-center gap-3 mb-5 mx-auto">
-        {/* Search */}
-        <div className="relative flex-1">
-          <FaSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs" />
-          <input
-            type="text"
-            placeholder="Search Product..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full h-11 pl-10 pr-4 rounded-xl bg-slate-950/80 border border-slate-800 text-sm text-slate-100 placeholder:text-slate-600 focus:border-blue-500/80 outline-none transition-all"
-          />
-        </div>
 
-        {/* Category */}
-        <select
-          value={selectedCategory}
-          onChange={(e) => {
-            setSelectedCategory(e.target.value);
-            setSelectedSubcategory("");
-          }}
-          className="h-11 w-44 rounded-xl bg-slate-950/80 border border-slate-800 px-3 text-sm text-slate-300 outline-none focus:border-blue-500/80 transition-all"
-        >
-          <option value="">All Categories</option>
-          {categories.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
-
-        {/* Sub Category */}
-        <select
-          value={selectedSubcategory}
-          onChange={(e) => setSelectedSubcategory(e.target.value)}
-          className="h-11 w-44 rounded-xl bg-slate-950/80 border border-slate-800 px-3 text-sm text-slate-300 outline-none focus:border-blue-500/80 transition-all"
-        >
-          <option value="">All Sub Categories</option>
-          {subcategories.map((s) => (
-            <option key={s} value={s}>
-              {s}
-            </option>
-          ))}
-        </select>
-
-        {/* Stock */}
-        <select
-          value={stockFilter}
-          onChange={(e) => setStockFilter(e.target.value)}
-          className="h-11 w-40 rounded-xl bg-slate-950/80 border border-slate-800 px-3 text-sm text-slate-300 outline-none focus:border-blue-500/80 transition-all"
-        >
-          <option value="all">All Stock</option>
-          <option value="in">In Stock</option>
-          <option value="out">Out Of Stock</option>
-        </select>
-
-        {/* Create Button */}
-        <button
-          onClick={() => router.push("/admin/products/create")}
-          className="h-11 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white whitespace-nowrap text-sm font-semibold transition-colors active:scale-[0.99]"
-        >
-          Create Product
-        </button>
-      </div>
-
-      {/* CORE WRAPPED DATA VIEW TABLE */}
-      <div className="rounded-2xl border border-slate-800 bg-[#090f1c] shadow-2xl overflow-hidden">
-        {loading ? (
-          <table className="w-full">
-            <thead style={{ backgroundColor: "#111827" }}>
-              <tr style={{ borderBottom: "1px solid #1e293b" }}>
-                <th className="px-4 py-3 text-left">
-                  <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">ID</div>
-                </th>
-                <th className="px-4 py-3 text-left">
-                  <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">Product Name</div>
-                </th>
-                <th className="px-4 py-3 text-left">
-                  <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">Taxonomy Matrix</div>
-                </th>
-                <th className="px-4 py-3 text-left">
-                  <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">Unit Price</div>
-                </th>
-                <th className="px-4 py-3 text-left">
-                  <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">Stock</div>
-                </th>
-                <th className="px-4 py-3 text-right">
-                  <div className="text-xs font-bold text-slate-400 uppercase tracking-widest">Actions Operations</div>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-               {[...Array(5)].map((_, idx) => (
-                <tr key={idx} style={{ backgroundColor: "#090f1c", borderBottom: "1px solid #1e293b", minHeight: "70px" }}>
-                  <td className="px-4 py-3">
-                    <div className="h-4 bg-slate-800 rounded animate-pulse w-12" />
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="space-y-2">
-                      <div className="h-4 bg-slate-800 rounded animate-pulse w-40" />
-                      <div className="h-3 bg-slate-900 rounded animate-pulse w-24" />
-                    </div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="space-y-2">
-                      <div className="h-4 bg-slate-800 rounded animate-pulse w-28" />
-                      <div className="h-3 bg-slate-900 rounded animate-pulse w-32" />
-                    </div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="h-4 bg-slate-800 rounded animate-pulse w-20" />
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="space-y-2">
-                      <div className="h-4 bg-slate-800 rounded-full animate-pulse w-28" />
-                      <div className="h-3 bg-slate-900 rounded animate-pulse w-20" />
-                    </div>
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex gap-2 justify-end">
-                      <div className="w-8 h-8 bg-slate-800 rounded-lg animate-pulse" />
-                      <div className="w-8 h-8 bg-slate-800 rounded-lg animate-pulse" />
-                    </div>
-                  </td>
-                </tr>
+      <AdminTableSection
+        columns={dtColumns}
+        data={filtered}
+        loading={loading}
+        search={{
+          value: search,
+          onChange: setSearch,
+          placeholder: "Search products...",
+        }}
+        toolbar={
+          <>
+            <select
+              value={selectedCategory}
+              onChange={(e) => {
+                setSelectedCategory(e.target.value);
+                setSelectedSubcategory("");
+              }}
+              className="h-10 w-44 rounded-xl bg-slate-950 border border-slate-800/80 px-3 text-xs text-slate-300 outline-none focus:border-slate-700 transition-all"
+            >
+              <option value="">All Categories</option>
+              {categories.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
               ))}
-            </tbody>
-          </table>
-        ) : (
-          <DataTable
-            columns={dtColumns}
-            data={filtered}
-            pagination
-            paginationPerPage={5}
-            paginationRowsPerPageOptions={[5]}
-            paginationComponentOptions={{
-              noRowsPerPage: true,
-            }}
-            responsive
-            highlightOnHover
-            persistTableHead
-            customStyles={customStyles}
-            noDataComponent={
-              <div className="w-full h-full py-16 text-center flex flex-col items-center justify-center gap-2 bg-[#090f1c]">
-                <AlertCircle size={24} className="text-slate-600 mb-1" />
-                <div className="text-sm font-semibold text-slate-400">
-                  No Registry Signatures Found
-                </div>
-                <div className="text-xs text-slate-600 max-w-xs">
-                  Adjust your search criteria parameters or deploy a completely new item schema configuration flag.
-                </div>
-              </div>
-            }
-          />
-        )}
-      </div>
+            </select>
+
+            <select
+              value={selectedSubcategory}
+              onChange={(e) => setSelectedSubcategory(e.target.value)}
+              className="h-10 w-44 rounded-xl bg-slate-950 border border-slate-800/80 px-3 text-xs text-slate-300 outline-none focus:border-slate-700 transition-all"
+            >
+              <option value="">All Sub Categories</option>
+              {subcategories.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={stockFilter}
+              onChange={(e) => setStockFilter(e.target.value)}
+              className="h-10 w-40 rounded-xl bg-slate-950 border border-slate-800/80 px-3 text-xs text-slate-300 outline-none focus:border-slate-700 transition-all"
+            >
+              <option value="all">All Stock</option>
+              <option value="in">In Stock</option>
+              <option value="out">Out Of Stock</option>
+            </select>
+
+            <button
+              type="button"
+              onClick={() => router.push(ROUTES.admin.productCreate)}
+              className="h-10 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white whitespace-nowrap text-xs font-semibold transition-colors"
+            >
+              Create Product
+            </button>
+          </>
+        }
+        noDataMessage="No products found. Adjust filters or create a new product."
+      />
 
       {/* RE-ARCHIVED STRUCTURAL DELETE MODAL */}
       <ConfirmDialog

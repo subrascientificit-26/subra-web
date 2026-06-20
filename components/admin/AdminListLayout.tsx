@@ -4,7 +4,7 @@ import React from 'react';
 import { Plus } from 'lucide-react';
 
 interface AdminListLayoutProps {
-  title: string;
+  title?: string;
   description?: string;
   children: React.ReactNode;
   onCreateClick?: () => void;
@@ -29,7 +29,31 @@ export default function AdminListLayout({
   return (
     <div className="bg-[#020817] p-3">
       <div className="max-w-7xl mx-auto w-full">
-        {/* ALERTS */}
+        {title && (
+          <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h1 className="text-2xl font-bold text-white">{title}</h1>
+              {description && (
+                <p className="mt-1 text-sm text-gray-400">{description}</p>
+              )}
+              {totalCount !== undefined && (
+                <p className="mt-2 text-xs text-gray-500">{totalCount} total</p>
+              )}
+            </div>
+
+            {onCreateClick && (
+              <button
+                type="button"
+                onClick={onCreateClick}
+                className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-blue-700"
+              >
+                <Plus size={16} />
+                {createButtonLabel}
+              </button>
+            )}
+          </div>
+        )}
+
         {error && (
           <div className="mb-4 p-4 bg-red-500/10 border border-red-500/30 rounded-lg text-red-400">
             {error}

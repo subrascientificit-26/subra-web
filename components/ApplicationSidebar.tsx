@@ -2,126 +2,97 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import {
-  FlaskConical,
-  Beaker,
-  Dna,
-  Pill,
-  Leaf,
-  Wine,
-  Droplet,
-  PaletteIcon,
-  Droplets,
-  Wheat,
-  BookOpen,
-  Library,
-} from "lucide-react";
+import { ROUTES } from "@/lib/routes";
 
-export default function ApplicationSidebar() {
-  const [activeCategory, setActiveCategory] = useState("all-applications");
+interface Category {
+  id: number;
+  name: string;
+}
+
+interface ApplicationSidebarProps {
+  categories?: Category[];
+}
+
+export default function ApplicationSidebar({
+  categories: externalCategories,
+}: ApplicationSidebarProps) {
+  const [activeCategoryId, setActiveCategoryId] = useState<number | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [categories, setCategories] = useState<any[]>([]);
+  const [categories, setCategories] = useState<Category[]>(externalCategories ?? []);
 
-  // 🔥 LOAD CATEGORIES FROM DB
-  const loadCategories = async () => {
-    try {
-      const res = await fetch("/api/category");
-      const data = await res.json();
-      setCategories(data);
-    } catch (err) {
-      console.log("Error loading categories", err);
+  useEffect(() => {
+    if (externalCategories) {
+      setCategories(externalCategories);
+      return;
     }
-  };
 
- useEffect(() => {
-  loadCategories();
+    fetch("/api/category")
+      .then((res) => res.json())
+      .then((data) => setCategories(Array.isArray(data) ? data : []))
+      .catch(() => setCategories([]));
+  }, [externalCategories]);
 
-  const token = localStorage.getItem("token");
-
-  if (!token) return;
-
-  try {
-    const base64Payload = token.split(".")[1];
-
-    // safer decoding (handles URL-safe JWT)
-    const decodedPayload = JSON.parse(
-      decodeURIComponent(
-        atob(base64Payload)
-          .split("")
-          .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
-          .join("")
-      )
-    );
-
-    if (decodedPayload?.role === "admin") {
-      setIsAdmin(true);
-    } else {
-      setIsAdmin(false);
-    }
-  } catch (err) {
-    console.log("Invalid token format", err);
-    setIsAdmin(false);
-  }
-}, []);
-
-  const adminLinks = [
-    { label: "Category Management", href: "/admin/categories" },
-  ];
+  useEffect(() => {
+    fetch("/api/auth/me", { credentials: "include" })
+      .then(async (res) => {
+        if (!res.ok) return;
+        const data = await res.json();
+        setIsAdmin(data.user?.role === "admin");
+      })
+      .catch(() => setIsAdmin(false));
+  }, []);
 
   return (
     <aside className="w-full md:w-64 lg:w-72 flex-shrink-0">
       <div className="bg-[#071224]/90 border border-gray-700 rounded-xl overflow-hidden">
-
-        {/* HEADER */}
         <div className="px-4 py-4 border-b border-gray-700">
           <h3 className="text-sm lg:text-base font-bold text-blue-400 uppercase">
             Application Categories
           </h3>
         </div>
 
-        {/* ADMIN PANEL */}
         {isAdmin && (
           <>
             <div className="px-4 py-3 border-b border-gray-700">
-              <h3 className="text-xs font-bold text-red-400 uppercase">
-                Admin Panel
-              </h3>
+              <h3 className="text-xs font-bold text-red-400 uppercase">Admin Panel</h3>
             </div>
-
-            {adminLinks.map((link, idx) => (
-              <Link
-                key={idx}
-                href={link.href}
-                className="block px-4 py-3 text-sm text-gray-300 hover:bg-[#0d1b2d] border-b border-gray-800"
-              >
-                {link.label}
-              </Link>
-            ))}
+            <Link
+              href={ROUTES.admin.categories}
+              className="block px-4 py-3 text-sm text-gray-300 hover:bg-[#0d1b2d] border-b border-gray-800"
+            >
+              Category Management
+            </Link>
           </>
         )}
 
-        {/* DYNAMIC CATEGORY LIST */}
-        <div>
-          {categories.map((category: any) => {
-            const isActive =
-              activeCategory === category.name.toLowerCase();
+        <Link
+          href={ROUTES.applications}
+          onClick={() => setActiveCategoryId(null)}
+          className={`block w-full px-4 py-3.5 text-left border-b border-gray-800 transition-all duration-200 ${
+            activeCategoryId === null
+              ? "bg-blue-600 text-white"
+              : "text-gray-300 hover:bg-[#0d1b2d]"
+          }`}
+        >
+          <span className="text-sm font-medium">All Applications</span>
+        </Link>
 
+        <div>
+          {categories.map((category) => {
+            const isActive = activeCategoryId === category.id;
             return (
-              <button
+              <Link
                 key={category.id}
-                onClick={() =>
-                  setActiveCategory(category.name.toLowerCase())
-                }
-                className={`w-full flex items-center gap-3 px-4 py-3.5 text-left border-b border-gray-800 transition-all duration-200 ${
+                href={ROUTES.productsByCategory(category.id)}
+                onClick={() => setActiveCategoryId(category.id)}
+                className={`block w-full px-4 py-3.5 text-left border-b border-gray-800 transition-all duration-200 ${
                   isActive
                     ? "bg-blue-600 text-white"
                     : "text-gray-300 hover:bg-[#0d1b2d]"
                 }`}
               >
-                <span className="text-sm font-medium">
-                  {category.name}
-                </span>
-              </button>
+                <span className="text-sm font-medium">{category.name}</span>
+              </Link>
             );
           })}
         </div>

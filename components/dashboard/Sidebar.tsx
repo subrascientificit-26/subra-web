@@ -1,250 +1,160 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
-
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import {
   X,
   Home,
-  Users,
   Package,
-  ShoppingCart,
   Mail,
-  FileText,
-  Folder,
-  Building2,
-  Boxes,
-  ImageIcon,
-  BarChart3,
-  Settings,
-  History,
+  Users,
+  PanelLeft,
   ChevronRight,
   ChevronDown,
   LogOut,
+  LayoutDashboard,
 } from "lucide-react";
+import { ROUTES } from "@/lib/routes";
+import { isAdminNavActive } from "@/lib/admin/navActive";
+import { useSidebarItems } from "@/lib/hooks/useSidebarItems";
+import type { SidebarNavItem } from "@/components/ui/DynamicNav";
 
 interface SidebarProps {
   sidebarOpen: boolean;
   setSidebarOpen: (value: boolean) => void;
 }
 
-interface SubMenuItem {
-  title: string;
-  href: string;
+const ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
+  dashboard: LayoutDashboard,
+  home: Home,
+  products: Package,
+  users: Users,
+  enquiries: Mail,
+  sidebar: PanelLeft,
+  package: Package,
+  mail: Mail,
+};
+
+function getIcon(label: string, href: string) {
+  const key = `${label} ${href}`.toLowerCase();
+  if (key.includes("user")) return Users;
+  if (key.includes("product")) return Package;
+  if (key.includes("enquir")) return Mail;
+  if (key.includes("sidebar") || key.includes("menu")) return PanelLeft;
+  if (key.includes("dashboard")) return LayoutDashboard;
+  return Package;
 }
 
-interface MenuItem {
-  title: string;
-  icon: any;
-  href?: string;
-  submenu?: SubMenuItem[];
-}
+const DEFAULT_ADMIN_MENU: SidebarNavItem[] = [
+  {
+    id: 1,
+    label: "Products Management",
+    href: ROUTES.admin.products,
+    children: [
+      { id: 11, label: "All Products", href: ROUTES.admin.products },
+      { id: 12, label: "Add Product", href: ROUTES.admin.productCreate },
+      { id: 13, label: "Categories", href: ROUTES.admin.categories },
+      { id: 14, label: "Sub Categories", href: ROUTES.admin.subcategories },
+    ],
+  },
+  {
+    id: 2,
+    label: "User Management",
+    href: ROUTES.admin.users,
+    children: [
+      { id: 21, label: "All Users", href: ROUTES.admin.users },
+    ],
+  },
+  { id: 3, label: "Enquiries", href: ROUTES.admin.enquiry },
+  { id: 4, label: "Sidebar Menu", href: ROUTES.admin.sidebar },
+];
 
 export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
   const pathname = usePathname();
   const [openMenu, setOpenMenu] = useState<string | null>(null);
-  const router = useRouter();
-  
-  const menuItems: MenuItem[] = [
-    {
-      title: "Users Management",
-      icon: Users,
-      submenu: [
-        {
-          title: "All Users",
-          href: "/admin/users",
-        },
-        {
-          title: "Add User",
-          href: "/admin/users/create",
-        },
-        {
-          title: "User Roles",
-          href: "/admin/users/roles",
-        },
-      ],
-    },
+  const { items: menuItems } = useSidebarItems("admin", DEFAULT_ADMIN_MENU);
 
-    {
-      title: "Products Management",
-      icon: Package,
-      submenu: [
-        {
-          title: "All Products",
-          href: "/admin/products",
-        },
-        {
-          title: "Add Product",
-          href: "/admin/products/create",
-        },
-        {
-          title: "Categories",
-          href: "/admin/categories",
-        },
-        {
-          title: "Sub Categories",
-          href: "/admin/subcategories",
-        },
-      ],
-    },
-
-    {
-      title: "Enquiries",
-      icon: Mail,
-      href: "/admin/enquiry",
-    },
-
-    {
-      title: "Reports & Analytics",
-      icon: BarChart3,
-      submenu: [
-        {
-          title: "Sales Reports",
-          href: "/admin/reports/sales",
-        },
-        {
-          title: "Revenue Reports",
-          href: "/admin/reports/revenue",
-        },
-        {
-          title: "Customer Reports",
-          href: "/admin/reports/customers",
-        },
-      ],
-    },
-
-    {
-      title: "Settings",
-      icon: Settings,
-      submenu: [
-        {
-          title: "General Settings",
-          href: "/admin/settings/general",
-        },
-        {
-          title: "Security Settings",
-          href: "/admin/settings/security",
-        },
-      ],
-    },
-  ];
-
-  const toggleMenu = (title: string) => {
-    if (openMenu === title) {
-      setOpenMenu(null);
-    } else {
-      setOpenMenu(title);
+  useEffect(() => {
+    const activeParent = menuItems.find(
+      (item) =>
+        item.children?.some((child) => isAdminNavActive(pathname, child.href)) ||
+        (item.href && isAdminNavActive(pathname, item.href))
+    );
+    if (activeParent?.label) {
+      setOpenMenu(activeParent.label);
     }
-  };
+  }, [pathname, menuItems]);
 
   const handleLogout = async () => {
     try {
       localStorage.removeItem("token");
       sessionStorage.removeItem("token");
-      localStorage.removeItem("rememberedEmail");
-      localStorage.removeItem("rememberMe");
-
-      await fetch("/api/auth/logout", {
-        method: "POST",
-        credentials: "include",
-      });
-
-      window.location.href = "/login";
+      await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
     } catch (error) {
       console.error("Logout error:", error);
-      window.location.href = "/login";
+    } finally {
+      window.location.href = ROUTES.login;
     }
-  };
-
-  // Helper function to handle intelligent link highlighting configuration
-  const checkActiveLink = (targetHref: string) => {
-    if (!pathname) return false;
-    
-    // If target ends with /products, /users, or /orders, don't let sub-routes highlight it
-    if (
-      targetHref === "/admin/products" || 
-      targetHref === "/admin/users" || 
-      targetHref === "/admin/orders"
-    ) {
-      // It stays active only on exact match or dynamic view/edit sub-paths
-      return pathname === targetHref || pathname.startsWith(`${targetHref}/edit`) || pathname.startsWith(`${targetHref}/view`);
-    }
-
-    // Standard routing catch-all logic
-    return pathname === targetHref || pathname.startsWith(targetHref + "/");
   };
 
   return (
     <aside
       className={`fixed top-0 left-0 z-50 h-screen w-[250px] bg-[#020b1c] border-r border-[#11213b] transition-all duration-300 flex flex-col overflow-hidden ${sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"} `}
     >
-      {/* MOBILE CLOSE BUTTON */}
       <button
+        type="button"
         onClick={() => setSidebarOpen(false)}
         className="lg:hidden absolute top-4 right-4 w-[34px] h-[34px] rounded-lg bg-[#07152b] border border-[#17345f] flex items-center justify-center"
       >
         <X size={16} />
       </button>
 
-      {/* LOGO */}
       <div className="sticky top-0 z-20 bg-[#020b1c] border-b border-[#11213b] px-4 py-5 shrink-0">
-        <h1 className="text-[40px] font-black text-[#ff2d2d] leading-[38px]">
-          Patient
-        </h1>
-        <h2 className="text-[18px] tracking-[5px] font-semibold">CATALOGUE</h2>
+        <Link href={ROUTES.admin.dashboard}>
+          <h1 className="text-[40px] font-black text-[#ff2d2d] leading-[38px]">Patient</h1>
+          <h2 className="text-[18px] tracking-[5px] font-semibold">CATALOGUE</h2>
+        </Link>
       </div>
 
-      {/* MENU */}
-      <div className="flex-1 min-h-0 overflow-y-auto py-3 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+      <div className="flex-1 min-h-0 overflow-y-auto py-3 scrollbar-none">
         <ul className="space-y-1 text-[14px] px-2">
-          {/* DASHBOARD */}
           <li>
             <Link
-              href="/admin/dashboard"
-              className={`w-full flex items-center justify-between px-3 py-3 rounded-xl transition-all duration-300 ${pathname === "/admin/dashboard" ? "bg-[#0b5cff] text-white" : "hover:bg-[#07152b]"}`}
+              href={ROUTES.admin.dashboard}
+              className={`w-full flex items-center justify-between px-3 py-3 rounded-xl transition-all duration-300 ${pathname === ROUTES.admin.dashboard ? "bg-[#0b5cff] text-white" : "hover:bg-[#07152b]"}`}
             >
               <div className="flex items-center gap-4">
-                <Home
-                  size={15}
-                  className={`${pathname === "/admin/dashboard" ? "text-white" : "text-[#d7dfeb]"}`}
-                />
+                <Home size={15} className={pathname === ROUTES.admin.dashboard ? "text-white" : "text-[#d7dfeb]"} />
                 <span className="font-medium">Dashboard</span>
               </div>
             </Link>
           </li>
 
-          {/* MENU ITEMS */}
-          {menuItems.map((item, index) => {
-            const Icon = item.icon;
-            const hasSubmenu = item.submenu && item.submenu.length > 0;
-            const itemActive = item.href ? checkActiveLink(item.href) : false;
-            
+          {menuItems.map((item) => {
+            const Icon = getIcon(item.label, item.href);
+            const hasSubmenu = item.children && item.children.length > 0;
+            const itemActive = item.href ? isAdminNavActive(pathname, item.href) : false;
             const submenuActive = hasSubmenu
-              ? item.submenu!.some((subItem) => checkActiveLink(subItem.href))
+              ? item.children!.some((subItem) => isAdminNavActive(pathname, subItem.href))
               : false;
-              
-            const isOpen = openMenu === item.title || submenuActive;
+            const isOpen = openMenu === item.label || submenuActive;
 
             return (
-              <li key={index}>
-                {/* WITH SUBMENU */}
+              <li key={item.id}>
                 {hasSubmenu ? (
                   <>
                     <button
-                      onClick={() => toggleMenu(item.title)}
-                      className={`w-full flex items-center justify-between px-3 py-3 rounded-xl transition-all duration-300 group ${submenuActive ? "bg-[#07152b]" : "hover:bg-[#07152b]"}`}
+                      type="button"
+                      onClick={() => setOpenMenu(openMenu === item.label ? null : item.label)}
+                      className={`w-full flex items-center justify-between px-3 py-3 rounded-xl transition-all duration-300 ${submenuActive ? "bg-[#07152b]" : "hover:bg-[#07152b]"}`}
                     >
                       <div className="flex items-center gap-4">
-                        <Icon
-                          size={15}
-                          className={`${submenuActive ? "text-white" : "text-[#d7dfeb]"}`}
-                        />
+                        <Icon size={15} className={submenuActive ? "text-white" : "text-[#d7dfeb]"} />
                         <span className={`${submenuActive ? "text-white" : "text-[#d7dfeb]"} text-[14px]`}>
-                          {item.title}
+                          {item.label}
                         </span>
                       </div>
-
                       {isOpen ? (
                         <ChevronDown size={14} className="text-[#8ca0bd]" />
                       ) : (
@@ -252,13 +162,12 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
                       )}
                     </button>
 
-                    {/* SUBMENU PANEL */}
                     {isOpen && (
                       <ul className="mt-1 ml-7 space-y-1">
-                        {item.submenu?.map((subItem, subIndex) => {
-                          const active = checkActiveLink(subItem.href);
+                        {item.children?.map((subItem) => {
+                          const active = isAdminNavActive(pathname, subItem.href);
                           return (
-                            <li key={subIndex}>
+                            <li key={subItem.id}>
                               <Link
                                 href={subItem.href}
                                 className={`block w-full px-3 py-2 rounded-lg text-[13px] transition-all ${
@@ -267,7 +176,7 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
                                     : "text-[#9fb0c7] hover:bg-[#07152b] hover:text-white"
                                 }`}
                               >
-                                {subItem.title}
+                                {subItem.label}
                               </Link>
                             </li>
                           );
@@ -276,18 +185,14 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
                     )}
                   </>
                 ) : (
-                  /* WITHOUT SUBMENU */
                   <Link
-                    href={item.href || "#"}
+                    href={item.href}
                     className={`w-full flex items-center justify-between px-3 py-3 rounded-xl transition-all duration-300 group ${itemActive ? "bg-[#0b5cff]" : "hover:bg-[#07152b]"}`}
                   >
                     <div className="flex items-center gap-4">
-                      <Icon
-                        size={15}
-                        className={`${itemActive ? "text-white" : "text-[#d7dfeb]"}`}
-                      />
+                      <Icon size={15} className={itemActive ? "text-white" : "text-[#d7dfeb]"} />
                       <span className={`${itemActive ? "text-white" : "text-[#d7dfeb]"} text-[14px]`}>
-                        {item.title}
+                        {item.label}
                       </span>
                     </div>
                   </Link>
@@ -298,9 +203,9 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
         </ul>
       </div>
 
-      {/* LOGOUT */}
       <div className="sticky bottom-0 bg-[#020b1c] border-t border-[#11213b] p-3 shrink-0">
         <button
+          type="button"
           onClick={handleLogout}
           className="text-[#ff2d2d] text-[14px] flex items-center gap-3 hover:bg-[#07152b] px-3 py-3 rounded-xl w-full transition-all"
         >

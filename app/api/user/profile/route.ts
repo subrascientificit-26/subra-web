@@ -1,24 +1,22 @@
-import { NextResponse } from 'next/server';
+import { NextResponse } from "next/server";
+import { getAuthUser, unauthorizedResponse } from "@/lib/auth";
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
-    // Example static user data
-    // Replace this with DB query
+    const user = await getAuthUser(req);
 
-    const user = {
-      name: 'Admin User',
-      profile: '',
-    };
+    if (!user) {
+      return unauthorizedResponse();
+    }
 
-    return NextResponse.json(user);
+    return NextResponse.json({
+      name: user.name || user.email.split("@")[0],
+      email: user.email,
+      role: user.role,
+      profile: user.profile || "",
+    });
   } catch (error) {
-    return NextResponse.json(
-      {
-        error: 'Failed to fetch user',
-      },
-      {
-        status: 500,
-      }
-    );
+    console.error("Profile fetch error:", error);
+    return NextResponse.json({ error: "Failed to fetch user" }, { status: 500 });
   }
 }

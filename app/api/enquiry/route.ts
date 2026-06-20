@@ -1,33 +1,75 @@
 import { prisma } from '@/lib/prisma';
+import { requireAdmin } from '@/lib/auth';
 import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
+
+function mapPublicEnquiry(enquiry: {
+  id: number;
+  subject: string;
+  createdAt: Date;
+}) {
+  return {
+    id: `ENQ-${String(enquiry.id).padStart(5, '0')}`,
+    title: enquiry.subject || 'Enquiry',
+    date: new Date(enquiry.createdAt).toLocaleDateString('en-IN'),
+    status: 'Completed',
+    icon: '📩',
+  };
+}
+
+function mapAdminEnquiry(enquiry: {
+  id: number;
+  fullName: string;
+  companyName: string;
+  email: string;
+  phoneNumber: string;
+  subject: string;
+  productCategory: string | null;
+  message: string;
+  createdAt: Date;
+}) {
+  return {
+    id: `ENQ-${String(enquiry.id).padStart(5, '0')}`,
+    title: enquiry.subject || 'Enquiry',
+    date: new Date(enquiry.createdAt).toLocaleDateString('en-IN'),
+    status: 'Completed',
+    fullName: enquiry.fullName,
+    companyName: enquiry.companyName,
+    email: enquiry.email,
+    phoneNumber: enquiry.phoneNumber,
+    productCategory: enquiry.productCategory,
+    message: enquiry.message,
+    createdAt: enquiry.createdAt.toISOString(),
+  };
+}
 
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
     const limitParam = searchParams.get('limit');
 
+    if (limitParam) {
+      const enquiries = await prisma.enquiry.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: Number.parseInt(limitParam, 10) || 4,
+        select: {
+          id: true,
+          subject: true,
+          createdAt: true,
+        },
+      });
+
+      return NextResponse.json(enquiries.map(mapPublicEnquiry));
+    }
+
+    const auth = await requireAdmin(req);
+    if (auth instanceof NextResponse) return auth;
+
     const enquiries = await prisma.enquiry.findMany({
       orderBy: { createdAt: 'desc' },
-      take: limitParam === null ? undefined : Number.parseInt(limitParam, 10) || 4,
     });
 
-    const mapped = enquiries.map((enquiry) => ({
-      id: `ENQ-${String(enquiry.id).padStart(5, '0')}`,
-      title: enquiry.subject || 'Enquiry',
-      date: new Date(enquiry.createdAt).toLocaleDateString('en-IN'),
-      status: 'Completed',
-      icon: '📩',
-      fullName: enquiry.fullName,
-      companyName: enquiry.companyName,
-      email: enquiry.email,
-      phoneNumber: enquiry.phoneNumber,
-      productCategory: enquiry.productCategory,
-      message: enquiry.message,
-      createdAt: enquiry.createdAt.toISOString(),
-    }));
-
-    return NextResponse.json(mapped);
+    return NextResponse.json(enquiries.map(mapAdminEnquiry));
   } catch (error) {
     console.error('Failed to fetch enquiries:', error);
 

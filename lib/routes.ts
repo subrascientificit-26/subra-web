@@ -1,0 +1,91 @@
+/** Centralized route definitions — use these instead of hardcoded path strings. */
+
+export const ROUTES = {
+  home: "/",
+  search: "/search",
+
+  applications: "/applications",
+  products: "/products",
+  productDetail: (id: string | number) => `/products/${id}`,
+  productsByCategory: (categoryId: string | number) =>
+    `/products?category=${categoryId}`,
+  customProducts: "/custom-products",
+  azProducts: "/a-z-products",
+  enquiry: "/enquiry",
+  orders: "/orders",
+
+  login: "/login",
+  register: "/register",
+  forgotPassword: "/forgot",
+  resetPassword: "/reset-password",
+  dashboard: "/dashboard",
+
+  admin: {
+    root: "/admin",
+    dashboard: "/admin/dashboard",
+    products: "/admin/products",
+    productCreate: "/admin/products/create",
+    productEdit: (id: string | number) => `/admin/products/edit/${id}`,
+    categories: "/admin/categories",
+    categoryEdit: (id: string | number) => `/admin/categories/edit/${id}`,
+    subcategories: "/admin/subcategories",
+    subcategoryEdit: (id: string | number) => `/admin/subcategories/edit/${id}`,
+    enquiry: "/admin/enquiry",
+    sidebar: "/admin/sidebar",
+    users: "/admin/users",
+  },
+} as const;
+
+export const NAV_LINKS = {
+  public: [
+    { label: "Applications", href: ROUTES.applications },
+    { label: "Products", href: ROUTES.products },
+    { label: "Custom Products", href: ROUTES.customProducts },
+    { label: "A-Z Products", href: ROUTES.azProducts },
+    { label: "Enquiry", href: ROUTES.enquiry },
+  ],
+  productDropdown: [
+    { label: "All Products", href: ROUTES.products },
+    { label: "A-Z Products", href: ROUTES.azProducts },
+    { label: "Custom Products", href: ROUTES.customProducts },
+  ],
+  footer: {
+    quickLinks: [
+      { label: "Applications", href: ROUTES.applications },
+      { label: "Products", href: ROUTES.products },
+      { label: "Custom Products", href: ROUTES.customProducts },
+      { label: "A-Z Products", href: ROUTES.azProducts },
+      { label: "Enquiry", href: ROUTES.enquiry },
+      { label: "Contact Us", href: ROUTES.enquiry },
+    ],
+    customerService: [
+      { label: "My Profile", href: ROUTES.dashboard },
+      { label: "My Orders", href: ROUTES.orders },
+      { label: "Track Order", href: ROUTES.orders },
+      { label: "Help & Support", href: ROUTES.enquiry },
+      { label: "Terms & Conditions", href: ROUTES.enquiry },
+      { label: "Privacy Policy", href: ROUTES.enquiry },
+    ],
+  },
+  homeCategories: [
+    { title: "Applications", href: ROUTES.applications },
+    { title: "Products", href: ROUTES.products },
+    { title: "Custom Products", href: ROUTES.customProducts },
+    { title: "A-Z Products", href: ROUTES.azProducts },
+    { title: "Enquiry", href: ROUTES.enquiry },
+    { title: "My Orders", href: ROUTES.orders },
+  ],
+  azSidebar: [
+    { title: "All Products", href: ROUTES.products },
+    { title: "Custom Products", href: ROUTES.customProducts },
+    { title: "Request Quote", href: ROUTES.enquiry },
+  ],
+} as const;
+
+export function buildSearchUrl(query: string, scope = "all") {
+  const params = new URLSearchParams();
+  if (query.trim()) params.set("q", query.trim());
+  if (scope !== "all") params.set("scope", scope);
+  const qs = params.toString();
+  return qs ? `${ROUTES.search}?${qs}` : ROUTES.search;
+}

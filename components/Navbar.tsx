@@ -1,6 +1,7 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
+import Link from "next/link";
+import { useRouter, usePathname } from "next/navigation";
 import {
   ShoppingCart,
   Search,
@@ -10,85 +11,139 @@ import {
   Home,
   ChevronDown,
   LogIn,
-} from 'lucide-react';
-
-import { useEffect, useState } from 'react';
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import { ROUTES, buildSearchUrl } from "@/lib/routes";
+import { useSidebarItems } from "@/lib/hooks/useSidebarItems";
+import type { SidebarNavItem } from "@/components/ui/DynamicNav";
 
 export default function Navbar() {
+  const router = useRouter();
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchScope, setSearchScope] = useState("all");
+
+  const { items: navItems } = useSidebarItems("navbar", []);
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    setIsLoggedIn(!!token);
+    fetch("/api/auth/me", { credentials: "include" })
+      .then((res) => setIsLoggedIn(res.ok))
+      .catch(() => setIsLoggedIn(false));
   }, []);
 
-  const handleAuthAction = () => {
+  const handleSearch = () => {
+    router.push(buildSearchUrl(searchQuery, searchScope));
+    setIsOpen(false);
+  };
+
+  const handleAuthAction = async () => {
     if (isLoggedIn) {
-      localStorage.removeItem('token');
+      try {
+        await fetch("/api/auth/logout", {
+          method: "POST",
+          credentials: "include",
+        });
+      } catch {
+        // Continue clearing client state
+      }
+
+      localStorage.removeItem("token");
+      sessionStorage.removeItem("token");
       setIsLoggedIn(false);
+      router.push(ROUTES.home);
     } else {
-      window.location.href = '/login';
+      router.push(ROUTES.login);
     }
   };
+
+  const renderMobileLinks = (items: SidebarNavItem[]) =>
+    items.flatMap((item) =>
+      item.children && item.children.length > 0
+        ? item.children
+        : [item]
+    );
+
+  const isActiveLink = (href: string) => {
+    if (!pathname) return false;
+    if (href === ROUTES.home) return pathname === href;
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
+
+  const navLinkClass = (href: string) =>
+    isActiveLink(href)
+      ? "text-blue-400 font-semibold"
+      : "hover:text-blue-400 transition";
 
   return (
     <nav className="bg-slate-900 text-white w-full">
       <div className="max-w-[98%] mx-auto px-2 sm:px-3 lg:px-4">
         <div className="flex items-center justify-between py-4 gap-4">
-          <div className="flex flex-col leading-none flex-shrink-0">
+          <Link href={ROUTES.home} className="flex flex-col leading-none flex-shrink-0">
             <div className="text-xl sm:text-2xl md:text-3xl font-bold text-red-500">
               Patient
             </div>
-
             <span className="text-[10px] sm:text-xs md:text-sm tracking-wide">
               CATALOGUE
             </span>
-          </div>
+          </Link>
 
           <div className="hidden lg:flex items-center flex-1 max-w-3xl mx-4 gap-3">
             <div className="flex items-center flex-1 bg-black border border-gray-600 rounded-md overflow-hidden h-11">
               <input
                 type="text"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                onKeyDown={(event) => event.key === "Enter" && handleSearch()}
                 placeholder="Search for products, CAS No., specification..."
                 className="flex-1 px-4 h-full bg-black text-white placeholder:text-gray-400 text-sm focus:outline-none"
               />
 
-              <select className="bg-slate-800 text-gray-300 px-3 h-full text-sm border-l border-gray-600 outline-none">
-                <option>All</option>
-                <option>Products</option>
-                <option>Categories</option>
+                <select
+                value={searchScope}
+                onChange={(event) => setSearchScope(event.target.value)}
+                className="bg-slate-800 text-gray-300 px-3 h-full text-sm border-l border-gray-600 outline-none"
+              >
+                <option value="all">All</option>
+                <option value="products">Products</option>
+                <option value="categories">Categories</option>
               </select>
             </div>
 
-            <button className="bg-[#0B5ED7] hover:bg-[#0A53BE] h-11 px-5 rounded-md transition flex items-center justify-center gap-2 whitespace-nowrap text-sm cursor-pointer">
+            <button
+              type="button"
+              onClick={handleSearch}
+              className="bg-[#0B5ED7] hover:bg-[#0A53BE] h-11 px-5 rounded-md transition flex items-center justify-center gap-2 whitespace-nowrap text-sm"
+            >
               <Search size={18} />
               Search
             </button>
           </div>
 
           <div className="hidden md:flex items-center gap-4 lg:gap-6 flex-shrink-0">
-            <div className="flex flex-col items-center cursor-pointer hover:text-blue-400 transition">
-              <span className="text-[10px] lg:text-xs">Welcome,</span>
+            <Link
+              href={ROUTES.dashboard}
+              className="flex flex-col items-center hover:text-blue-400 transition"
+            >
+              <span className="text-[10px] lg:text-xs">Account</span>
+              <span className="text-xs lg:text-sm font-medium">My Profile</span>
+            </Link>
 
-              <span className="text-xs lg:text-sm font-medium">
-                Demo User
-              </span>
-            </div>
-
-            <div className="flex flex-col items-center cursor-pointer hover:text-blue-400 transition">
+            <Link
+              href={ROUTES.orders}
+              className="flex flex-col items-center hover:text-blue-400 transition"
+            >
               <ShoppingCart size={18} />
-
-              <span className="text-[10px] lg:text-xs">
-                ₹ 12,450.00
-              </span>
-            </div>
+              <span className="text-[10px] lg:text-xs">My Orders</span>
+            </Link>
           </div>
 
           <div className="md:hidden">
             <button
+              type="button"
               onClick={() => setIsOpen(!isOpen)}
-              className="cursor-pointer"
+              aria-label={isOpen ? "Close menu" : "Open menu"}
             >
               {isOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
@@ -100,18 +155,29 @@ export default function Navbar() {
             <div className="flex flex-col gap-3">
               <input
                 type="text"
+                value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                onKeyDown={(event) => event.key === "Enter" && handleSearch()}
                 placeholder="Search products..."
                 className="w-full px-4 py-3 rounded-md bg-black border border-gray-700 text-sm focus:outline-none"
               />
 
               <div className="flex gap-2">
-                <select className="bg-slate-800 border border-gray-700 rounded-md px-3 py-3 text-sm w-28 outline-none">
-                  <option>All</option>
-                  <option>Products</option>
-                  <option>Categories</option>
+                <select
+                  value={searchScope}
+                  onChange={(event) => setSearchScope(event.target.value)}
+                  className="bg-slate-800 border border-gray-700 rounded-md px-3 py-3 text-sm w-28 outline-none"
+                >
+                  <option value="all">All</option>
+                  <option value="products">Products</option>
+                  <option value="categories">Categories</option>
                 </select>
 
-                <button className="flex-1 bg-blue-600 hover:bg-blue-700 rounded-md py-3 text-sm flex items-center justify-center gap-2 cursor-pointer">
+                <button
+                  type="button"
+                  onClick={handleSearch}
+                  className="flex-1 bg-blue-600 hover:bg-blue-700 rounded-md py-3 text-sm flex items-center justify-center gap-2"
+                >
                   <Search size={16} />
                   Search
                 </button>
@@ -119,65 +185,30 @@ export default function Navbar() {
 
               <div className="border-t border-slate-700 pt-4 mt-2">
                 <div className="flex flex-col gap-1">
-                  <Link href="/">
-                    <div className="px-4 py-3 text-sm rounded hover:bg-slate-800 transition cursor-pointer">
-                      Home
-                    </div>
-                  </Link>
-
-                  <Link href="/applications">
-                    <div className="px-4 py-3 text-sm rounded hover:bg-slate-800 transition cursor-pointer">
-                      Applications
-                    </div>
-                  </Link>
-
-                  <Link href="/products">
-                    <div className="px-4 py-3 text-sm rounded hover:bg-slate-800 transition cursor-pointer">
-                      Products
-                    </div>
-                  </Link>
-
-                  <Link href="/custom-products">
-                    <div className="px-4 py-3 text-sm rounded hover:bg-slate-800 transition cursor-pointer">
-                      Custom Products
-                    </div>
-                  </Link>
-
-                  <Link href="/a-z-products">
-                    <div className="px-4 py-3 text-sm rounded hover:bg-slate-800 transition cursor-pointer">
-                      A-Z Products
-                    </div>
-                  </Link>
-
-                  <Link href="/enquiry">
-                    <div className="px-4 py-3 text-sm rounded hover:bg-slate-800 transition cursor-pointer">
-                      Enquiry
-                    </div>
-                  </Link>
+                  {renderMobileLinks(navItems).map((link) => (
+                    <Link
+                      key={`${link.id}-${link.href}`}
+                      href={link.href}
+                      onClick={() => setIsOpen(false)}
+                    >
+                      <div
+                        className={`px-4 py-3 text-sm rounded transition ${
+                          isActiveLink(link.href)
+                            ? "bg-blue-600/20 text-blue-400 font-semibold"
+                            : "hover:bg-slate-800"
+                        }`}
+                      >
+                        {link.label}
+                      </div>
+                    </Link>
+                  ))}
                 </div>
 
                 <div className="border-t border-slate-700 pt-4 mt-4">
-                  <div className="px-4 pb-3">
-                    <p className="text-[10px] text-gray-400">
-                      Welcome
-                    </p>
-
-                    <p className="text-sm font-medium">
-                      Demo User
-                    </p>
-                  </div>
-
-                  <div className="px-4 pb-4 flex items-center gap-2">
-                    <ShoppingCart size={16} />
-
-                    <span className="text-sm">
-                      ₹ 12,450.00
-                    </span>
-                  </div>
-
                   <button
+                    type="button"
                     onClick={handleAuthAction}
-                    className="w-full bg-[#0B5ED7] hover:bg-[#0A53BE] py-3 text-sm rounded-md font-medium flex items-center justify-center gap-2 transition cursor-pointer"
+                    className="w-full bg-[#0B5ED7] hover:bg-[#0A53BE] py-3 text-sm rounded-md font-medium flex items-center justify-center gap-2 transition"
                   >
                     {isLoggedIn ? (
                       <>
@@ -202,87 +233,63 @@ export default function Navbar() {
         <div className="max-w-[98%] mx-auto px-2 sm:px-3 lg:px-4">
           <div className="flex items-center justify-between gap-4 py-3 flex-wrap">
             <div className="flex items-center space-x-1 flex-wrap flex-1 min-w-0">
-              <Link href="/">
-                <button className="bg-blue-600 hover:bg-blue-700 p-2 lg:p-3 rounded transition cursor-pointer">
+              <Link href={ROUTES.home}>
+                <button
+                  type="button"
+                  className="bg-blue-600 hover:bg-blue-700 p-2 lg:p-3 rounded transition"
+                >
                   <Home size={18} />
                 </button>
               </Link>
 
-              <div className="relative group">
-                <button className="px-2 lg:px-4 py-2 text-xs lg:text-sm hover:text-blue-400 transition flex items-center gap-1 whitespace-nowrap cursor-pointer">
-                  <Link href="/applications">
-                    Applications
-                  </Link>
+              {navItems.map((item) =>
+                item.children && item.children.length > 0 ? (
+                  <div key={item.id} className="relative group">
+                    <button
+                      type="button"
+                      className={`px-2 lg:px-4 py-2 text-xs lg:text-sm transition flex items-center gap-1 whitespace-nowrap ${
+                        item.children.some((child) => isActiveLink(child.href))
+                          ? "text-blue-400 font-semibold"
+                          : "hover:text-blue-400"
+                      }`}
+                    >
+                      {item.label}
+                      <ChevronDown size={14} />
+                    </button>
 
-                  <ChevronDown size={14} />
-                </button>
-
-                <div className="absolute left-0 top-full w-52 bg-slate-800 rounded shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
-                  <Link href="/applications/category1">
-                    <div className="px-4 py-3 text-sm hover:bg-blue-600 cursor-pointer">
-                      Application Category 1
+                    <div className="absolute left-0 top-full w-52 bg-slate-800 rounded shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
+                      {item.children.map((child: SidebarNavItem) => (
+                        <Link key={child.id} href={child.href}>
+                          <div
+                            className={`px-4 py-3 text-sm ${
+                              isActiveLink(child.href)
+                                ? "bg-blue-600 text-white font-semibold"
+                                : "hover:bg-blue-600"
+                            }`}
+                          >
+                            {child.label}
+                          </div>
+                        </Link>
+                      ))}
                     </div>
+                  </div>
+                ) : (
+                  <Link
+                    key={item.id}
+                    href={item.href}
+                    className={`px-2 lg:px-4 py-2 text-xs lg:text-sm whitespace-nowrap ${navLinkClass(item.href)}`}
+                  >
+                    {item.label}
                   </Link>
-
-                  <Link href="/applications/category2">
-                    <div className="px-4 py-3 text-sm hover:bg-blue-600 cursor-pointer">
-                      Application Category 2
-                    </div>
-                  </Link>
-                </div>
-              </div>
-
-              <div className="relative group">
-                <button className="px-2 lg:px-4 py-2 text-xs lg:text-sm hover:text-blue-400 transition flex items-center gap-1 whitespace-nowrap cursor-pointer">
-                  Products
-
-                  <ChevronDown size={14} />
-                </button>
-
-                <div className="absolute left-0 top-full w-52 bg-slate-800 rounded shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
-                  <Link href="/products">
-                    <div className="px-4 py-3 text-sm hover:bg-blue-600 cursor-pointer">
-                      All Products
-                    </div>
-                  </Link>
-
-                  <Link href="/products/chemicals">
-                    <div className="px-4 py-3 text-sm hover:bg-blue-600 cursor-pointer">
-                      Chemicals
-                    </div>
-                  </Link>
-
-                  <Link href="/products/reagents">
-                    <div className="px-4 py-3 text-sm hover:bg-blue-600 cursor-pointer">
-                      Reagents
-                    </div>
-                  </Link>
-                </div>
-              </div>
-
-              <Link href="/custom-products">
-                <button className="px-2 lg:px-4 py-2 text-xs lg:text-sm hover:text-blue-400 transition whitespace-nowrap cursor-pointer">
-                  Custom Products
-                </button>
-              </Link>
-
-              <Link href="/a-z-products">
-                <button className="px-2 lg:px-4 py-2 text-xs lg:text-sm hover:text-blue-400 transition whitespace-nowrap cursor-pointer">
-                  A-Z Products
-                </button>
-              </Link>
-
-              <Link href="/enquiry">
-                <button className="px-2 lg:px-4 py-2 text-xs lg:text-sm hover:text-blue-400 transition whitespace-nowrap cursor-pointer">
-                  Enquiry
-                </button>
-              </Link>
+                )
+              )}
             </div>
 
             <div className="flex-shrink-0">
               <button
+                type="button"
                 onClick={handleAuthAction}
-                className="bg-blue-600 hover:bg-blue-700 px-3 lg:px-5 py-2 text-xs lg:text-sm rounded-md font-medium transition flex items-center gap-2 cursor-pointer"
+                className="bg-blue-600 hover:bg-blue-700 px-3 lg:px-5 py-2 text-xs lg:text-sm rounded-md font-medium transition flex items-center gap-2"
               >
                 {isLoggedIn ? (
                   <>

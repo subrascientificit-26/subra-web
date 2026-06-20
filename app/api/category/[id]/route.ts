@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/prisma";
+import { requireAdmin } from "@/lib/auth";
+import { NextResponse } from "next/server";
 
 function parseIdFromReq(req: Request, context: any) {
   const paramId = context?.params?.id;
@@ -42,6 +44,9 @@ export async function GET(req: Request, context: any) {
 
 // DELETE CATEGORY (BLOCK if subcategories exist)
 export async function DELETE(req: Request, context: any) {
+  const auth = await requireAdmin(req);
+  if (auth instanceof NextResponse) return auth;
+
   const id = parseIdFromReq(req, context);
 
   if (!id) return Response.json({ error: "Invalid ID" }, { status: 400 });

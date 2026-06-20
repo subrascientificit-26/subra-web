@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Image from 'next/image';
+import { ROUTES } from '@/lib/routes';
 
 import {
   ChevronRight,
@@ -66,7 +67,7 @@ export default function Hero() {
             </p>
 
             <Link
-              href="/products"
+              href={ROUTES.products}
               className="
                 inline-flex items-center
                 bg-[#0B5ED7]
