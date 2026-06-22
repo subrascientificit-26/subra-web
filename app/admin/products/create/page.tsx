@@ -18,6 +18,13 @@ import {
   getGalleryImagesFromList,
   getPrimaryImageFromList,
 } from "@/lib/productImageUtils";
+import {
+  ADMIN_FORM_CARD_CLASS,
+  ADMIN_FORM_INPUT_CLASS,
+  ADMIN_FORM_TEXTAREA_CLASS,
+  ADMIN_LABEL_CLASS,
+  ADMIN_SECONDARY_BTN_CLASS,
+} from "@/lib/admin/formStyles";
 
 export default function ProductFormPage() {
   const router = useRouter();
@@ -83,8 +90,9 @@ export default function ProductFormPage() {
 
   useEffect(() => {
     loadInitialData();
-    
-    // Cleanup Object URLs when component unmounts to prevent memory leaks
+  }, [id, isEdit, isView]);
+
+  useEffect(() => {
     return () => {
       if (singleImagePreview && singleImagePreview.startsWith("blob:")) {
         URL.revokeObjectURL(singleImagePreview);
@@ -93,11 +101,40 @@ export default function ProductFormPage() {
         if (url.startsWith("blob:")) URL.revokeObjectURL(url);
       });
     };
-  }, [singleImagePreview, imagePreviews]);
+  }, []);
 
   const loadInitialData = async () => {
     try {
       setPageLoading(true);
+
+      if (isCreate) {
+        setName("");
+        setDescription("");
+        setShortDescription("");
+        setApplications("");
+        setSafetyInfo("");
+        setCasNumber("");
+        setMolecularFormula("");
+        setMolecularWeight("");
+        setPrice("");
+        setStock("");
+        setCategoryId("");
+        setSubCategoryId("");
+        setSpecifications([]);
+        setDocuments([]);
+        setSingleImageFile(null);
+        setSingleImagePreview("");
+        setExistingGalleryUrls([]);
+        setImagesFiles([]);
+        setImagePreviews([]);
+        setPackSize("");
+        setQuantity("");
+        setUnits("");
+        setArGrade(false);
+        setInStock(true);
+        setBestSeller(false);
+      }
+
       const [catRes, subRes] = await Promise.all([
         fetch("/api/category", { cache: "force-cache" }),
         fetch("/api/subcategory", { cache: "force-cache" }),
@@ -112,7 +149,12 @@ export default function ProductFormPage() {
         });
         const product = await productRes.json();
 
-        if (productRes.ok) {
+        if (!productRes.ok) {
+          showError(product.error || "Failed to load product");
+          return;
+        }
+
+        if (product) {
           setName(product.name || "");
           setDescription(product.description || "");
           setShortDescription(product.shortDescription || "");
@@ -120,13 +162,26 @@ export default function ProductFormPage() {
           setSafetyInfo(product.safetyInfo || "");
           setCasNumber(product.casNumber || "");
           setMolecularFormula(product.molecularFormula || "");
-          setMolecularWeight(product.molecularWeight || "");
-          setPrice(String(product.price || ""));
-          setStock(String(product.stock || ""));
+          setMolecularWeight(
+            product.molecularWeight != null ? String(product.molecularWeight) : ""
+          );
+          setPrice(String(product.price ?? ""));
+          setStock(String(product.stock ?? ""));
           setCategoryId(String(product.subCategory?.categoryId || ""));
           setSubCategoryId(String(product.subCategoryId || ""));
-          setSpecifications(product.specifications || []);
-          setDocuments(product.documents || []);
+          setSpecifications(
+            (product.specifications || []).map((spec: { parameter?: string; value?: string; test?: string; result?: string }) => ({
+              test: spec.parameter || spec.test || "",
+              result: spec.value || spec.result || "",
+            }))
+          );
+          setDocuments(
+            (product.documents || []).map((doc: { name?: string; label?: string; fileUrl?: string }) => ({
+              label: doc.name || doc.label || "",
+              name: doc.name || doc.label || "Document",
+              fileUrl: doc.fileUrl,
+            }))
+          );
 
           const primaryImage = getPrimaryImageFromList(product.images || []);
           const galleryImages = getGalleryImagesFromList(product.images || []);
@@ -139,13 +194,15 @@ export default function ProductFormPage() {
             galleryImages.map((img) => img.imageUrl || "").filter(Boolean)
           );
           setImagesFiles([]);
+          setSingleImageFile(null);
 
-          setPackSize(product.packSize || "");
-          setQuantity(String(product.quantity || ""));
-          setUnits(product.units || "");
-          setArGrade(product.arGrade || false);
-          setInStock(product.inStock !== false);
-          setBestSeller(product.bestSeller || false);
+          const firstPackSize = product.packSizes?.[0];
+          setPackSize(firstPackSize?.size || "");
+          setQuantity(firstPackSize ? String(firstPackSize.stock ?? "") : "");
+          setUnits("");
+          setArGrade(false);
+          setInStock(product.isInStock !== false);
+          setBestSeller(product.isBestSeller || false);
         }
       }
     } catch {
@@ -359,32 +416,27 @@ export default function ProductFormPage() {
     setImagePreviews((prev) => prev.filter((_, i) => i !== indexToRemove));
   };
 
-  // Styled Component Classes
-  const cardClass =
-    "bg-slate-900 backdrop-blur-md border border-slate-800/80 rounded-xl p-6 shadow-xl transition-all duration-200 hover:border-slate-700/50";
-  const labelClass =
-    "block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2";
-  const inputClass =
-    "w-full h-11 rounded-lg bg-slate-950/80 border border-slate-800 px-4 text-sm text-slate-100 placeholder:text-slate-600 focus:border-blue-500/80 focus:ring-1 focus:ring-blue-500/30 transition-all outline-none disabled:opacity-50 disabled:cursor-not-allowed";
-  const textareaClass =
-    "w-full rounded-lg bg-slate-950/80 border border-slate-800 px-4 py-3 text-sm text-slate-100 placeholder:text-slate-600 focus:border-blue-500/80 focus:ring-1 focus:ring-blue-500/30 transition-all outline-none disabled:opacity-50 disabled:cursor-not-allowed resize-none";
+  const cardClass = `${ADMIN_FORM_CARD_CLASS} hover:border-border`;
+  const labelClass = ADMIN_LABEL_CLASS;
+  const inputClass = ADMIN_FORM_INPUT_CLASS;
+  const textareaClass = ADMIN_FORM_TEXTAREA_CLASS;
 
   if (pageLoading) {
     return (
-      <div className="min-h-screen bg-slate-950 flex items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-slate-800 border-t-blue-500" />
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-border border-t-blue-500" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-blue-500/30">
+    <div className="min-h-screen bg-background text-foreground antialiased selection:bg-blue-500/30">
       <header className="backdrop-blur-md sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <Link
               href="/admin/products"
-              className="h-10 w-10 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 hover:text-slate-100 hover:border-slate-700 transition-all"
+              className="h-10 w-10 rounded-lg bg-surface border border-border flex items-center justify-center text-muted hover:text-foreground hover:border-primary transition-all"
             >
               <ArrowLeft size={16} />
             </Link>
@@ -430,7 +482,7 @@ export default function ProductFormPage() {
           <div className="lg:col-span-2 space-y-6">
             {/* Product Information */}
             <div className={cardClass}>
-              <h2 className="text-sm font-bold uppercase text-slate-200 mb-5 border-b border-slate-800 pb-3">
+              <h2 className="text-sm font-bold uppercase text-foreground mb-5 border-b border-border pb-3">
                 Product Information
               </h2>
 
@@ -503,7 +555,7 @@ export default function ProductFormPage() {
 
             {/* Specifications System */}
             <div className={cardClass}>
-              <h2 className="text-sm font-bold uppercase text-slate-200 mb-5 border-b border-slate-800 pb-3">
+              <h2 className="text-sm font-bold uppercase text-foreground mb-5 border-b border-border pb-3">
                 Specifications
               </h2>
 
@@ -530,7 +582,7 @@ export default function ProductFormPage() {
                   <button
                     type="button"
                     onClick={addSpecification}
-                    className="h-11 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 hover:bg-slate-700 flex items-center justify-center gap-2 text-sm font-medium transition-all"
+                    className={`h-11 ${ADMIN_SECONDARY_BTN_CLASS} flex items-center justify-center gap-2`}
                   >
                     <Plus size={16} /> Add Spec
                   </button>
@@ -538,28 +590,30 @@ export default function ProductFormPage() {
               )}
 
               {specifications.length === 0 ? (
-                <p className="text-sm text-slate-500 italic py-2">No specifications added yet.</p>
+                <p className="text-sm text-muted italic py-2">No specifications added yet.</p>
               ) : (
-                <div className="overflow-hidden rounded-lg border border-slate-800">
+                <div className="overflow-hidden rounded-lg border border-border">
                   <table className="w-full text-left border-collapse text-sm">
                     <thead>
-                      <tr className="bg-slate-950 border-b border-slate-800 text-slate-400 font-medium">
+                      <tr className="bg-surface border-b border-border text-muted font-medium">
                         <th className="px-4 py-3">Test</th>
                         <th className="px-4 py-3">Specification Requirement</th>
                         {!disabled && <th className="px-4 py-3 text-right w-20">Actions</th>}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-800/60 text-slate-300">
+                    <tbody className="divide-y divide-border text-foreground">
                       {specifications.map((spec, index) => (
-                        <tr key={index} className="hover:bg-slate-800/20">
-                          <td className="px-4 py-3 font-medium text-slate-200">{spec.test}</td>
-                          <td className="px-4 py-3">{spec.result}</td>
+                        <tr key={index} className="hover:bg-surface-elevated">
+                          <td className="px-4 py-3 font-medium text-foreground">
+                            {spec.test || spec.parameter}
+                          </td>
+                          <td className="px-4 py-3">{spec.result || spec.value}</td>
                           {!disabled && (
                             <td className="px-4 py-3 text-right">
                               <button
                                 type="button"
                                 onClick={() => removeSpecification(index)}
-                                className="text-slate-500 hover:text-red-400 p-1 transition-colors"
+                                className="text-muted hover:text-red-400 p-1 transition-colors"
                               >
                                 <Trash2 size={16} />
                               </button>
@@ -575,7 +629,7 @@ export default function ProductFormPage() {
 
             {/* Documents Subsystem */}
             <div className={cardClass}>
-              <h2 className="text-sm font-bold uppercase text-slate-200 mb-5 border-b border-slate-800 pb-3">
+              <h2 className="text-sm font-bold uppercase text-foreground mb-5 border-b border-border pb-3">
                 Documents
               </h2>
 
@@ -598,7 +652,7 @@ export default function ProductFormPage() {
                         onChange={(e) => setNewDocFile(e.target.files?.[0] || null)}
                         className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                       />
-                      <div className={`${inputClass} flex items-center text-slate-400 truncate pr-4`}>
+                      <div className={`${inputClass} flex items-center text-muted truncate pr-4`}>
                         {newDocFile ? newDocFile.name : "Choose File..."}
                       </div>
                     </div>
@@ -606,7 +660,7 @@ export default function ProductFormPage() {
                   <button
                     type="button"
                     onClick={addDocument}
-                    className="h-11 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 hover:bg-slate-700 flex items-center justify-center gap-2 text-sm font-medium transition-all"
+                    className={`h-11 ${ADMIN_SECONDARY_BTN_CLASS} flex items-center justify-center gap-2`}
                   >
                     <Plus size={16} /> Add Doc
                   </button>
@@ -614,26 +668,26 @@ export default function ProductFormPage() {
               )}
 
               {documents.length === 0 ? (
-                <p className="text-sm text-slate-500 italic py-2">No documents attached yet.</p>
+                <p className="text-sm text-muted italic py-2">No documents attached yet.</p>
               ) : (
                 <div className="space-y-2">
                   {documents.map((doc, index) => (
                     <div
                       key={index}
-                      className="flex items-center justify-between p-3 rounded-lg border border-slate-800 bg-slate-950/40 text-sm hover:border-slate-700/60 transition-colors"
+                      className="flex items-center justify-between p-3 rounded-lg border border-border bg-surface text-sm hover:border-primary transition-colors"
                     >
                       <div className="flex items-center gap-3 truncate min-w-0">
                         <FileText className="text-blue-500 flex-shrink-0" size={18} />
                         <div className="truncate">
-                          <p className="font-medium text-slate-200 truncate">{doc.label}</p>
-                          <p className="text-xs text-slate-500 truncate">{doc.name || "Remote File Layout Entity"}</p>
+                          <p className="font-medium text-foreground truncate">{doc.label}</p>
+                          <p className="text-xs text-muted truncate">{doc.name || "Remote File Layout Entity"}</p>
                         </div>
                       </div>
                       {!disabled && (
                         <button
                           type="button"
                           onClick={() => removeDocument(index)}
-                          className="text-slate-500 hover:text-red-400 p-2 transition-colors ml-4"
+                          className="text-muted hover:text-red-400 p-2 transition-colors ml-4"
                         >
                           <Trash2 size={16} />
                         </button>
@@ -649,7 +703,7 @@ export default function ProductFormPage() {
           <div className="space-y-6 lg:sticky lg:top-24 self-start">
             {/* Purchase Information */}
             <div className={cardClass}>
-              <h2 className="text-sm font-bold uppercase text-slate-200 mb-5 border-b border-slate-800 pb-3">
+              <h2 className="text-sm font-bold uppercase text-foreground mb-5 border-b border-border pb-3">
                 Purchase Information
               </h2>
 
@@ -755,49 +809,49 @@ export default function ProductFormPage() {
 
             {/* Status Badges */}
             <div className={cardClass}>
-              <h2 className="text-sm font-bold uppercase text-slate-200 mb-5 border-b border-slate-800 pb-3">
+              <h2 className="text-sm font-bold uppercase text-foreground mb-5 border-b border-border pb-3">
                 Status Badges
               </h2>
 
               <div className="flex flex-col gap-3">
-                <label className="flex items-center gap-3 p-3 rounded-lg border border-slate-800 cursor-pointer hover:bg-slate-800/10 transition-colors">
+                <label className="flex items-center gap-3 p-3 rounded-lg border border-border cursor-pointer hover:bg-surface-elevated transition-colors">
                   <input
                     type="checkbox"
                     checked={arGrade}
                     disabled={disabled}
                     onChange={(e) => setArGrade(e.target.checked)}
-                    className="rounded border-slate-800 text-blue-600 bg-slate-950 focus:ring-0"
+                    className="rounded border-border text-blue-600 bg-surface focus:ring-0"
                   />
-                  <span className="text-sm text-slate-300">AR Grade</span>
+                  <span className="text-sm text-foreground">AR Grade</span>
                 </label>
 
-                <label className="flex items-center gap-3 p-3 rounded-lg border border-slate-800 cursor-pointer hover:bg-slate-800/10 transition-colors">
+                <label className="flex items-center gap-3 p-3 rounded-lg border border-border cursor-pointer hover:bg-surface-elevated transition-colors">
                   <input
                     type="checkbox"
                     checked={inStock}
                     disabled={disabled}
                     onChange={(e) => setInStock(e.target.checked)}
-                    className="rounded border-slate-800 text-blue-600 bg-slate-950 focus:ring-0"
+                    className="rounded border-border text-blue-600 bg-surface focus:ring-0"
                   />
-                  <span className="text-sm text-slate-300">In Stock</span>
+                  <span className="text-sm text-foreground">In Stock</span>
                 </label>
 
-                <label className="flex items-center gap-3 p-3 rounded-lg border border-slate-800 cursor-pointer hover:bg-slate-800/10 transition-colors">
+                <label className="flex items-center gap-3 p-3 rounded-lg border border-border cursor-pointer hover:bg-surface-elevated transition-colors">
                   <input
                     type="checkbox"
                     checked={bestSeller}
                     disabled={disabled}
                     onChange={(e) => setBestSeller(e.target.checked)}
-                    className="rounded border-slate-800 text-blue-600 bg-slate-950 focus:ring-0"
+                    className="rounded border-border text-blue-600 bg-surface focus:ring-0"
                   />
-                  <span className="text-sm text-slate-300">Best Seller</span>
+                  <span className="text-sm text-foreground">Best Seller</span>
                 </label>
               </div>
             </div>
 
             {/* Product Media */}
             <div className={cardClass}>
-              <h2 className="text-sm font-bold uppercase text-slate-200 mb-5 border-b border-slate-800 pb-3">
+              <h2 className="text-sm font-bold uppercase text-foreground mb-5 border-b border-border pb-3">
                 Product Media
               </h2>
 
@@ -806,7 +860,7 @@ export default function ProductFormPage() {
                   <label className={labelClass}>Main Image</label>
 
                   {singleImagePreview && (
-                    <div className="relative mb-3 h-48 overflow-hidden rounded-lg border border-slate-800 group">
+                    <div className="relative mb-3 h-48 overflow-hidden rounded-lg border border-border group">
                       <img
                         src={singleImagePreview}
                         alt="Product Primary layout representation"
@@ -816,7 +870,7 @@ export default function ProductFormPage() {
                         <button
                           type="button"
                           onClick={handleRemovePrimaryImage}
-                          className="absolute top-2 right-2 p-1.5 rounded-full bg-slate-950/80 border border-slate-800 text-slate-400 hover:text-red-400 hover:border-red-500/30 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
+                          className="absolute top-2 right-2 p-1.5 rounded-full bg-surface border border-border text-muted hover:text-red-400 hover:border-red-500/30 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
                         >
                           <X size={14} />
                         </button>
@@ -832,7 +886,7 @@ export default function ProductFormPage() {
                         onChange={handlePrimaryImageChange}
                         className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                       />
-                      <div className={`${inputClass} flex items-center text-slate-400`}>
+                      <div className={`${inputClass} flex items-center text-muted`}>
                         {singleImageFile ? singleImageFile.name : "Choose main image..."}
                       </div>
                     </div>
@@ -847,7 +901,7 @@ export default function ProductFormPage() {
                       {imagePreviews.map((img, index) => (
                         <div
                           key={index}
-                          className="relative aspect-square rounded-lg overflow-hidden border border-slate-800 group"
+                          className="relative aspect-square rounded-lg overflow-hidden border border-border group"
                         >
                           <img
                             src={img}
@@ -858,7 +912,7 @@ export default function ProductFormPage() {
                             <button
                               type="button"
                               onClick={() => handleRemoveGalleryImage(index)}
-                              className="absolute top-1 right-1 p-1 rounded-full bg-slate-950/80 border border-slate-800 text-slate-400 hover:text-red-400 hover:border-red-500/30 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
+                              className="absolute top-1 right-1 p-1 rounded-full bg-surface border border-border text-muted hover:text-red-400 hover:border-red-500/30 transition-all opacity-0 group-hover:opacity-100 focus:opacity-100"
                             >
                               <X size={12} />
                             </button>
@@ -877,7 +931,7 @@ export default function ProductFormPage() {
                         onChange={handleGalleryImagesChange}
                         className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                       />
-                      <div className={`${inputClass} flex items-center text-slate-400`}>
+                      <div className={`${inputClass} flex items-center text-muted`}>
                         {imagesFiles.length > 0
                           ? `${imagesFiles.length} new gallery image(s) selected`
                           : "Choose gallery images..."}

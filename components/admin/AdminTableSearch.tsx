@@ -1,6 +1,7 @@
 "use client";
 
 import { FaSearch, FaTimes } from "react-icons/fa";
+import { ADMIN_SEARCH_CLASS } from "@/lib/admin/formStyles";
 
 interface AdminTableSearchProps {
   value: string;
@@ -18,7 +19,7 @@ export default function AdminTableSearch({
   return (
     <div className={`relative flex-1 max-w-md ${className}`}>
       <FaSearch
-        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500"
+        className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
         size={12}
       />
       <input
@@ -26,13 +27,13 @@ export default function AdminTableSearch({
         placeholder={placeholder}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="w-full h-10 pl-10 pr-8 rounded-xl bg-slate-950 border border-slate-800/80 text-xs text-white placeholder:text-slate-600 outline-none focus:border-slate-700 transition-all"
+        className={ADMIN_SEARCH_CLASS}
       />
       {value && (
         <button
           type="button"
           onClick={() => onChange("")}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-600 hover:text-slate-400"
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted hover:text-foreground"
           aria-label="Clear search"
         >
           <FaTimes size={10} />

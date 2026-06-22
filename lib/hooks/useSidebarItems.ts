@@ -18,6 +18,16 @@ type CacheEntry = {
 };
 
 const sidebarCache = new Map<SidebarSectionName, CacheEntry>();
+const cacheListeners = new Set<() => void>();
+
+export function invalidateSidebarCache(section?: SidebarSectionName) {
+  if (section) {
+    sidebarCache.delete(section);
+  } else {
+    sidebarCache.clear();
+  }
+  cacheListeners.forEach((listener) => listener());
+}
 
 function fetchSidebarSection(
   section: SidebarSectionName
@@ -52,9 +62,19 @@ export function useSidebarItems(
 ) {
   const [items, setItems] = useState<SidebarNavItem[]>(fallback);
   const [loading, setLoading] = useState(true);
+  const [cacheTick, setCacheTick] = useState(0);
+
+  useEffect(() => {
+    const listener = () => setCacheTick((tick) => tick + 1);
+    cacheListeners.add(listener);
+    return () => {
+      cacheListeners.delete(listener);
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
+    setLoading(true);
 
     const cached = sidebarCache.get(section);
     if (cached?.data) {
@@ -72,7 +92,7 @@ export function useSidebarItems(
     return () => {
       active = false;
     };
-  }, [section]);
+  }, [section, cacheTick]);
 
   return { items, loading };
 }

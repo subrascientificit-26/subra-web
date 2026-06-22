@@ -23,6 +23,7 @@ export interface DataTableProps<T> {
   fixedPageSize?: boolean;
   skeletonRows?: number;
   className?: string;
+  responsive?: boolean;
 }
 
 export default function DataTable<T>({
@@ -36,6 +37,7 @@ export default function DataTable<T>({
   fixedPageSize = false,
   skeletonRows,
   className = "",
+  responsive = true,
 }: DataTableProps<T>) {
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -81,12 +83,12 @@ export default function DataTable<T>({
         paginationComponent={DataTablePagination}
         paginationComponentOptions={{ noRowsPerPage: fixedPageSize }}
         onChangePage={setCurrentPage}
-        responsive
+        responsive={responsive}
         highlightOnHover
         customStyles={ADMIN_TABLE_STYLES as never}
         noDataComponent={
           <div
-            className="w-full py-20 text-center text-slate-400 text-xs font-medium tracking-wide"
+            className="w-full py-20 text-center text-muted text-xs font-medium tracking-wide"
             style={{ backgroundColor: TABLE_THEME.emptyBg }}
           >
             {noDataMessage}
@@ -101,15 +103,23 @@ export function TablePanel({
   children,
   search,
   fullWidth = false,
+  fitViewport = false,
 }: {
   children: React.ReactNode;
   search?: React.ReactNode;
   fullWidth?: boolean;
+  fitViewport?: boolean;
 }) {
   return (
-    <div className={`space-y-4 ${fullWidth ? "" : "xl:col-span-3"}`}>
+    <div
+      className={`space-y-4 ${fullWidth ? "" : "xl:col-span-3"} ${
+        fitViewport ? "h-full min-h-0 flex flex-col" : ""
+      }`}
+    >
       {search}
-      {children}
+      <div className={fitViewport ? "flex-1 min-h-0 overflow-auto" : ""}>
+        {children}
+      </div>
     </div>
   );
 }

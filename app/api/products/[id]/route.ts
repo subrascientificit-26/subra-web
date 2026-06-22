@@ -58,6 +58,10 @@ export async function GET(
       },
     });
 
+    if (!product) {
+      return NextResponse.json({ error: "Product not found" }, { status: 404 });
+    }
+
     return NextResponse.json(product);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to load product";

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Plus } from 'lucide-react';
+import { PAGE_CONTAINER_CLASS } from '@/lib/layout';
 
 interface AdminListLayoutProps {
   title?: string;
@@ -27,17 +28,17 @@ export default function AdminListLayout({
   success,
 }: AdminListLayoutProps) {
   return (
-    <div className="bg-[#020817] p-3">
-      <div className="max-w-7xl mx-auto w-full">
+    <div className="bg-background text-foreground py-3">
+      <div className={PAGE_CONTAINER_CLASS}>
         {title && (
           <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
             <div>
-              <h1 className="text-2xl font-bold text-white">{title}</h1>
+              <h1 className="text-2xl font-bold text-foreground">{title}</h1>
               {description && (
-                <p className="mt-1 text-sm text-gray-400">{description}</p>
+                <p className="mt-1 text-sm text-muted">{description}</p>
               )}
               {totalCount !== undefined && (
-                <p className="mt-2 text-xs text-gray-500">{totalCount} total</p>
+                <p className="mt-2 text-xs text-muted">{totalCount} total</p>
               )}
             </div>
 

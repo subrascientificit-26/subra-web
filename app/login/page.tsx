@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 
-import { Inter, Montserrat } from "next/font/google";
+import { Inter } from "next/font/google";
 
 import {
   FaUser,
@@ -19,14 +19,10 @@ import {
 import { HiOutlineUserGroup } from "react-icons/hi2";
 import { ToastContainer } from "@/components/Toast";
 import { useToast } from "@/lib/useToast";
+import AuthPageBranding from "@/components/AuthPageBranding";
 
 const inter = Inter({
   subsets: ["latin"],
-});
-
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  weight: ["800"],
 });
 
 export default function LoginPage() {
@@ -246,21 +242,7 @@ export default function LoginPage() {
           {/* LEFT */}
           <div className="flex w-full items-center justify-start px-4 py-6 sm:px-6 md:px-10 lg:w-1/2 lg:pl-16 lg:pr-[15%]">
             <div className="w-full max-w-[650px] text-center text-white lg:text-left">
-              <div className="mb-6">
-                <h1
-                  className={`${montserrat.className} text-[42px] font-extrabold leading-none tracking-tight text-[#ff2b2b] sm:text-[52px] lg:text-[68px]`}
-                >
-                  Patient
-                </h1>
-
-                <p className="mt-1 text-[13px] font-semibold tracking-[0.35em] text-white sm:text-[15px] lg:text-[17px]">
-                  CATALOGUE
-                </p>
-
-                <p className="mt-2 text-sm tracking-widest text-gray-300">
-                  www.Patientscientific.com
-                </p>
-              </div>
+              <AuthPageBranding />
 
               <h2 className="text-[24px] font-semibold leading-tight sm:text-[30px] lg:text-[40px]">
                 Your Trusted Partner in

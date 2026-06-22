@@ -40,7 +40,7 @@ export default function ProductCategories() {
   }
 
   return (
-    <section className="bg-[#020817] text-white py-8">
+    <section className="bg-background text-foreground py-8">
       <div className="max-w-[98%] mx-auto px-2 sm:px-3">
         <div className="flex items-center justify-center gap-3 sm:gap-4 mb-8">
           <div className="w-12 sm:w-24 h-[2px] bg-blue-500" />
@@ -57,8 +57,8 @@ export default function ProductCategories() {
 
             return (
               <Link href={category.href} key={category.id}>
-                <div className="border border-gray-700 rounded-xl min-h-[210px] px-4 py-5 flex flex-col items-center justify-between text-center bg-[#030b1a] hover:border-blue-500 hover:shadow-lg hover:shadow-blue-500/20 transition duration-300 cursor-pointer">
-                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full border border-blue-700 flex items-center justify-center">
+                <div className="border border-border rounded-xl min-h-[210px] px-4 py-5 flex flex-col items-center justify-between text-center bg-surface hover:border-primary hover:shadow-lg hover:shadow-primary/20 transition duration-300 cursor-pointer">
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-full border border-primary/50 flex items-center justify-center">
                     <Icon size={32} className="text-blue-500" strokeWidth={1.8} />
                   </div>
 
@@ -66,7 +66,7 @@ export default function ProductCategories() {
                     <h3 className="text-base sm:text-lg font-semibold mb-2">
                       {category.label}
                     </h3>
-                    <p className="text-gray-400 text-xs sm:text-sm leading-5 whitespace-pre-line">
+                    <p className="text-muted text-xs sm:text-sm leading-5 whitespace-pre-line">
                       {description}
                     </p>
                   </div>

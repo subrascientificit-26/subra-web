@@ -8,8 +8,8 @@ export default function LoadingState({
   fullScreen = false,
 }: LoadingStateProps) {
   const className = fullScreen
-    ? "flex min-h-screen items-center justify-center bg-[#020817] text-xl text-white"
-    : "py-16 text-center text-gray-400";
+    ? "flex min-h-screen items-center justify-center bg-background text-xl text-foreground"
+    : "py-16 text-center text-muted";
 
   return (
     <div className={className}>

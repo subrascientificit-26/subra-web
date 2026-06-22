@@ -1,6 +1,12 @@
 @import "tailwindcss";
 
-:root {
+@custom-variant theme-light (&:where(.theme-light, .theme-light *));
+@custom-variant theme-dark (&:where(.theme-dark, .theme-dark *));
+
+:root,
+.theme-dark {
+  --theme-primary: #0b5cff;
+  --theme-accent: #ff2d2d;
   --background: #020817;
   --foreground: #ededed;
   --surface: #071224;
@@ -11,6 +17,39 @@
   --accent: #2563eb;
   --muted: #94a3b8;
   --danger: #ff2d2d;
+  --card-shadow: none;
+  --table-head-bg: #111a36;
+  --table-head-text: #94a3b8;
+  --table-row-bg: #0b1329;
+  --table-row-hover: #111c40;
+  --table-row-text: #f1f5f9;
+  --table-row-border: #1e293b;
+  --table-pagination-bg: #0b1329;
+  --table-empty-bg: #090f1c;
+}
+
+.theme-light {
+  --theme-primary: #0b5cff;
+  --theme-accent: #ff2d2d;
+  --background: #ffffff;
+  --foreground: #0f172a;
+  --surface: #ffffff;
+  --surface-elevated: #f8fafc;
+  --border: #e2e8f0;
+  --primary: #0b5ed7;
+  --primary-hover: #0a53be;
+  --accent: #2563eb;
+  --muted: #64748b;
+  --danger: #dc2626;
+  --card-shadow: 0 1px 3px 0 rgb(15 23 42 / 0.08), 0 1px 2px -1px rgb(15 23 42 / 0.06);
+  --table-head-bg: #ffffff;
+  --table-head-text: #64748b;
+  --table-row-bg: #ffffff;
+  --table-row-hover: #f8fafc;
+  --table-row-text: #0f172a;
+  --table-row-border: #e2e8f0;
+  --table-pagination-bg: #ffffff;
+  --table-empty-bg: #ffffff;
 }
 
 @theme inline {
@@ -112,6 +151,15 @@ select:invalid:not(:placeholder-shown) {
   animation: table-shimmer 1.6s ease-in-out infinite;
 }
 
+.theme-light .table-skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    #e2e8f0 0%,
+    #f1f5f9 50%,
+    #e2e8f0 100%
+  );
+}
+
 .scrollbar-none {
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -119,4 +167,9 @@ select:invalid:not(:placeholder-shown) {
 
 .scrollbar-none::-webkit-scrollbar {
   display: none;
+}
+
+.theme-light .bg-surface.rounded-xl,
+.theme-light .bg-surface.rounded-2xl {
+  box-shadow: var(--card-shadow);
 }

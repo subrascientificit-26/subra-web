@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 import { validateEmail, validatePassword } from "@/lib/validators";
+import { sendUserAccountUpdateEmail } from "@/lib/mail";
 
 const userSelect = {
   id: true,
@@ -110,6 +111,15 @@ export async function PUT(req: Request) {
       }
     }
 
+    const existing = await prisma.user.findUnique({
+      where: { id },
+      select: { email: true, role: true, name: true },
+    });
+
+    if (!existing) {
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
+    }
+
     const user = await prisma.user.update({
       where: { id },
       data: {
@@ -121,6 +131,27 @@ export async function PUT(req: Request) {
       },
       select: userSelect,
     });
+
+    const emailChanged = email !== undefined && email !== existing.email;
+    const roleChanged = role !== undefined && role !== existing.role;
+
+    if (emailChanged || roleChanged) {
+      try {
+        await sendUserAccountUpdateEmail({
+          email: user.email,
+          name: user.name,
+          role: user.role as "admin" | "user",
+          changes: {
+            emailChanged,
+            roleChanged,
+            previousEmail: existing.email,
+            previousRole: existing.role as "admin" | "user",
+          },
+        });
+      } catch (mailError) {
+        console.error("Failed to send user update email:", mailError);
+      }
+    }
 
     return NextResponse.json(user);
   } catch (error) {

@@ -4,7 +4,6 @@ import { useEffect, useState, useMemo, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 
-import { FaImage } from "react-icons/fa";
 import { RequiredMark } from "@/components/ui/FieldLabel";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { ToastContainer } from "@/components/Toast";
@@ -13,7 +12,18 @@ import AdminListLayout from "@/components/admin/AdminListLayout";
 import AdminTableSection from "@/components/admin/AdminTableSection";
 import AdminActionButtons from "@/components/admin/AdminActionButtons";
 import { BadgeCell, DescriptionCell, ImageCell } from "@/components/admin/DetailCells";
+import SimpleImageUpload from "@/components/admin/SimpleImageUpload";
 import type { TableColumn } from "react-data-table-component";
+import {
+  ADMIN_CARD_CLASS,
+  ADMIN_EMPTY_BADGE_CLASS,
+  ADMIN_INPUT_CLASS,
+  ADMIN_LABEL_CLASS,
+  ADMIN_SECONDARY_BTN_CLASS,
+  ADMIN_SELECT_CLASS,
+  ADMIN_TEXTAREA_CLASS,
+  withFieldError,
+} from "@/lib/admin/formStyles";
 
 // =========================
 // VALIDATION SCHEMAS
@@ -36,7 +46,7 @@ export default function SubCategoryPage() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [categoryId, setCategoryId] = useState("");
-  const [image, setImage] = useState<File | null>(null);
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
 
   // UI Flow States
@@ -110,7 +120,7 @@ export default function SubCategoryPage() {
       formData.append("name", name.trim());
       formData.append("description", description.trim());
       formData.append("categoryId", categoryId);
-      if (image) formData.append("image", image);
+      if (imageFile) formData.append("image", imageFile);
 
       const res = await fetch("/api/subcategory", {
         method: editingId ? "PUT" : "POST",
@@ -154,20 +164,10 @@ export default function SubCategoryPage() {
     setName("");
     setDescription("");
     setCategoryId("");
-    setImage(null);
+    setImageFile(null);
     setImagePreview(null);
     setEditingId(null);
     setFormErrors({});
-  };
-
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setImage(file);
-    const reader = new FileReader();
-    reader.onloadend = () => setImagePreview(reader.result as string);
-    reader.readAsDataURL(file);
   };
 
   const populateEditForm = (item: any) => {
@@ -175,8 +175,9 @@ export default function SubCategoryPage() {
     setName(item.name);
     setDescription(item.description || "");
     setCategoryId(String(item.category?.id || ""));
+    setImageFile(null);
     setImagePreview(item.image || null);
-    setImage(null);
+    setFormErrors({});
   };
 
   const filteredSubcategories = useMemo(() => {
@@ -196,7 +197,7 @@ export default function SubCategoryPage() {
     {
       name: "Image",
       width: "80px",
-      cell: (row) => <ImageCell src={row.image} alt={row.name} />,
+      cell: (row) => <ImageCell src={row.image} alt={row.name} size="sm" />,
     },
     {
       name: "Subcategory Name",
@@ -233,7 +234,7 @@ export default function SubCategoryPage() {
           className={`px-2.5 py-0.5 text-xs font-semibold rounded-full font-mono ${
             row._count?.products
               ? "bg-emerald-500/10 border border-emerald-500/20 text-emerald-400"
-              : "bg-slate-800/50 border border-slate-700/30 text-slate-500"
+              : ADMIN_EMPTY_BADGE_CLASS
           }`}
         >
           {row._count?.products ?? 0}
@@ -256,24 +257,23 @@ export default function SubCategoryPage() {
   return (
     <AdminListLayout>
       
-      <h2 className="text-xl font-bold text-slate-100 mb-3">Subcategory</h2>
-    <div className="bg-[#030712] text-slate-100 p-4 lg:p-0 selection:bg-blue-500/30">
+      <h2 className="text-xl font-bold text-foreground mb-3">Subcategory</h2>
+    <div className="bg-background text-foreground p-4 lg:p-0 selection:bg-blue-500/30">
       <div className="max-w-7xl mx-auto space-y-6">
 
         <ToastContainer toasts={toasts} onClose={removeToast} />
 
         <div className="grid grid-cols-1 xl:grid-cols-4 gap-6 items-start">
 
-          {/* CONTROL WRAPPER FORM */}
-          <div className="xl:col-span-1 rounded-2xl bg-[#0b1329]/60 border border-slate-800/80 p-5 backdrop-blur-xl sticky top-6 shadow-xl space-y-5">
+          <div className={`xl:col-span-1 ${ADMIN_CARD_CLASS} sticky top-6 space-y-5`}>
 
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+                <label className={ADMIN_LABEL_CLASS}>
                   Category Name
                   <RequiredMark />
                 </label>
-                <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className={`w-full h-11 rounded-xl bg-slate-950 border ${formErrors.categoryId ? 'border-red-500/50' : 'border-slate-800'} px-3 text-sm text-slate-200 outline-none focus:border-blue-500 transition-all`}>
+                <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className={withFieldError(ADMIN_SELECT_CLASS, Boolean(formErrors.categoryId))}>
                   <option value="">Choose active node...</option>
                   {categories.map((cat: any) => <option key={cat.id} value={cat.id}>{cat.name}</option>)}
                 </select>
@@ -281,39 +281,40 @@ export default function SubCategoryPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+                <label className={ADMIN_LABEL_CLASS}>
                   Subcategory Name
                   <RequiredMark />
                 </label>
-                <input value={name} placeholder="e.g., Aliphatic Hydrocarbons" onChange={(e) => setName(e.target.value)} className={`w-full h-11 rounded-xl bg-slate-950 border ${formErrors.name ? 'border-red-500/50' : 'border-slate-800'} px-3 text-sm text-slate-200 outline-none focus:border-blue-500 transition-all`} />
+                <input value={name} placeholder="e.g., Aliphatic Hydrocarbons" onChange={(e) => setName(e.target.value)} className={withFieldError(ADMIN_INPUT_CLASS, Boolean(formErrors.name))} />
                 {formErrors.name && <p className="text-[11px] text-red-400 mt-1">{formErrors.name}</p>}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Subcategory Summary</label>
-                <textarea rows={3} value={description} placeholder="Describe the subcategory..." onChange={(e) => setDescription(e.target.value)} className={`w-full rounded-xl bg-slate-950 border ${formErrors.description ? 'border-red-500/50' : 'border-slate-800'} p-3 text-sm text-slate-200 outline-none focus:border-blue-500 transition-all resize-none`} />
-                {formErrors.description && <p className="text-[11px] text-red-400 mt-1">{formErrors.description}</p>}
+                <SimpleImageUpload
+                  label="Subcategory Image"
+                  previewUrl={imagePreview}
+                  onChange={(file) => {
+                    setImageFile(file);
+                    if (file) {
+                      setImagePreview(URL.createObjectURL(file));
+                    }
+                  }}
+                  onRemove={
+                    imagePreview
+                      ? () => {
+                          setImageFile(null);
+                          setImagePreview(null);
+                        }
+                      : undefined
+                  }
+                  hint="Upload subcategory image"
+                />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Image</label>
-                <label className="h-18 rounded-xl border border-dashed border-slate-800 bg-slate-950 hover:border-blue-500/50 flex flex-col items-center justify-center gap-1.5 cursor-pointer transition-all relative overflow-hidden group">
-                  {imagePreview ? (
-                    <>
-                      <img src={imagePreview} alt="Preview" className="w-full h-full object-cover opacity-40 group-hover:opacity-20 transition-all" />
-                      <div className="absolute inset-0 flex flex-col items-center justify-center">
-                        <FaImage className="text-blue-400 mb-1" />
-                        <span className="text-[11px] text-slate-300 font-medium">Change Image</span>
-                      </div>
-                    </>
-                  ) : (
-                    <>
-                      <FaImage className="text-slate-600 group-hover:text-blue-400 transition-colors" size={18} />
-                      <span className="text-[11px] text-slate-500">Drop asset file here</span>
-                    </>
-                  )}
-                  <input type="file" accept="image/*" onChange={handleImageChange} className="hidden" />
-                </label>
+                <label className={ADMIN_LABEL_CLASS}>Subcategory Summary</label>
+                <textarea rows={3} value={description} placeholder="Describe the subcategory..." onChange={(e) => setDescription(e.target.value)} className={withFieldError(ADMIN_TEXTAREA_CLASS, Boolean(formErrors.description))} />
+                {formErrors.description && <p className="text-[11px] text-red-400 mt-1">{formErrors.description}</p>}
               </div>
 
               <div className="flex gap-2 pt-2">
@@ -321,7 +322,7 @@ export default function SubCategoryPage() {
                   {loading ? "Processing..." : editingId ? "Update Subcategory" : "Create Subcategory"}
                 </button>
                 {editingId && (
-                  <button onClick={resetForm} className="h-11 px-4 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 text-sm hover:bg-slate-800 transition-all">
+                  <button onClick={resetForm} className={`h-11 px-4 ${ADMIN_SECONDARY_BTN_CLASS}`}>
                     Cancel
                   </button>
                 )}

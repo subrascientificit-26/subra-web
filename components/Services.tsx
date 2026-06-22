@@ -36,10 +36,10 @@ const services = [
 
 export default function Services() {
   return (
-    <section className="bg-slate-950 text-white border-t border-b border-gray-700 py-4">
+    <section className="bg-background text-foreground border-t border-b border-border py-4">
       <div className="max-w-[98%] mx-auto px-2 sm:px-3 lg:px-4">
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 lg:divide-x divide-gray-700">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 divide-y sm:divide-y-0 lg:divide-x divide-border">
 
           {services.map((service, index) => {
             const Icon = service.icon;
@@ -50,10 +50,10 @@ export default function Services() {
                 className="flex items-start gap-5 px-4 py-4"
               >
                 <div className="flex-shrink-0">
-                  <div className="w-15 h-15 flex items-center justify-center rounded-full border border-blue-400">
+                  <div className="w-15 h-15 flex items-center justify-center rounded-full border border-primary/60">
                     <Icon
                       size={25}
-                      className="text-blue-400"
+                      className="text-primary"
                     />
                   </div>
                 </div>
@@ -62,7 +62,7 @@ export default function Services() {
                     {service.title}
                   </h3>
 
-                  <p className="text-xs sm:text-[13px] text-gray-400 leading-5">
+                  <p className="text-xs sm:text-[13px] text-muted leading-5">
                     {service.description}
                   </p>
                 </div>

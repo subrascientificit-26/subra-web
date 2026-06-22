@@ -98,9 +98,9 @@ export default function ChartsSection() {
 
   return (
     <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 mt-4">
-      <div className="xl:col-span-2 bg-[#041427] border border-[#17345f] rounded-xl p-4">
-        <h2 className="mb-1 font-semibold">Enquiry Overview</h2>
-        <p className="mb-4 text-xs text-[#9fb0c7]">
+      <div className="xl:col-span-2 bg-surface border border-border rounded-xl p-4">
+        <h2 className="mb-1 font-semibold text-foreground">Enquiry Overview</h2>
+        <p className="mb-4 text-xs text-muted">
           Monthly enquiry submissions from customers
         </p>
 
@@ -114,16 +114,16 @@ export default function ChartsSection() {
               }}
             />
           ) : (
-            <div className="flex h-full items-center justify-center text-sm text-gray-400">
+            <div className="flex h-full items-center justify-center text-sm text-muted">
               No enquiry data available yet
             </div>
           )}
         </div>
       </div>
 
-      <div className="bg-[#041427] border border-[#17345f] rounded-xl p-4">
-        <h2 className="mb-1 font-semibold">Product Status</h2>
-        <p className="mb-4 text-xs text-[#9fb0c7]">
+      <div className="bg-surface border border-border rounded-xl p-4">
+        <h2 className="mb-1 font-semibold text-foreground">Product Status</h2>
+        <p className="mb-4 text-xs text-muted">
           Current stock distribution across products
         </p>
 
@@ -137,7 +137,7 @@ export default function ChartsSection() {
               }}
             />
           ) : (
-            <div className="flex h-full items-center justify-center text-sm text-gray-400">
+            <div className="flex h-full items-center justify-center text-sm text-muted">
               No product data available yet
             </div>
           )}

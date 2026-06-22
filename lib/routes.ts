@@ -32,6 +32,7 @@ export const ROUTES = {
     subcategoryEdit: (id: string | number) => `/admin/subcategories/edit/${id}`,
     enquiry: "/admin/enquiry",
     sidebar: "/admin/sidebar",
+    settings: "/admin/settings",
     users: "/admin/users",
   },
 } as const;

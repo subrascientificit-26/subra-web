@@ -34,7 +34,7 @@ export default function Pagination({
   return (
     <div className={`flex flex-wrap items-center justify-between gap-4 ${className}`}>
       {totalItems !== undefined && (
-        <p className="text-sm text-gray-400">
+        <p className="text-sm text-muted">
           Showing {startIndex + 1} to {endIndex} of {totalItems}
         </p>
       )}
@@ -44,7 +44,7 @@ export default function Pagination({
           type="button"
           onClick={() => onPageChange(Math.max(1, currentPage - 1))}
           disabled={currentPage === 1}
-          className="rounded-lg border border-gray-700 p-2 text-gray-300 transition hover:border-blue-500 disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-lg border border-border p-2 text-foreground transition hover:border-primary disabled:cursor-not-allowed disabled:opacity-40"
           aria-label="Previous page"
         >
           <ChevronLeft size={16} />
@@ -62,7 +62,7 @@ export default function Pagination({
               className={
                 isActive
                   ? "min-w-[36px] rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white shadow-md shadow-blue-600/30"
-                  : "min-w-[36px] rounded-lg px-3 py-2 text-sm font-medium text-gray-500 transition hover:bg-gray-800/60 hover:text-gray-200"
+                  : "min-w-[36px] rounded-lg px-3 py-2 text-sm font-medium text-muted transition hover:bg-surface-elevated hover:text-foreground"
               }
             >
               {page}
@@ -74,7 +74,7 @@ export default function Pagination({
           type="button"
           onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
           disabled={currentPage === totalPages}
-          className="rounded-lg border border-gray-700 p-2 text-gray-300 transition hover:border-blue-500 disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-lg border border-border p-2 text-foreground transition hover:border-primary disabled:cursor-not-allowed disabled:opacity-40"
           aria-label="Next page"
         >
           <ChevronRight size={16} />

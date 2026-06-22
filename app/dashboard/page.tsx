@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { Inter, Montserrat } from "next/font/google";
+import { Inter } from "next/font/google";
+import type { TableColumn } from "react-data-table-component";
 import {
-  FaSignOutAlt,
   FaBox,
   FaShoppingCart,
   FaEnvelope,
@@ -17,9 +17,11 @@ import { useToast } from "@/lib/useToast";
 import { ROUTES } from "@/lib/routes";
 import { getDisplayName, getUserInitials } from "@/lib/user";
 import LoadingState from "@/components/ui/LoadingState";
+import DataTable from "@/components/ui/DataTable";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 
 const inter = Inter({ subsets: ["latin"] });
-const montserrat = Montserrat({ subsets: ["latin"], weight: ["800"] });
 
 interface DashboardStats {
   totalOrders: number;
@@ -37,7 +39,7 @@ interface RecentEnquiry {
 
 export default function UserDashboard() {
   const router = useRouter();
-  const { toasts, removeToast, showSuccess, showError } = useToast();
+  const { toasts, removeToast, showError } = useToast();
   const [user, setUser] = useState<any>(null);
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [recentEnquiries, setRecentEnquiries] = useState<RecentEnquiry[]>([]);
@@ -81,26 +83,32 @@ export default function UserDashboard() {
     fetchDashboard();
   }, [router, showError]);
 
-  const handleLogout = async () => {
-    try {
-      await fetch("/api/auth/logout", {
-        method: "POST",
-        credentials: "include",
-      });
-    } catch {
-      // Continue clearing client state
-    }
-
-    localStorage.removeItem("token");
-    sessionStorage.removeItem("token");
-    localStorage.removeItem("rememberMe");
-    showSuccess("Logged out successfully");
-    setTimeout(() => router.push(ROUTES.login), 500);
-  };
+  const enquiryColumns: TableColumn<RecentEnquiry>[] = useMemo(
+    () => [
+      {
+        name: "ID",
+        width: "110px",
+        selector: (row) => row.id,
+        cell: (row) => <span className="font-medium text-blue-400">{row.id}</span>,
+      },
+      {
+        name: "Subject",
+        grow: 1.5,
+        selector: (row) => row.title,
+        cell: (row) => <span className="text-white">{row.title}</span>,
+      },
+      {
+        name: "Date",
+        width: "120px",
+        selector: (row) => row.date,
+      },
+    ],
+    []
+  );
 
   if (loading) {
     return (
-      <div className={`${inter.className} min-h-screen bg-gradient-to-br from-slate-900 to-slate-800`}>
+      <div className={`${inter.className} min-h-screen bg-background text-foreground`}>
         <LoadingState message="Loading dashboard..." fullScreen />
       </div>
     );
@@ -110,24 +118,12 @@ export default function UserDashboard() {
   const initials = user ? getUserInitials(user) : "U";
 
   return (
-    <div className={`${inter.className} min-h-screen bg-gradient-to-br from-slate-900 to-slate-800`}>
+    <div className={`${inter.className} min-h-screen flex flex-col bg-background text-foreground`}>
       <ToastContainer toasts={toasts} onClose={removeToast} />
 
-      <nav className="bg-slate-950 border-b border-slate-700 shadow-lg">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-          <h1 className={`${montserrat.className} text-2xl font-bold text-blue-600`}>
-            Patient Dashboard
-          </h1>
-          <button
-            onClick={handleLogout}
-            className="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded cursor-pointer transition"
-          >
-            <FaSignOutAlt /> Logout
-          </button>
-        </div>
-      </nav>
+      <Navbar />
 
-      <div className="max-w-7xl mx-auto px-4 py-8">
+      <main className="flex-grow max-w-7xl mx-auto w-full px-4 py-8">
         <div className="bg-gradient-to-r from-blue-600 to-blue-800 text-white rounded-lg p-6 mb-8">
           <div className="flex items-center gap-4">
             <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white/15 text-xl font-bold">
@@ -221,14 +217,16 @@ export default function UserDashboard() {
             {recentEnquiries.length === 0 ? (
               <p className="text-slate-300 mb-4">You have not submitted any enquiries yet.</p>
             ) : (
-              <div className="mb-4 space-y-3">
-                {recentEnquiries.map((enquiry) => (
-                  <div key={enquiry.id} className="rounded-lg bg-slate-800/70 px-4 py-3">
-                    <p className="text-sm font-semibold text-blue-300">{enquiry.id}</p>
-                    <p className="text-white">{enquiry.title}</p>
-                    <p className="text-xs text-slate-400">{enquiry.date}</p>
-                  </div>
-                ))}
+              <div className="mb-4">
+                <DataTable
+                  columns={enquiryColumns}
+                  data={recentEnquiries}
+                  noDataMessage="No enquiries yet"
+                  paginationPerPage={5}
+                  fixedPageSize
+                  showRowIndex={false}
+                  responsive={false}
+                />
               </div>
             )}
 
@@ -240,7 +238,9 @@ export default function UserDashboard() {
             </Link>
           </div>
         </div>
-      </div>
+      </main>
+
+      <Footer />
     </div>
   );
 }

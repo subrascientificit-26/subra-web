@@ -155,7 +155,11 @@ export default function ProfileDropdown() {
 
           <div className="border-t border-slate-700 p-2">
             <Link
-              href={dashboardHref}
+              href={
+                user.role === "admin"
+                  ? `${ROUTES.admin.settings}?tab=profile`
+                  : dashboardHref
+              }
               onClick={() => setOpen(false)}
               className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-gray-200 hover:bg-slate-800 transition"
             >

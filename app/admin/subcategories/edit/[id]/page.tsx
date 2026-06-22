@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, Save } from 'lucide-react';
+import SimpleImageUpload from '@/components/admin/SimpleImageUpload';
 import { ToastContainer } from '@/components/Toast';
 import { useToast } from '@/lib/useToast';
 
@@ -15,7 +16,7 @@ export default function SubcategoryEditPage() {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [categoryId, setCategoryId] = useState('');
-  const [image, setImage] = useState<File | null>(null);
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [categories, setCategories] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -63,20 +64,6 @@ export default function SubcategoryEditPage() {
 
   
 
-  const handleImageChange = (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    setImage(file);
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setImagePreview(reader.result as string);
-    };
-    reader.readAsDataURL(file);
-  };
-
   const handleSave = async () => {
     setSuccess('');
 
@@ -103,9 +90,7 @@ export default function SubcategoryEditPage() {
       formData.append('name', name);
       formData.append('description', description);
       formData.append('categoryId', categoryId);
-      if (image) {
-        formData.append('image', image);
-      }
+      if (imageFile) formData.append('image', imageFile);
 
       const res = await fetch('/api/subcategory', {
         method: 'PUT',
@@ -192,23 +177,26 @@ export default function SubcategoryEditPage() {
           />
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-2">
-          <div>
-            <label className="block mb-2 text-sm text-[#cbd5e1]">Subcategory Image</label>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={handleImageChange}
-              className="w-full rounded-xl border border-[#1e293b] bg-[#0f172a] p-3 text-sm text-white outline-none"
-            />
-          </div>
-
-          {imagePreview && (
-            <div className="rounded-xl border border-[#1e293b] bg-[#0b1220] p-4">
-              <p className="mb-2 text-sm text-[#94a3b8]">Preview</p>
-              <img src={imagePreview} alt="Preview" className="h-40 w-full rounded-xl object-cover" />
-            </div>
-          )}
+        <div>
+          <SimpleImageUpload
+            label="Subcategory Image"
+            previewUrl={imagePreview}
+            onChange={(file) => {
+              setImageFile(file);
+              if (file) {
+                setImagePreview(URL.createObjectURL(file));
+              }
+            }}
+            onRemove={
+              imagePreview
+                ? () => {
+                    setImageFile(null);
+                    setImagePreview(null);
+                  }
+                : undefined
+            }
+            hint="Upload subcategory image"
+          />
         </div>
 
         <button

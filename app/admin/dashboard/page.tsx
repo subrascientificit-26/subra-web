@@ -10,11 +10,11 @@ export default function AdminDashboardPage() {
     <section className="p-4 lg:p-6 space-y-4">
       <StatsCards />
 
+      <ActionCards />
+
       <ChartsSection />
 
       <TablesSection />
-
-      <ActionCards />
     </section>
   );
 }

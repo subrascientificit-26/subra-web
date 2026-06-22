@@ -1,6 +1,9 @@
+"use client";
+
 import Link from 'next/link';
 import Image from 'next/image';
 import { ROUTES } from '@/lib/routes';
+import { useSiteSettings } from '@/lib/hooks/useSiteSettings';
 
 import {
   ChevronRight,
@@ -38,8 +41,11 @@ const features = [
 ];
 
 export default function Hero() {
+  const { settings } = useSiteSettings();
+  const siteTitle = [settings.siteName, settings.siteTagline].filter(Boolean).join(" ") || "Welcome";
+
   return (
-    <section className="bg-[#020817] text-white overflow-hidden">
+    <section className="bg-background text-foreground overflow-hidden">
 
       <div className="max-w-[98%] mx-auto sm:px-3">
 
@@ -54,12 +60,12 @@ export default function Hero() {
             </p>
 
             <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold leading-tight mb-3">
-              Patient CATALOGUE
+              {siteTitle}
             </h1>
 
             <div className="w-16 sm:w-20 h-1 bg-blue-500 mb-4"></div>
 
-            <p className="text-sm sm:text-base lg:text-lg text-gray-300 leading-6 sm:leading-7 mb-5">
+            <p className="text-sm sm:text-base lg:text-lg text-muted leading-6 sm:leading-7 mb-5">
               Your trusted partner for high-quality specialty
               chemicals, laboratory reagents, instruments and lab
               consumables. Explore our extensive range of products
@@ -100,20 +106,13 @@ export default function Hero() {
               className="object-cover"
             />
 
-            {/* Dark Overlay */}
-            <div className="absolute inset-0 bg-black/35"></div>
+            <div className="absolute inset-0 bg-black/35 theme-light:bg-black/10"></div>
 
-            {/* Left Shade */}
-            <div className="absolute inset-0 bg-[linear-gradient(to_right,#020817_0%,rgba(2,8,23,0.85)_12%,rgba(2,8,23,0)_35%)]"></div>
-
-            {/* Right Shade */}
-            <div className="absolute inset-0 bg-[linear-gradient(to_left,#020817_0%,rgba(2,8,23,0.75)_10%,rgba(2,8,23,0)_30%)]"></div>
-
-            {/* Top Shade */}
-            <div className="absolute inset-0 bg-[linear-gradient(to_bottom,#020817_0%,rgba(2,8,23,0.7)_10%,rgba(2,8,23,0)_28%)]"></div>
-
-            {/* Bottom Shade */}
-            <div className="absolute inset-0 bg-[linear-gradient(to_top,#020817_0%,rgba(2,8,23,0.9)_12%,rgba(2,8,23,0)_35%)]"></div>
+            {/* Dark overlays — hidden in light mode */}
+            <div className="absolute inset-0 bg-[linear-gradient(to_right,#020817_0%,rgba(2,8,23,0.85)_12%,rgba(2,8,23,0)_35%)] theme-light:hidden"></div>
+            <div className="absolute inset-0 bg-[linear-gradient(to_left,#020817_0%,rgba(2,8,23,0.75)_10%,rgba(2,8,23,0)_30%)] theme-light:hidden"></div>
+            <div className="absolute inset-0 bg-[linear-gradient(to_bottom,#020817_0%,rgba(2,8,23,0.7)_10%,rgba(2,8,23,0)_28%)] theme-light:hidden"></div>
+            <div className="absolute inset-0 bg-[linear-gradient(to_top,#020817_0%,rgba(2,8,23,0.9)_12%,rgba(2,8,23,0)_35%)] theme-light:hidden"></div>
 
             {/* Blue Effect */}
             <div className="absolute inset-0 bg-blue-900/10"></div>
@@ -123,9 +122,9 @@ export default function Hero() {
         {/* ================= FEATURES ================= */}
         <div>
 
-          <div className="border border-gray-700/70 rounded-2xl overflow-hidden bg-[#071224]/95 backdrop-blur-sm">
+          <div className="border border-border rounded-2xl overflow-hidden bg-surface backdrop-blur-sm">
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-gray-700/70">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-border">
 
               {features.map((feature, index) => {
                 const Icon = feature.icon;
@@ -142,7 +141,7 @@ export default function Hero() {
                         className="
                           w-14 h-14 sm:w-16 sm:h-16
                           rounded-full
-                          border border-blue-700/70
+                          border border-primary/40
                           flex items-center justify-center
                         "
                       >
@@ -158,16 +157,16 @@ export default function Hero() {
                     <div>
 
                       {feature.count && (
-                        <h2 className="text-lg sm:text-xl font-bold text-white leading-none mb-1">
+                        <h2 className="text-lg sm:text-xl font-bold text-foreground leading-none mb-1">
                           {feature.count}
                         </h2>
                       )}
 
-                      <h3 className="text-sm sm:text-base lg:text-lg font-semibold text-white mb-1">
+                      <h3 className="text-sm sm:text-base lg:text-lg font-semibold text-foreground mb-1">
                         {feature.title}
                       </h3>
 
-                      <p className="text-xs sm:text-sm text-gray-400 leading-5">
+                      <p className="text-xs sm:text-sm text-muted leading-5">
                         {feature.description}
                       </p>
                     </div>

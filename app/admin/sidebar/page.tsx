@@ -16,6 +16,7 @@ import { BadgeCell } from "@/components/admin/DetailCells";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { ToastContainer } from "@/components/Toast";
 import { useToast } from "@/lib/useToast";
+import { invalidateSidebarCache } from "@/lib/hooks/useSidebarItems";
 
 interface SidebarItem {
   id: number;
@@ -62,6 +63,7 @@ export default function AdminSidebarPage() {
         throw new Error(data.error || "Failed to load sidebar items");
       }
       setItems(Array.isArray(data) ? data : []);
+      invalidateSidebarCache();
     } catch (error) {
       showError(error instanceof Error ? error.message : "Failed to load sidebar items");
       setItems([]);
@@ -215,12 +217,18 @@ export default function AdminSidebarPage() {
     <AdminListLayout>
       <ToastContainer toasts={toasts} onClose={removeToast} />
 
-      <AdminCrudLayout
-        title="Sidebar Management"
-        description="Create navigation links stored in the database and shown on the website."
-        form={
-          <AdminFormPanel title={form.id ? "Edit Sidebar Item" : "Create Sidebar Item"}>
-            <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="h-[calc(100vh-145px)] min-h-0 flex flex-col">
+        <AdminCrudLayout
+          title="Sidebar Management"
+          description="Create navigation links stored in the database and shown on the website."
+          compact
+          fitViewport
+          form={
+            <AdminFormPanel
+              compact
+              title={form.id ? "Edit Sidebar Item" : "Create Sidebar Item"}
+            >
+              <form onSubmit={handleSubmit} className="space-y-3">
               <AdminInput
                 label="Label"
                 required
@@ -287,7 +295,7 @@ export default function AdminSidebarPage() {
           </AdminFormPanel>
         }
       >
-        <AdminTablePanel>
+        <AdminTablePanel fitViewport>
           <AdminDataTable
             columns={columns}
             data={items}
@@ -296,6 +304,7 @@ export default function AdminSidebarPage() {
           />
         </AdminTablePanel>
       </AdminCrudLayout>
+      </div>
 
       <ConfirmDialog
         open={confirmDeleteId !== null}

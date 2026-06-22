@@ -4,7 +4,6 @@ import { useEffect, useState, useMemo, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 
-import { FaImage } from "react-icons/fa";
 import { RequiredMark } from "@/components/ui/FieldLabel";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { ToastContainer } from "@/components/Toast";
@@ -13,7 +12,17 @@ import AdminListLayout from "@/components/admin/AdminListLayout";
 import AdminTableSection from "@/components/admin/AdminTableSection";
 import AdminActionButtons from "@/components/admin/AdminActionButtons";
 import { DescriptionCell, ImageCell } from "@/components/admin/DetailCells";
+import SimpleImageUpload from "@/components/admin/SimpleImageUpload";
 import type { TableColumn } from "react-data-table-component";
+import {
+  ADMIN_CARD_CLASS,
+  ADMIN_EMPTY_BADGE_CLASS,
+  ADMIN_INPUT_CLASS,
+  ADMIN_LABEL_CLASS,
+  ADMIN_SECONDARY_BTN_CLASS,
+  ADMIN_TEXTAREA_CLASS,
+  withFieldError,
+} from "@/lib/admin/formStyles";
 
 // =========================
 // VALIDATION SCHEMAS
@@ -42,7 +51,7 @@ export default function CategoryPage() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [image, setImage] = useState<File | null>(null);
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
 
   // UI Flow States
@@ -104,7 +113,7 @@ export default function CategoryPage() {
       if (editingId) formData.append("id", String(editingId));
       formData.append("name", name.trim());
       formData.append("description", description.trim());
-      if (image) formData.append("image", image);
+      if (imageFile) formData.append("image", imageFile);
 
       const res = await fetch("/api/category", {
         method: editingId ? "PUT" : "POST",
@@ -160,28 +169,18 @@ export default function CategoryPage() {
   const resetForm = () => {
     setName("");
     setDescription("");
-    setImage(null);
+    setImageFile(null);
     setImagePreview(null);
     setEditingId(null);
     setFormErrors({});
-  };
-
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setImage(file);
-    const reader = new FileReader();
-    reader.onloadend = () => setImagePreview(reader.result as string);
-    reader.readAsDataURL(file);
   };
 
   const populateEditForm = (item: any) => {
     setEditingId(item.id);
     setName(item.name);
     setDescription(item.description || "");
+    setImageFile(null);
     setImagePreview(item.image || null);
-    setImage(null);
     setFormErrors({});
   };
 
@@ -201,8 +200,8 @@ export default function CategoryPage() {
   const columns: TableColumn<any>[] = [
     {
       name: "Image",
-      width: "90px",
-      cell: (row) => <ImageCell src={row.image} alt={row.name} />,
+      width: "80px",
+      cell: (row) => <ImageCell src={row.image} alt={row.name} size="sm" />,
     },
     {
       name: "Category Name",
@@ -211,7 +210,7 @@ export default function CategoryPage() {
       selector: (row) => row.name,
       cell: (row) => (
         <div className="py-2">
-          <div className="font-semibold text-slate-200 text-sm tracking-wide">
+          <div className="font-semibold text-foreground text-sm tracking-wide">
             {row.name}
           </div>
         </div>
@@ -233,7 +232,7 @@ export default function CategoryPage() {
           className={`px-2.5 py-0.5 text-xs font-semibold rounded-full font-mono ${
             row.subcategories?.length
               ? "bg-indigo-500/10 border border-indigo-500/20 text-indigo-400"
-              : "bg-slate-800/50 border border-slate-700/30 text-slate-500"
+              : ADMIN_EMPTY_BADGE_CLASS
           }`}
         >
           {row.subcategories?.length || 0}
@@ -251,7 +250,7 @@ export default function CategoryPage() {
           className={`px-2.5 py-0.5 text-xs font-semibold rounded-full font-mono ${
             row.productCount
               ? "bg-emerald-500/10 border border-emerald-500/20 text-emerald-400"
-              : "bg-slate-800/50 border border-slate-700/30 text-slate-500"
+              : ADMIN_EMPTY_BADGE_CLASS
           }`}
         >
           {row.productCount ?? 0}
@@ -273,17 +272,16 @@ export default function CategoryPage() {
 
   return (
     <AdminListLayout>
-      <h2 className="text-xl font-bold text-slate-100 mb-3">Category</h2>
-      <div className="bg-[#030712] text-slate-100 p-4 lg:p-0 selection:bg-blue-500/30 antialiased">
+      <h2 className="text-xl font-bold text-foreground mb-3">Category</h2>
+      <div className="bg-background text-foreground p-4 lg:p-0 selection:bg-blue-500/30 antialiased">
         <div className="max-w-7xl mx-auto space-y-6">
           <ToastContainer toasts={toasts} onClose={removeToast} />
 
           <div className="grid grid-cols-1 xl:grid-cols-4 gap-6 items-start">
-            {/* MANIFEST CONTROL REGISTRY (FORM) */}
-            <div className="xl:col-span-1 rounded-2xl bg-[#0b1329]/60 border border-slate-800/80 p-5 backdrop-blur-xl sticky top-6 shadow-xl space-y-5">
+            <div className={`xl:col-span-1 ${ADMIN_CARD_CLASS} sticky top-6 space-y-5`}>
               <div className="space-y-4">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+                  <label className={ADMIN_LABEL_CLASS}>
                     Category Name
                     <RequiredMark />
                   </label>
@@ -292,7 +290,7 @@ export default function CategoryPage() {
                     placeholder="e.g., Industrial Hardware"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className={`w-full h-11 rounded-xl bg-slate-950 border ${formErrors.name ? "border-red-500/50 focus:border-red-500" : "border-slate-800 focus:border-blue-500"} px-3.5 text-sm text-slate-200 outline-none transition-all`}
+                    className={withFieldError(ADMIN_INPUT_CLASS, Boolean(formErrors.name))}
                   />
                   {formErrors.name && (
                     <p className="text-[11px] text-red-400 mt-1.5 flex items-center gap-1 font-medium">
@@ -302,7 +300,29 @@ export default function CategoryPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
+                  <SimpleImageUpload
+                    label="Category Image"
+                    previewUrl={imagePreview}
+                    onChange={(file) => {
+                      setImageFile(file);
+                      if (file) {
+                        setImagePreview(URL.createObjectURL(file));
+                      }
+                    }}
+                    onRemove={
+                      imagePreview
+                        ? () => {
+                            setImageFile(null);
+                            setImagePreview(null);
+                          }
+                        : undefined
+                    }
+                    hint="Upload category image"
+                  />
+                </div>
+
+                <div>
+                  <label className={ADMIN_LABEL_CLASS}>
                     Category Summary
                   </label>
                   <textarea
@@ -310,52 +330,13 @@ export default function CategoryPage() {
                     placeholder="Describe the category..."
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    className={`w-full rounded-xl bg-slate-950 border ${formErrors.description ? "border-red-500/50 focus:border-red-500" : "border-slate-800 focus:border-blue-500"} p-3.5 text-sm text-slate-200 outline-none transition-all resize-none`}
+                    className={withFieldError(ADMIN_TEXTAREA_CLASS, Boolean(formErrors.description))}
                   />
                   {formErrors.description && (
                     <p className="text-[11px] text-red-400 mt-1.5 font-medium">
                       {formErrors.description}
                     </p>
                   )}
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">
-                    Image
-                  </label>
-                  <label className="h-18 rounded-xl border border-dashed border-slate-800 bg-slate-950 hover:border-blue-500/50 flex flex-col items-center justify-center gap-1.5 cursor-pointer transition-all relative overflow-hidden group">
-                    {imagePreview ? (
-                      <>
-                        <img
-                          src={imagePreview}
-                          alt="Uploaded Resource Mapping"
-                          className="w-full h-full object-cover opacity-40 group-hover:opacity-20 transition-all"
-                        />
-                        <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/20">
-                          <FaImage className="text-blue-400 mb-1" />
-                          <span className="text-[11px] text-slate-300 font-medium">
-                            Replace Matrix Graphic
-                          </span>
-                        </div>
-                      </>
-                    ) : (
-                      <>
-                        <FaImage
-                          className="text-slate-600 group-hover:text-blue-400 transition-colors"
-                          size={16}
-                        />
-                        <span className="text-[11px] text-slate-500">
-                          Upload metadata thumbnail asset
-                        </span>
-                      </>
-                    )}
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleImageChange}
-                      className="hidden"
-                    />
-                  </label>
                 </div>
 
                 <div className="flex flex-col gap-2 pt-2">
@@ -373,7 +354,7 @@ export default function CategoryPage() {
                   {editingId && (
                     <button
                       onClick={resetForm}
-                      className="w-full h-11 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 font-medium text-sm hover:bg-slate-800 hover:text-slate-200 transition-all"
+                      className={`w-full h-11 ${ADMIN_SECONDARY_BTN_CLASS}`}
                     >
                       Cancel
                     </button>

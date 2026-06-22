@@ -1,14 +1,14 @@
-import { FaFolder } from "react-icons/fa";
+import { ImageIcon } from "lucide-react";
 
 export function RowIndexCell({ index }: { index: number }) {
   return (
-    <span className="font-mono text-xs font-bold text-slate-500">{index}</span>
+    <span className="font-mono text-xs font-bold text-muted">{index}</span>
   );
 }
 
 export function IdCell({ id }: { id: number | string }) {
   return (
-    <span className="font-mono text-xs font-bold text-slate-500">#{id}</span>
+    <span className="font-mono text-xs font-bold text-muted">#{id}</span>
   );
 }
 
@@ -25,12 +25,12 @@ export function ImageCell({
 
   return (
     <div
-      className={`relative ${dimensions} overflow-hidden rounded-xl border border-slate-800 bg-slate-950 flex items-center justify-center`}
+      className={`relative ${dimensions} overflow-hidden rounded-xl border border-border bg-surface flex items-center justify-center`}
     >
       {src ? (
         <img src={src} alt={alt} className="h-full w-full object-cover" />
       ) : (
-        <FaFolder className="text-slate-700" size={14} />
+        <ImageIcon className="text-muted" size={14} />
       )}
     </div>
   );
@@ -38,7 +38,7 @@ export function ImageCell({
 
 export function DescriptionCell({ text }: { text?: string | null }) {
   return (
-    <span className="line-clamp-2 text-xs leading-relaxed text-slate-400">
+    <span className="line-clamp-2 text-xs leading-relaxed text-muted">
       {text?.trim() || "—"}
     </span>
   );
@@ -62,6 +62,27 @@ export function BadgeCell({
       className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${tones[tone]}`}
     >
       {label}
+    </span>
+  );
+}
+
+export function DateCell({ value }: { value?: string | Date | null }) {
+  if (!value) {
+    return <span className="text-xs text-muted">—</span>;
+  }
+
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) {
+    return <span className="text-xs text-muted">—</span>;
+  }
+
+  return (
+    <span className="text-xs text-muted whitespace-nowrap">
+      {date.toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      })}
     </span>
   );
 }

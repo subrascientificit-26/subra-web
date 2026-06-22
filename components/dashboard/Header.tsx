@@ -1,8 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-
-import { Bell, Menu } from 'lucide-react';
+import Link from 'next/link';
+import { Home, Menu } from 'lucide-react';
+import { ROUTES } from '@/lib/routes';
+import { PAGE_CONTAINER_CLASS } from '@/lib/layout';
+import ThemeToggle from '@/components/ThemeToggle';
 
 interface HeaderProps {
   setSidebarOpen: (value: boolean) => void;
@@ -40,6 +43,13 @@ export default function Header({
     };
 
     fetchUser();
+
+    const handleProfileUpdated = () => {
+      fetchUser();
+    };
+
+    window.addEventListener("profile-updated", handleProfileUpdated);
+    return () => window.removeEventListener("profile-updated", handleProfileUpdated);
   }, []);
 
   return (
@@ -47,12 +57,12 @@ export default function Header({
       className="
         fixed top-0 right-0 left-0 lg:left-[250px]
         z-50 h-[75px]
-        bg-[#020817]/95 backdrop-blur-md
-        border-b border-[#11213b]
-        flex items-center justify-between
-        px-4 lg:px-8
+        bg-surface/95 backdrop-blur-md
+        border-b border-border
+        text-foreground
       "
     >
+      <div className={`${PAGE_CONTAINER_CLASS} h-full flex items-center justify-between`}>
       <div className="flex items-center gap-5">
         <button
           onClick={() => setSidebarOpen(true)}
@@ -66,7 +76,7 @@ export default function Header({
             Dashboard
           </h1>
 
-          <p className="text-[#aebbd1] text-[12px]">
+          <p className="text-muted text-[12px]">
             Welcome back, {user.name || 'Admin User'}!
           </p>
         </div>
@@ -82,7 +92,7 @@ export default function Header({
             })}
           </p>
 
-          <p className="text-[#b7c3d7] text-[11px]">
+          <p className="text-muted text-[11px]">
             {new Date().toLocaleTimeString('en-US', {
               hour: '2-digit',
               minute: '2-digit',
@@ -92,33 +102,51 @@ export default function Header({
         </div>
 
         <div className="flex items-center gap-3">
-          {user.profile ? (
-            <img
-              src={user.profile}
-              alt="Profile"
-              className="
+          <Link
+            href={ROUTES.home}
+            className="flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-surface-elevated text-muted transition hover:bg-primary hover:text-white"
+            title="Go to home page"
+            aria-label="Home"
+          >
+            <Home size={18} />
+          </Link>
+
+          <ThemeToggle syncToSettings />
+
+          <Link
+            href={`${ROUTES.admin.settings}?tab=profile`}
+            className="flex items-center gap-3 rounded-lg px-2 py-1 transition hover:bg-surface-elevated"
+            title="Profile settings"
+          >
+            {user.profile ? (
+              <img
+                src={user.profile}
+                alt="Profile"
+                className="
                 w-[34px] h-[34px]
                 rounded-full
                 object-cover
               "
-            />
-          ) : (
-            <div
-              className="
+              />
+            ) : (
+              <div
+                className="
                 w-[34px] h-[34px]
                 rounded-full bg-[#2563eb]
                 flex items-center justify-center
                 text-white font-semibold
               "
-            >
-              {user.name?.charAt(0).toUpperCase() || 'A'}
-            </div>
-          )}
+              >
+                {user.name?.charAt(0).toUpperCase() || 'A'}
+              </div>
+            )}
 
-          <span className="hidden md:block text-[13px]">
-            {user.name || 'Admin User'}
-          </span>
+            <span className="hidden md:block text-[13px]">
+              {user.name || 'Admin User'}
+            </span>
+          </Link>
         </div>
+      </div>
       </div>
     </header>
   );

@@ -14,7 +14,7 @@ export default function AdminActionButtons({
       <button
         type="button"
         onClick={onEdit}
-        className="p-2 rounded-lg bg-slate-900 border border-slate-800 hover:border-blue-500/30 text-slate-400 hover:text-blue-400 transition-all shadow-sm"
+        className="p-2 rounded-lg bg-surface border border-border hover:border-blue-500/30 text-muted hover:text-blue-400 transition-all shadow-sm"
         title="Edit"
       >
         <FaEdit size={12} />
@@ -22,7 +22,7 @@ export default function AdminActionButtons({
       <button
         type="button"
         onClick={onDelete}
-        className="p-2 rounded-lg bg-slate-900 border border-slate-800 hover:border-red-500/30 text-slate-400 hover:text-red-400 transition-all shadow-sm"
+        className="p-2 rounded-lg bg-surface border border-border hover:border-red-500/30 text-muted hover:text-red-400 transition-all shadow-sm"
         title="Delete"
       >
         <FaTrash size={12} />

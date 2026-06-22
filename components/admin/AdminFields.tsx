@@ -8,9 +8,9 @@ import type {
 import { RequiredMark } from "@/components/ui/FieldLabel";
 
 const fieldClass =
-  "w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2.5 text-sm text-white outline-none transition focus:border-blue-500";
+  "w-full rounded-xl border border-border bg-surface px-3 py-2.5 text-sm text-foreground outline-none transition focus:border-primary placeholder:text-muted";
 const labelClass =
-  "mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-400";
+  "mb-2 block text-xs font-semibold uppercase tracking-wider text-muted";
 const errorClass = "mt-1.5 text-[11px] font-medium text-red-400";
 
 interface FieldProps {
@@ -134,7 +134,7 @@ export function AdminFormActions({
         <button
           type="button"
           onClick={onCancel}
-          className="w-full h-11 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 font-medium text-sm hover:bg-slate-800 hover:text-slate-200 transition-all"
+          className="w-full h-11 rounded-xl border border-border bg-surface text-muted font-medium text-sm hover:bg-surface-elevated hover:text-foreground transition-all"
         >
           Cancel
         </button>
@@ -153,7 +153,7 @@ export function AdminCheckbox({
   onChange: (checked: boolean) => void;
 }) {
   return (
-    <label className="flex items-center gap-2 text-sm text-slate-300">
+    <label className="flex items-center gap-2 text-sm text-foreground">
       <input
         type="checkbox"
         checked={checked}

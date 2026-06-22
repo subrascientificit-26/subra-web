@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { MessageSquareText } from 'lucide-react';
 import { ROUTES } from '@/lib/routes';
 import LoadingState from '@/components/ui/LoadingState';
 
@@ -57,47 +58,73 @@ export default function TablesSection() {
 
   return (
     <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 mt-4">
-      <div className="bg-[#041427] border border-[#17345f] rounded-xl p-4">
+      <div className="bg-surface border border-border rounded-xl p-4 xl:col-span-2">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-semibold">Recent Enquiries</h2>
-          <Link href={ROUTES.admin.enquiry} className="text-xs text-[#0b5cff] hover:underline">
+          <h2 className="font-semibold text-foreground">Recent Enquiries</h2>
+          <Link href={ROUTES.admin.enquiry} className="text-xs text-primary hover:underline">
             View all
           </Link>
         </div>
 
         {recentEnquiries.length === 0 ? (
-          <p className="text-sm text-gray-400">No enquiries yet</p>
+          <p className="text-sm text-muted">No enquiries yet</p>
         ) : (
-          <div className="space-y-4">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {recentEnquiries.map((enquiry) => (
-              <div key={enquiry.id} className="border-b border-[#17345f] pb-3 last:border-b-0">
-                <p className="text-[#0b5cff]">{enquiry.id}</p>
-                <p className="text-sm text-white">{enquiry.title}</p>
-                <p className="text-[12px] text-gray-400">
-                  {enquiry.name} • {enquiry.date}
-                </p>
+              <div
+                key={enquiry.id}
+                className="rounded-xl border border-border bg-surface-elevated px-4 py-3 transition hover:border-primary/40"
+              >
+                <div className="flex gap-3">
+                  <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border border-primary/20 bg-primary/10">
+                    <MessageSquareText size={18} className="text-primary" />
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <div className="mb-1 flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <h4 className="truncate text-sm font-semibold text-foreground">
+                          {enquiry.id}
+                        </h4>
+                        <p className="mt-0.5 truncate text-sm text-muted">{enquiry.title}</p>
+                      </div>
+                    </div>
+
+                    <p className="truncate text-xs text-foreground">{enquiry.name}</p>
+                    <a
+                      href={`mailto:${enquiry.email}`}
+                      className="mt-0.5 block truncate text-xs text-primary hover:underline"
+                    >
+                      {enquiry.email}
+                    </a>
+                    <p className="mt-2 text-xs text-muted">{enquiry.date}</p>
+                  </div>
+                </div>
               </div>
             ))}
           </div>
         )}
       </div>
 
-      <div className="bg-[#041427] border border-[#17345f] rounded-xl p-4">
+      <div className="bg-surface border border-border rounded-xl p-4 xl:col-span-2">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-semibold">Product Details</h2>
-          <Link href={ROUTES.admin.products} className="text-xs text-[#0b5cff] hover:underline">
+          <h2 className="font-semibold text-foreground">Product Details</h2>
+          <Link href={ROUTES.admin.products} className="text-xs text-primary hover:underline">
             Manage products
           </Link>
         </div>
 
         {productRows.length === 0 ? (
-          <p className="text-sm text-gray-400">No product data available</p>
+          <p className="text-sm text-muted">No product data available</p>
         ) : (
-          <div className="space-y-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {productRows.map((row) => (
-              <div key={row.label} className="flex items-center justify-between rounded-lg bg-[#07152b] px-4 py-3">
-                <span className="text-sm text-[#c6d0df]">{row.label}</span>
-                <span className="text-lg font-bold text-white">{row.value}</span>
+              <div
+                key={row.label}
+                className="flex flex-col items-center justify-center rounded-lg bg-surface-elevated px-4 py-3 text-center"
+              >
+                <span className="text-sm text-muted">{row.label}</span>
+                <span className="text-lg font-bold text-foreground">{row.value}</span>
               </div>
             ))}
           </div>

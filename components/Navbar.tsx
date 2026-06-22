@@ -14,9 +14,12 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ROUTES, buildSearchUrl } from "@/lib/routes";
+import { PAGE_CONTAINER_CLASS } from "@/lib/layout";
 import { useSidebarItems } from "@/lib/hooks/useSidebarItems";
 import type { SidebarNavItem } from "@/components/ui/DynamicNav";
 import ProfileDropdown from "@/components/ProfileDropdown";
+import SiteBranding from "@/components/SiteBranding";
+import ThemeToggle from "@/components/ThemeToggle";
 
 export default function Navbar() {
   const router = useRouter();
@@ -78,33 +81,26 @@ export default function Navbar() {
       : "hover:text-blue-400 transition";
 
   return (
-    <nav className="bg-slate-900 text-white w-full">
-      <div className="max-w-[98%] mx-auto px-2 sm:px-3 lg:px-4">
+    <nav className="bg-surface text-foreground border-b border-border w-full">
+      <div className={PAGE_CONTAINER_CLASS}>
         <div className="flex items-center justify-between py-4 gap-4">
-          <Link href={ROUTES.home} className="flex flex-col leading-none flex-shrink-0">
-            <div className="text-xl sm:text-2xl md:text-3xl font-bold text-red-500">
-              Patient
-            </div>
-            <span className="text-[10px] sm:text-xs md:text-sm tracking-wide">
-              CATALOGUE
-            </span>
-          </Link>
+          <SiteBranding href={ROUTES.home} />
 
           <div className="hidden lg:flex items-center flex-1 max-w-3xl mx-4 gap-3">
-            <div className="flex items-center flex-1 bg-black border border-gray-600 rounded-md overflow-hidden h-11">
+            <div className="flex items-center flex-1 bg-surface-elevated border border-border rounded-md overflow-hidden h-11">
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(event) => setSearchQuery(event.target.value)}
                 onKeyDown={(event) => event.key === "Enter" && handleSearch()}
                 placeholder="Search for products, CAS No., specification..."
-                className="flex-1 px-4 h-full bg-black text-white placeholder:text-gray-400 text-sm focus:outline-none"
+                className="flex-1 px-4 h-full bg-surface-elevated text-foreground placeholder:text-muted text-sm focus:outline-none"
               />
 
                 <select
                 value={searchScope}
                 onChange={(event) => setSearchScope(event.target.value)}
-                className="bg-slate-800 text-gray-300 px-3 h-full text-sm border-l border-gray-600 outline-none"
+                className="bg-surface text-muted px-3 h-full text-sm border-l border-border outline-none"
               >
                 <option value="all">All</option>
                 <option value="products">Products</option>
@@ -115,7 +111,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={handleSearch}
-              className="bg-[#0B5ED7] hover:bg-[#0A53BE] h-11 px-5 rounded-md transition flex items-center justify-center gap-2 whitespace-nowrap text-sm"
+              className="bg-[#0B5ED7] hover:bg-[#0A53BE] text-white h-11 px-5 rounded-md transition flex items-center justify-center gap-2 whitespace-nowrap text-sm"
             >
               <Search size={18} />
               Search
@@ -123,6 +119,7 @@ export default function Navbar() {
           </div>
 
           <div className="hidden md:flex items-center gap-4 lg:gap-6 flex-shrink-0">
+            <ThemeToggle />
             <ProfileDropdown />
 
             <Link
@@ -134,7 +131,8 @@ export default function Navbar() {
             </Link>
           </div>
 
-          <div className="md:hidden">
+          <div className="md:hidden flex items-center gap-3">
+            <ThemeToggle />
             <button
               type="button"
               onClick={() => setIsOpen(!isOpen)}
@@ -146,7 +144,7 @@ export default function Navbar() {
         </div>
 
         {isOpen && (
-          <div className="lg:hidden border-t border-slate-700 pt-4 pb-4">
+          <div className="lg:hidden border-t border-border pt-4 pb-4">
             <div className="flex flex-col gap-3">
               <input
                 type="text"
@@ -154,14 +152,14 @@ export default function Navbar() {
                 onChange={(event) => setSearchQuery(event.target.value)}
                 onKeyDown={(event) => event.key === "Enter" && handleSearch()}
                 placeholder="Search products..."
-                className="w-full px-4 py-3 rounded-md bg-black border border-gray-700 text-sm focus:outline-none"
+                className="w-full px-4 py-3 rounded-md bg-surface-elevated border border-border text-sm text-foreground focus:outline-none"
               />
 
               <div className="flex gap-2">
                 <select
                   value={searchScope}
                   onChange={(event) => setSearchScope(event.target.value)}
-                  className="bg-slate-800 border border-gray-700 rounded-md px-3 py-3 text-sm w-28 outline-none"
+                  className="bg-surface-elevated border border-border rounded-md px-3 py-3 text-sm w-28 outline-none text-foreground"
                 >
                   <option value="all">All</option>
                   <option value="products">Products</option>
@@ -171,14 +169,19 @@ export default function Navbar() {
                 <button
                   type="button"
                   onClick={handleSearch}
-                  className="flex-1 bg-blue-600 hover:bg-blue-700 rounded-md py-3 text-sm flex items-center justify-center gap-2"
+                  className="flex-1 bg-blue-600 hover:bg-blue-700 text-white rounded-md py-3 text-sm flex items-center justify-center gap-2"
                 >
                   <Search size={16} />
                   Search
                 </button>
               </div>
 
-              <div className="border-t border-slate-700 pt-4 mt-2">
+              <div className="border-t border-border pt-4 mt-2">
+                <div className="flex items-center justify-between px-4 py-2 mb-2">
+                  <span className="text-sm text-muted">Theme</span>
+                  <ThemeToggle />
+                </div>
+
                 <div className="flex flex-col gap-1">
                   {renderMobileLinks(navItems).map((link) => (
                     <Link
@@ -190,7 +193,7 @@ export default function Navbar() {
                         className={`px-4 py-3 text-sm rounded transition ${
                           isActiveLink(link.href)
                             ? "bg-blue-600/20 text-blue-400 font-semibold"
-                            : "hover:bg-slate-800"
+                            : "hover:bg-surface-elevated"
                         }`}
                       >
                         {link.label}
@@ -199,11 +202,11 @@ export default function Navbar() {
                   ))}
                 </div>
 
-                <div className="border-t border-slate-700 pt-4 mt-4">
+                <div className="border-t border-border pt-4 mt-4">
                   <button
                     type="button"
                     onClick={handleAuthAction}
-                    className="w-full bg-[#0B5ED7] hover:bg-[#0A53BE] py-3 text-sm rounded-md font-medium flex items-center justify-center gap-2 transition"
+                    className="w-full bg-[#0B5ED7] hover:bg-[#0A53BE] text-white py-3 text-sm rounded-md font-medium flex items-center justify-center gap-2 transition"
                   >
                     {isLoggedIn ? (
                       <>
@@ -224,14 +227,14 @@ export default function Navbar() {
         )}
       </div>
 
-      <div className="hidden md:block border-t border-slate-700">
-        <div className="max-w-[98%] mx-auto px-2 sm:px-3 lg:px-4">
+      <div className="hidden md:block border-t border-border">
+      <div className={PAGE_CONTAINER_CLASS}>
           <div className="flex items-center justify-between gap-4 py-3 flex-wrap">
             <div className="flex items-center space-x-1 flex-wrap flex-1 min-w-0">
               <Link href={ROUTES.home}>
                 <button
                   type="button"
-                  className="bg-blue-600 hover:bg-blue-700 p-2 lg:p-3 rounded transition"
+                  className="bg-blue-600 hover:bg-blue-700 text-white p-2 lg:p-3 rounded transition"
                 >
                   <Home size={18} />
                 </button>
@@ -252,14 +255,14 @@ export default function Navbar() {
                       <ChevronDown size={14} />
                     </button>
 
-                    <div className="absolute left-0 top-full w-52 bg-slate-800 rounded shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
+                    <div className="absolute left-0 top-full w-52 bg-surface border border-border rounded shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
                       {item.children.map((child: SidebarNavItem) => (
                         <Link key={child.id} href={child.href}>
                           <div
                             className={`px-4 py-3 text-sm ${
                               isActiveLink(child.href)
                                 ? "bg-blue-600 text-white font-semibold"
-                                : "hover:bg-blue-600"
+                                : "hover:bg-blue-600 hover:text-white"
                             }`}
                           >
                             {child.label}
@@ -284,7 +287,7 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={handleAuthAction}
-                className="bg-blue-600 hover:bg-blue-700 px-3 lg:px-5 py-2 text-xs lg:text-sm rounded-md font-medium transition flex items-center gap-2"
+                className="bg-blue-600 hover:bg-blue-700 text-white px-3 lg:px-5 py-2 text-xs lg:text-sm rounded-md font-medium transition flex items-center gap-2"
               >
                 {isLoggedIn ? (
                   <>

@@ -6,6 +6,7 @@ import { useToast } from '@/lib/useToast';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, Save } from 'lucide-react';
+import SimpleImageUpload from '@/components/admin/SimpleImageUpload';
 
 export default function CategoryEditPage() {
   const router = useRouter();
@@ -14,7 +15,7 @@ export default function CategoryEditPage() {
 
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [image, setImage] = useState<File | null>(null);
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [pageLoading, setPageLoading] = useState(true);
@@ -53,20 +54,6 @@ export default function CategoryEditPage() {
 
   
 
-  const handleImageChange = (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    setImage(file);
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setImagePreview(reader.result as string);
-    };
-    reader.readAsDataURL(file);
-  };
-
   const handleSave = async () => {
     setSuccess('');
 
@@ -87,10 +74,7 @@ export default function CategoryEditPage() {
       formData.append('id', String(id));
       formData.append('name', name);
       formData.append('description', description);
-
-      if (image) {
-        formData.append('image', image);
-      }
+      if (imageFile) formData.append('image', imageFile);
 
       const res = await fetch('/api/category', {
         method: 'PUT',
@@ -151,33 +135,36 @@ export default function CategoryEditPage() {
           </div>
 
           <div>
-            <label className="block mb-2 text-sm text-[#cbd5e1]">Description</label>
-            <textarea
-              rows={3}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-xl border border-[#1e293b] bg-[#0f172a] px-4 py-3 text-white outline-none focus:border-[#2563eb]"
+            <SimpleImageUpload
+              label="Category Image"
+              previewUrl={imagePreview}
+              onChange={(file) => {
+                setImageFile(file);
+                if (file) {
+                  setImagePreview(URL.createObjectURL(file));
+                }
+              }}
+              onRemove={
+                imagePreview
+                  ? () => {
+                      setImageFile(null);
+                      setImagePreview(null);
+                    }
+                  : undefined
+              }
+              hint="Upload category image"
             />
           </div>
         </div>
 
-        <div className="grid gap-4 lg:grid-cols-2">
-          <div>
-            <label className="block mb-2 text-sm text-[#cbd5e1]">Category Image</label>
-            <input
-              type="file"
-              accept="image/*"
-              onChange={handleImageChange}
-              className="w-full rounded-xl border border-[#1e293b] bg-[#0f172a] p-3 text-sm text-white outline-none"
-            />
-          </div>
-
-          {imagePreview && (
-            <div className="rounded-xl border border-[#1e293b] bg-[#0b1220] p-4">
-              <p className="mb-2 text-sm text-[#94a3b8]">Preview</p>
-              <img src={imagePreview} alt="Preview" className="h-40 w-full rounded-xl object-cover" />
-            </div>
-          )}
+        <div>
+          <label className="block mb-2 text-sm text-[#cbd5e1]">Description</label>
+          <textarea
+            rows={3}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            className="w-full rounded-xl border border-[#1e293b] bg-[#0f172a] px-4 py-3 text-white outline-none focus:border-[#2563eb]"
+          />
         </div>
 
         <button

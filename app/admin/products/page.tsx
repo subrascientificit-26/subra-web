@@ -13,6 +13,7 @@ import type { TableColumn } from "react-data-table-component";
 import { ToastContainer } from "@/components/Toast";
 import { useToast } from "@/lib/useToast";
 import { ROUTES } from "@/lib/routes";
+import { ADMIN_TOOLBAR_BTN_CLASS, ADMIN_TOOLBAR_SELECT_CLASS } from "@/lib/admin/formStyles";
 
 export default function ProductsPage() {
   const router = useRouter();
@@ -129,11 +130,22 @@ export default function ProductsPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.error || "Failed to import products");
+        const details = Array.isArray(data.errors)
+          ? data.errors.join("\n")
+          : data.error || "Failed to import products";
+        throw new Error(details);
       }
 
-      showSuccess(data.message || `Imported ${data.imported ?? 0} products successfully.`);
-      await loadProducts(false);
+      if (Array.isArray(data.errors) && data.errors.length > 0) {
+        showError(data.errors.join("\n"));
+      }
+
+      if ((data.imported ?? 0) > 0) {
+        showSuccess(
+          data.message || `Imported ${data.imported} products successfully.`
+        );
+        await loadProducts(false);
+      }
     } catch (err) {
       showError(err instanceof Error ? err.message : "Could not import Excel file");
     } finally {
@@ -195,7 +207,7 @@ export default function ProductsPage() {
       grow: 2,
       cell: (row: any) => (
         <div className="py-2">
-          <div className="font-semibold text-slate-100 text-sm tracking-tight">
+          <div className="font-semibold text-foreground text-sm tracking-tight">
             {row.name || "Unnamed product"}
           </div>
         </div>
@@ -258,7 +270,7 @@ export default function ProductsPage() {
             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 w-fit">
                 Active Stock
             </span>
-            <span className="text-xs font-mono text-slate-400 font-semibold pl-1">
+            <span className="text-xs font-mono text-muted font-semibold pl-1">
               {amt} units left
             </span>
           </div>
@@ -286,7 +298,7 @@ export default function ProductsPage() {
     <AdminListLayout>
       <ToastContainer toasts={toasts} onClose={removeToast} />
 
-      <h2 className="text-xl font-bold text-slate-100 mb-3">Product List</h2>
+      <h2 className="text-xl font-bold text-foreground mb-3">Product List</h2>
 
       <AdminTableSection
         columns={dtColumns}
@@ -305,7 +317,7 @@ export default function ProductsPage() {
                 setSelectedCategory(e.target.value);
                 setSelectedSubcategory("");
               }}
-              className="h-10 w-44 rounded-xl bg-slate-950 border border-slate-800/80 px-3 text-xs text-slate-300 outline-none focus:border-slate-700 transition-all"
+              className={`w-44 ${ADMIN_TOOLBAR_SELECT_CLASS}`}
             >
               <option value="">All Categories</option>
               {categories.map((c) => (
@@ -318,7 +330,7 @@ export default function ProductsPage() {
             <select
               value={selectedSubcategory}
               onChange={(e) => setSelectedSubcategory(e.target.value)}
-              className="h-10 w-44 rounded-xl bg-slate-950 border border-slate-800/80 px-3 text-xs text-slate-300 outline-none focus:border-slate-700 transition-all"
+              className={`w-44 ${ADMIN_TOOLBAR_SELECT_CLASS}`}
             >
               <option value="">All Sub Categories</option>
               {subcategories.map((s) => (
@@ -331,7 +343,7 @@ export default function ProductsPage() {
             <select
               value={stockFilter}
               onChange={(e) => setStockFilter(e.target.value)}
-              className="h-10 w-40 rounded-xl bg-slate-950 border border-slate-800/80 px-3 text-xs text-slate-300 outline-none focus:border-slate-700 transition-all"
+              className={`w-40 ${ADMIN_TOOLBAR_SELECT_CLASS}`}
             >
               <option value="all">All Stock</option>
               <option value="in">In Stock</option>
@@ -346,7 +358,7 @@ export default function ProductsPage() {
               Create Product
             </button>
 
-            <label className="h-10 px-4 rounded-xl bg-slate-950 border border-slate-800/80 text-slate-300 whitespace-nowrap text-xs font-semibold transition-colors hover:border-blue-500/50 flex items-center gap-2 cursor-pointer">
+            <label className={ADMIN_TOOLBAR_BTN_CLASS}>
               <Upload size={14} />
               {importing ? "Importing..." : "Import Excel"}
               <input

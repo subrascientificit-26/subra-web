@@ -1,7 +1,14 @@
-﻿import { NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/auth';
 import * as XLSX from 'xlsx';
+import {
+  formatImportErrors,
+  getMissingImportColumns,
+  isImportRowEmpty,
+  type ImportRowError,
+  validateImportRow,
+} from '@/lib/productImportValidation';
 
 type DocumentType = 'COA' | 'SDS' | 'OTHER';
 
@@ -335,8 +342,14 @@ function parseSpecifications(value: unknown) {
   if (Array.isArray(value)) {
     return value
       .map((item) => ({
-        parameter: normalizeText(item?.parameter),
-        value: normalizeText(item?.value),
+        parameter: normalizeText(
+          (item as Record<string, unknown>)?.parameter ||
+            (item as Record<string, unknown>)?.test
+        ),
+        value: normalizeText(
+          (item as Record<string, unknown>)?.value ||
+            (item as Record<string, unknown>)?.result
+        ),
       }))
       .filter((item) => item.parameter && item.value);
   }
@@ -356,6 +369,34 @@ function parseSpecifications(value: unknown) {
       value: rest.join(':').trim(),
     }))
     .filter((item) => item.parameter && item.value);
+}
+
+function hasColumn(headers: Set<string>, keys: string[]) {
+  return keys.some((key) => headers.has(key.toLowerCase()));
+}
+
+function getAvailableHeaders(rows: Record<string, unknown>[]) {
+  const headers = new Set<string>();
+
+  for (const row of rows) {
+    for (const key of Object.keys(row ?? {})) {
+      headers.add(key.trim().toLowerCase());
+    }
+  }
+
+  return headers;
+}
+
+function getOptionalValue(
+  row: Record<string, unknown>,
+  headers: Set<string>,
+  keys: string[]
+) {
+  if (!hasColumn(headers, keys)) {
+    return undefined;
+  }
+
+  return getHeaderValue(row, keys);
 }
 
 export async function POST(req: Request) {
@@ -398,12 +439,32 @@ export async function POST(req: Request) {
       );
     }
 
+    const availableHeaders = getAvailableHeaders(rows);
+    const missingColumns = getMissingImportColumns(availableHeaders);
+
+    if (missingColumns.length) {
+      return NextResponse.json(
+        {
+          error: `Excel file is missing required columns: ${missingColumns.join(', ')}`,
+          missingColumns,
+        },
+        { status: 400 }
+      );
+    }
+
     let imported = 0;
     let updated = 0;
     let created = 0;
+    const rowErrors: ImportRowError[] = [];
 
-    for (const row of rows) {
+    for (let index = 0; index < rows.length; index++) {
+      const row = rows[index];
+      const rowNumber = index + 2;
       const normalizedRow = normalizeRow(row ?? {});
+
+      if (isImportRowEmpty(row ?? {})) {
+        continue;
+      }
 
       const name = normalizeText(
         getHeaderValue(normalizedRow, [
@@ -413,17 +474,9 @@ export async function POST(req: Request) {
         ])
       );
 
-      if (!name) {
-        continue;
-      }
-
       const categoryName = normalizeText(
-        getHeaderValue(normalizedRow, [
-          'category',
-          'category_name',
-        ])
+        getHeaderValue(normalizedRow, ['category', 'category_name'])
       );
-
       const subCategoryName = normalizeText(
         getHeaderValue(normalizedRow, [
           'subcategory',
@@ -431,54 +484,27 @@ export async function POST(req: Request) {
           'sub_category',
         ])
       );
-
-      const price = parseNumber(
-        getHeaderValue(normalizedRow, ['price'])
+      const description = normalizeText(
+        getHeaderValue(normalizedRow, ['description'])
+      );
+      const casNumber = normalizeText(
+        getOptionalValue(normalizedRow, availableHeaders, ['casnumber', 'cas no']) ??
+          ''
       );
 
-      const stock = parseNumber(
-        getHeaderValue(normalizedRow, ['stock'])
-      );
+      const hasImagesColumn = hasColumn(availableHeaders, ['images', 'image']);
+      const hasDocumentsColumn = hasColumn(availableHeaders, [
+        'documents',
+        'document',
+      ]);
 
-      if (price === null || stock === null) {
-        continue;
-      }
-
-      const category = await ensureCategory(categoryName);
-
-      const subCategory = await ensureSubCategory(
-        subCategoryName || categoryName || 'General',
-        category.id
-      );
-
-      const imageUrls = parseImageUrls(
-        getHeaderValue(normalizedRow, [
-          'images',
-          'image',
-        ])
-      );
-
-      const specifications = parseSpecifications(
-        getHeaderValue(normalizedRow, [
-          'specifications',
-          'specs',
-        ])
-      );
-
-      const documents = parseDocuments(
-        getHeaderValue(normalizedRow, [
-          'documents',
-          'document',
-        ])
-      );
-
-      const packSizes = parsePackSizes(
-        getHeaderValue(normalizedRow, [
-          'packsizes',
-          'pack sizes',
-          'packsize',
-        ])
-      );
+      const imageUrls = hasImagesColumn
+        ? parseImageUrls(getHeaderValue(normalizedRow, ['images', 'image']))
+        : [];
+      const documents = hasDocumentsColumn
+        ? parseDocuments(getHeaderValue(normalizedRow, ['documents', 'document']))
+        : [];
+      const documentUrls = documents.map((document) => document.fileUrl);
 
       const existingProduct = await prisma.product.findFirst({
         where: {
@@ -488,147 +514,189 @@ export async function POST(req: Request) {
         },
       });
 
+      const validationError = validateImportRow({
+        rowNumber,
+        name,
+        category: categoryName,
+        subCategory: subCategoryName,
+        description,
+        casNumber,
+        imageUrls,
+        documentUrls,
+        isNewProduct: !existingProduct,
+      });
+
+      if (validationError) {
+        rowErrors.push(validationError);
+        continue;
+      }
+
+      const priceValue = getOptionalValue(normalizedRow, availableHeaders, ['price']);
+      const stockValue = getOptionalValue(normalizedRow, availableHeaders, ['stock']);
+
+      const category = await ensureCategory(categoryName);
+      const subCategory = await ensureSubCategory(
+        subCategoryName,
+        category.id
+      );
+      const hasSpecsColumn = hasColumn(availableHeaders, [
+        'specifications',
+        'specs',
+      ]);
+      const hasPackSizesColumn = hasColumn(availableHeaders, [
+        'packsizes',
+        'pack sizes',
+        'packsize',
+      ]);
+
+      const specifications = hasSpecsColumn
+        ? parseSpecifications(
+            getHeaderValue(normalizedRow, ['specifications', 'specs'])
+          )
+        : [];
+      const packSizes = hasPackSizesColumn
+        ? parsePackSizes(
+            getHeaderValue(normalizedRow, ['packsizes', 'pack sizes', 'packsize'])
+          )
+        : [];
+
       if (existingProduct) {
-        // DELETE OLD RELATIONS
+        const updateData: Record<string, unknown> = {
+          name,
+        };
 
-        await prisma.productImage.deleteMany({
-          where: {
-            productId: existingProduct.id,
-          },
-        });
+        if (hasColumn(availableHeaders, ['category', 'category_name', 'subcategory', 'sub category', 'sub_category'])) {
+          updateData.subCategoryId = subCategory.id;
+        }
 
-        await prisma.productSpecification.deleteMany({
-          where: {
-            productId: existingProduct.id,
-          },
-        });
+        if (priceValue !== undefined) {
+          updateData.price = parseNumber(priceValue) ?? 0;
+        }
 
-        await prisma.productDocument.deleteMany({
-          where: {
-            productId: existingProduct.id,
-          },
-        });
+        if (stockValue !== undefined) {
+          updateData.stock = parseNumber(stockValue) ?? 0;
+        }
 
-        await prisma.productPackSize.deleteMany({
-          where: {
-            productId: existingProduct.id,
-          },
-        });
+        const shortDescription = getOptionalValue(normalizedRow, availableHeaders, [
+          'shortdescription',
+          'short description',
+        ]);
+        if (shortDescription !== undefined) {
+          updateData.shortDescription = normalizeText(shortDescription) || null;
+        }
 
-        // UPDATE PRODUCT
+        const description = getOptionalValue(normalizedRow, availableHeaders, [
+          'description',
+        ]);
+        if (description !== undefined) {
+          updateData.description = normalizeText(description) || null;
+        }
+
+        const casNumber = getOptionalValue(normalizedRow, availableHeaders, [
+          'casnumber',
+          'cas no',
+        ]);
+        if (casNumber !== undefined) {
+          updateData.casNumber = normalizeText(casNumber) || null;
+        }
+
+        const molecularFormula = getOptionalValue(normalizedRow, availableHeaders, [
+          'molecularformula',
+        ]);
+        if (molecularFormula !== undefined) {
+          updateData.molecularFormula = normalizeText(molecularFormula) || null;
+        }
+
+        const molecularWeight = getOptionalValue(normalizedRow, availableHeaders, [
+          'molecularweight',
+        ]);
+        if (molecularWeight !== undefined) {
+          updateData.molecularWeight = parseNumber(molecularWeight);
+        }
+
+        const applications = getOptionalValue(normalizedRow, availableHeaders, [
+          'applications',
+        ]);
+        if (applications !== undefined) {
+          updateData.applications = normalizeText(applications) || null;
+        }
+
+        const safetyInfo = getOptionalValue(normalizedRow, availableHeaders, [
+          'safetyinfo',
+        ]);
+        if (safetyInfo !== undefined) {
+          updateData.safetyInfo = normalizeText(safetyInfo) || null;
+        }
+
+        const isInStock = getOptionalValue(normalizedRow, availableHeaders, [
+          'isinstock',
+        ]);
+        if (isInStock !== undefined) {
+          updateData.isInStock = parseBoolean(isInStock, true);
+        }
+
+        const isBestSeller = getOptionalValue(normalizedRow, availableHeaders, [
+          'isbestseller',
+        ]);
+        if (isBestSeller !== undefined) {
+          updateData.isBestSeller = parseBoolean(isBestSeller);
+        }
+
+        const isFeatured = getOptionalValue(normalizedRow, availableHeaders, [
+          'isfeatured',
+        ]);
+        if (isFeatured !== undefined) {
+          updateData.isFeatured = parseBoolean(isFeatured);
+        }
+
+        const isFavorite = getOptionalValue(normalizedRow, availableHeaders, [
+          'isfavorite',
+        ]);
+        if (isFavorite !== undefined) {
+          updateData.isFavorite = parseBoolean(isFavorite);
+        }
+
+        if (hasImagesColumn) {
+          await prisma.productImage.deleteMany({
+            where: { productId: existingProduct.id },
+          });
+          if (imageUrls.length) {
+            updateData.images = {
+              create: imageUrls.map((imageUrl) => ({ imageUrl })),
+            };
+          }
+        }
+
+        if (hasSpecsColumn) {
+          await prisma.productSpecification.deleteMany({
+            where: { productId: existingProduct.id },
+          });
+          if (specifications.length) {
+            updateData.specifications = { create: specifications };
+          }
+        }
+
+        if (hasDocumentsColumn) {
+          await prisma.productDocument.deleteMany({
+            where: { productId: existingProduct.id },
+          });
+          if (documents.length) {
+            updateData.documents = { create: documents };
+          }
+        }
+
+        if (hasPackSizesColumn) {
+          await prisma.productPackSize.deleteMany({
+            where: { productId: existingProduct.id },
+          });
+          if (packSizes.length) {
+            updateData.packSizes = { create: packSizes };
+          }
+        }
 
         await prisma.product.update({
-          where: {
-            id: existingProduct.id,
-          },
-          data: {
-            name,
-            price,
-            stock,
-            subCategoryId: subCategory.id,
-
-            shortDescription:
-              normalizeText(
-                getHeaderValue(normalizedRow, [
-                  'shortdescription',
-                  'short description',
-                ])
-              ) || undefined,
-
-            description:
-              normalizeText(
-                getHeaderValue(normalizedRow, [
-                  'description',
-                ])
-              ) || undefined,
-
-            casNumber:
-              normalizeText(
-                getHeaderValue(normalizedRow, [
-                  'casnumber',
-                  'cas no',
-                ])
-              ) || undefined,
-
-            molecularFormula:
-              normalizeText(
-                getHeaderValue(normalizedRow, [
-                  'molecularformula',
-                ])
-              ) || undefined,
-
-            molecularWeight:
-              parseNumber(
-                getHeaderValue(normalizedRow, [
-                  'molecularweight',
-                ])
-              ) ?? undefined,
-
-            applications:
-              normalizeText(
-                getHeaderValue(normalizedRow, [
-                  'applications',
-                ])
-              ) || undefined,
-
-            safetyInfo:
-              normalizeText(
-                getHeaderValue(normalizedRow, [
-                  'safetyinfo',
-                ])
-              ) || undefined,
-
-            isInStock: parseBoolean(
-              getHeaderValue(normalizedRow, [
-                'isinstock',
-              ]),
-              true
-            ),
-
-            isBestSeller: parseBoolean(
-              getHeaderValue(normalizedRow, [
-                'isbestseller',
-              ])
-            ),
-
-            isFeatured: parseBoolean(
-              getHeaderValue(normalizedRow, [
-                'isfeatured',
-              ])
-            ),
-
-            isFavorite: parseBoolean(
-              getHeaderValue(normalizedRow, [
-                'isfavorite',
-              ])
-            ),
-
-            images: imageUrls.length
-              ? {
-                  create: imageUrls.map((imageUrl) => ({
-                    imageUrl,
-                  })),
-                }
-              : undefined,
-
-            specifications: specifications.length
-              ? {
-                  create: specifications,
-                }
-              : undefined,
-
-            documents: documents.length
-              ? {
-                  create: documents,
-                }
-              : undefined,
-
-            packSizes: packSizes.length
-              ? {
-                  create: packSizes,
-                }
-              : undefined,
-          },
+          where: { id: existingProduct.id },
+          data: updateData,
         });
 
         updated++;
@@ -639,111 +707,97 @@ export async function POST(req: Request) {
           data: {
             name,
             slug,
-            price,
-            stock,
-
+            price: priceValue !== undefined ? parseNumber(priceValue) ?? 0 : 0,
+            stock: stockValue !== undefined ? parseNumber(stockValue) ?? 0 : 0,
             subCategoryId: subCategory.id,
-
             shortDescription:
-              normalizeText(
-                getHeaderValue(normalizedRow, [
-                  'shortdescription',
-                  'short description',
-                ])
-              ) || undefined,
-
-            description:
-              normalizeText(
-                getHeaderValue(normalizedRow, [
-                  'description',
-                ])
-              ) || undefined,
-
+              getOptionalValue(normalizedRow, availableHeaders, [
+                'shortdescription',
+                'short description',
+              ]) !== undefined
+                ? normalizeText(
+                    getHeaderValue(normalizedRow, [
+                      'shortdescription',
+                      'short description',
+                    ])
+                  ) || undefined
+                : undefined,
+            description,
             casNumber:
-              normalizeText(
-                getHeaderValue(normalizedRow, [
-                  'casnumber',
-                  'cas no',
-                ])
-              ) || undefined,
-
+              getOptionalValue(normalizedRow, availableHeaders, [
+                'casnumber',
+                'cas no',
+              ]) !== undefined
+                ? normalizeText(
+                    getHeaderValue(normalizedRow, ['casnumber', 'cas no'])
+                  ) || undefined
+                : undefined,
             molecularFormula:
-              normalizeText(
-                getHeaderValue(normalizedRow, [
-                  'molecularformula',
-                ])
-              ) || undefined,
-
+              getOptionalValue(normalizedRow, availableHeaders, [
+                'molecularformula',
+              ]) !== undefined
+                ? normalizeText(
+                    getHeaderValue(normalizedRow, ['molecularformula'])
+                  ) || undefined
+                : undefined,
             molecularWeight:
-              parseNumber(
-                getHeaderValue(normalizedRow, [
-                  'molecularweight',
-                ])
-              ) ?? undefined,
-
+              getOptionalValue(normalizedRow, availableHeaders, [
+                'molecularweight',
+              ]) !== undefined
+                ? parseNumber(
+                    getHeaderValue(normalizedRow, ['molecularweight'])
+                  ) ?? undefined
+                : undefined,
             applications:
-              normalizeText(
-                getHeaderValue(normalizedRow, [
-                  'applications',
-                ])
-              ) || undefined,
-
+              getOptionalValue(normalizedRow, availableHeaders, [
+                'applications',
+              ]) !== undefined
+                ? normalizeText(
+                    getHeaderValue(normalizedRow, ['applications'])
+                  ) || undefined
+                : undefined,
             safetyInfo:
-              normalizeText(
-                getHeaderValue(normalizedRow, [
-                  'safetyinfo',
-                ])
-              ) || undefined,
-
-            isInStock: parseBoolean(
-              getHeaderValue(normalizedRow, [
-                'isinstock',
-              ]),
-              true
-            ),
-
-            isBestSeller: parseBoolean(
-              getHeaderValue(normalizedRow, [
+              getOptionalValue(normalizedRow, availableHeaders, ['safetyinfo']) !==
+              undefined
+                ? normalizeText(
+                    getHeaderValue(normalizedRow, ['safetyinfo'])
+                  ) || undefined
+                : undefined,
+            isInStock:
+              getOptionalValue(normalizedRow, availableHeaders, ['isinstock']) !==
+              undefined
+                ? parseBoolean(
+                    getHeaderValue(normalizedRow, ['isinstock']),
+                    true
+                  )
+                : true,
+            isBestSeller:
+              getOptionalValue(normalizedRow, availableHeaders, [
                 'isbestseller',
-              ])
-            ),
-
-            isFeatured: parseBoolean(
-              getHeaderValue(normalizedRow, [
-                'isfeatured',
-              ])
-            ),
-
-            isFavorite: parseBoolean(
-              getHeaderValue(normalizedRow, [
-                'isfavorite',
-              ])
-            ),
-
+              ]) !== undefined
+                ? parseBoolean(getHeaderValue(normalizedRow, ['isbestseller']))
+                : false,
+            isFeatured:
+              getOptionalValue(normalizedRow, availableHeaders, ['isfeatured']) !==
+              undefined
+                ? parseBoolean(getHeaderValue(normalizedRow, ['isfeatured']))
+                : false,
+            isFavorite:
+              getOptionalValue(normalizedRow, availableHeaders, ['isfavorite']) !==
+              undefined
+                ? parseBoolean(getHeaderValue(normalizedRow, ['isfavorite']))
+                : false,
             images: imageUrls.length
-              ? {
-                  create: imageUrls.map((imageUrl) => ({
-                    imageUrl,
-                  })),
-                }
+              ? { create: imageUrls.map((imageUrl) => ({ imageUrl })) }
               : undefined,
-
             specifications: specifications.length
-              ? {
-                  create: specifications,
-                }
+              ? { create: specifications }
               : undefined,
-
             documents: documents.length
-              ? {
-                  create: documents,
-                }
+              ? { create: documents }
               : undefined,
-
             packSizes: packSizes.length
-              ? {
-                  create: packSizes,
-                }
+              ? { create: packSizes }
               : undefined,
           },
         });
@@ -754,12 +808,35 @@ export async function POST(req: Request) {
       imported++;
     }
 
+    const formattedErrors = formatImportErrors(rowErrors);
+
+    if (imported === 0 && formattedErrors.length) {
+      return NextResponse.json(
+        {
+          error: 'Import failed. Fix the issues below and try again.',
+          failed: formattedErrors.length,
+          errors: formattedErrors,
+        },
+        { status: 400 }
+      );
+    }
+
+    const messageParts = [
+      `Imported ${imported} product(s): ${created} created, ${updated} updated`,
+    ];
+
+    if (formattedErrors.length) {
+      messageParts.push(`${formattedErrors.length} row(s) failed validation`);
+    }
+
     return NextResponse.json({
       success: true,
-      message: 'Products imported successfully',
+      message: `${messageParts.join('; ')}.`,
       imported,
       created,
       updated,
+      failed: formattedErrors.length,
+      errors: formattedErrors,
     });
   } catch (error: unknown) {
     console.error(error);

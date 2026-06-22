@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import {
   ShoppingCart,
@@ -8,6 +9,7 @@ import {
   Mail,
 } from 'lucide-react';
 import LoadingState from '@/components/ui/LoadingState';
+import { ROUTES } from '@/lib/routes';
 
 interface DashboardStats {
   totalProducts: number;
@@ -54,6 +56,7 @@ export default function StatsCards() {
       iconBg: 'bg-[#9333ea20]',
       iconColor: 'text-[#9333ea]',
       hover: 'hover:border-[#9333ea]',
+      href: ROUTES.admin.products,
     },
     {
       title: 'Total Customers',
@@ -63,6 +66,7 @@ export default function StatsCards() {
       iconBg: 'bg-[#22c55e20]',
       iconColor: 'text-[#22c55e]',
       hover: 'hover:border-[#22c55e]',
+      href: ROUTES.admin.users,
     },
     {
       title: 'Total Enquiries',
@@ -72,6 +76,7 @@ export default function StatsCards() {
       iconBg: 'bg-[#0b5cff20]',
       iconColor: 'text-[#0b5cff]',
       hover: 'hover:border-[#2563eb]',
+      href: ROUTES.admin.enquiry,
     },
     {
       title: 'Custom Requests',
@@ -81,6 +86,7 @@ export default function StatsCards() {
       iconBg: 'bg-[#f59e0b20]',
       iconColor: 'text-[#f59e0b]',
       hover: 'hover:border-[#f59e0b]',
+      href: ROUTES.customProducts,
     },
   ];
 
@@ -90,9 +96,10 @@ export default function StatsCards() {
         const Icon = card.icon;
 
         return (
-          <div
+          <Link
             key={card.title}
-            className={`bg-[#041427] border border-[#17345f] rounded-xl px-3 py-4 transition-all duration-300 ${card.hover}`}
+            href={card.href}
+            className={`block bg-surface border border-border rounded-xl px-3 py-4 transition-all duration-300 ${card.hover}`}
           >
             <div className="flex items-center gap-3">
               <div
@@ -102,12 +109,12 @@ export default function StatsCards() {
               </div>
 
               <div>
-                <p className="text-[#c6d0df] text-[12px]">{card.title}</p>
-                <h2 className="text-[28px] font-bold mt-1">{card.value}</h2>
-                <p className="text-[#9fb0c7] text-[11px] mt-2">{card.note}</p>
+                <p className="text-muted text-[12px]">{card.title}</p>
+                <h2 className="text-[28px] font-bold mt-1 text-foreground">{card.value}</h2>
+                <p className="text-muted text-[11px] mt-2">{card.note}</p>
               </div>
             </div>
-          </div>
+          </Link>
         );
       })}
     </div>

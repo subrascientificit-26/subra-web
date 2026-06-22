@@ -1,10 +1,20 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { Mail, FileUp, Send, RotateCcw } from 'lucide-react';
 import { RequiredMark } from '@/components/ui/FieldLabel';
+import { ROUTES } from '@/lib/routes';
+
+interface ProductOption {
+  id: number;
+  name: string;
+}
 
 export default function EnquiryForm() {
+  const productFieldRef = useRef<HTMLDivElement>(null);
+  const [products, setProducts] = useState<ProductOption[]>([]);
+  const [showProductResults, setShowProductResults] = useState(false);
   const [formData, setFormData] = useState({
     fullName: '',
     companyName: '',
@@ -19,6 +29,44 @@ export default function EnquiryForm() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
+
+  useEffect(() => {
+    fetch('/api/products')
+      .then((res) => res.json())
+      .then((data) => {
+        if (!Array.isArray(data)) return;
+        setProducts(
+          data.map((product: { id: number; name: string }) => ({
+            id: product.id,
+            name: product.name,
+          }))
+        );
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        productFieldRef.current &&
+        !productFieldRef.current.contains(event.target as Node)
+      ) {
+        setShowProductResults(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const matchingProducts = useMemo(() => {
+    const query = formData.productCategory.trim().toLowerCase();
+    if (!query) return [];
+
+    return products
+      .filter((product) => product.name.toLowerCase().includes(query))
+      .slice(0, 8);
+  }, [formData.productCategory, products]);
 
   const handleInputChange = (
     e: React.ChangeEvent<
@@ -275,7 +323,7 @@ export default function EnquiryForm() {
           </div>
 
           {/* Product */}
-          <div>
+          <div ref={productFieldRef} className="relative">
             <label className="block text-sm font-medium text-slate-200 mb-2">
               Product / Category
             </label>
@@ -284,10 +332,34 @@ export default function EnquiryForm() {
               type="text"
               name="productCategory"
               value={formData.productCategory}
-              onChange={handleInputChange}
+              onChange={(e) => {
+                handleInputChange(e);
+                setShowProductResults(true);
+              }}
+              onFocus={() => setShowProductResults(true)}
               placeholder="Search product or category"
+              autoComplete="off"
               className="w-full px-4 py-2.5 rounded-xl bg-slate-900/70 border border-slate-700 text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition"
             />
+
+            {showProductResults && matchingProducts.length > 0 && (
+              <div className="absolute z-20 mt-2 w-full overflow-hidden rounded-xl border border-slate-700 bg-slate-900 shadow-xl">
+                {matchingProducts.map((product) => (
+                  <Link
+                    key={product.id}
+                    href={ROUTES.productDetail(product.id)}
+                    onClick={() => setShowProductResults(false)}
+                    className="block w-full px-4 py-3 text-left text-sm text-slate-200 transition hover:bg-blue-600/20 hover:text-blue-300"
+                  >
+                    {product.name}
+                  </Link>
+                ))}
+              </div>
+            )}
+
+            <p className="mt-2 text-xs text-slate-500">
+              Click a product to open its details page.
+            </p>
           </div>
         </div>
 

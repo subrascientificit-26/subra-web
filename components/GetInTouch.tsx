@@ -12,6 +12,7 @@ import {
     MessageSquareText,
 
 } from 'lucide-react';
+import { useSiteSettings } from '@/lib/hooks/useSiteSettings';
 
 interface Enquiry {
   id: string;
@@ -22,6 +23,7 @@ interface Enquiry {
 }
 
 export default function GetInTouch() {
+  const { settings } = useSiteSettings();
   const [recentEnquiries, setRecentEnquiries] = useState<Enquiry[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -108,7 +110,7 @@ export default function GetInTouch() {
                 </p>
 
                 <p className="mt-1 text-sm text-slate-400">
-                  +91 98765 43210
+                  {settings.contactPhone || "—"}
                 </p>
               </div>
             </div>
@@ -126,7 +128,7 @@ export default function GetInTouch() {
                 </p>
 
                 <p className="mt-1 text-sm text-slate-400">
-                  info@Patientscientific.com
+                  {settings.contactEmail || "—"}
                 </p>
               </div>
             </div>
@@ -161,10 +163,8 @@ export default function GetInTouch() {
                   Address
                 </p>
 
-                <p className="mt-1 text-sm leading-6 text-slate-400">
-                  123, Scientific Enclave,
-                  Industrial Area,
-                  Mumbai - 400072, India
+                <p className="mt-1 text-sm leading-6 text-slate-400 whitespace-pre-line">
+                  {settings.companyAddress || "—"}
                 </p>
               </div>
             </div>

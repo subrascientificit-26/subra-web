@@ -1,7 +1,11 @@
 import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/auth';
 import { NextResponse } from 'next/server';
-import nodemailer from 'nodemailer';
+import {
+  createMailTransporter,
+  getAdminNotificationEmail,
+  getMailFromAddress,
+} from '@/lib/smtp';
 
 function mapPublicEnquiry(enquiry: {
   id: number;
@@ -17,17 +21,25 @@ function mapPublicEnquiry(enquiry: {
   };
 }
 
-function mapAdminEnquiry(enquiry: {
-  id: number;
-  fullName: string;
-  companyName: string;
-  email: string;
-  phoneNumber: string;
-  subject: string;
-  productCategory: string | null;
-  message: string;
-  createdAt: Date;
-}) {
+function mapAdminEnquiry(
+  enquiry: {
+    id: number;
+    fullName: string;
+    companyName: string;
+    email: string;
+    phoneNumber: string;
+    subject: string;
+    productCategory: string | null;
+    message: string;
+    createdAt: Date;
+  },
+  productIdByCategory: Map<string, number>
+) {
+  const productCategory = enquiry.productCategory;
+  const productId = productCategory
+    ? productIdByCategory.get(productCategory) ?? null
+    : null;
+
   return {
     id: `ENQ-${String(enquiry.id).padStart(5, '0')}`,
     title: enquiry.subject || 'Enquiry',
@@ -37,10 +49,62 @@ function mapAdminEnquiry(enquiry: {
     companyName: enquiry.companyName,
     email: enquiry.email,
     phoneNumber: enquiry.phoneNumber,
-    productCategory: enquiry.productCategory,
+    productCategory,
+    productId,
     message: enquiry.message,
     createdAt: enquiry.createdAt.toISOString(),
   };
+}
+
+async function resolveProductIds(categories: (string | null | undefined)[]) {
+  const unique = [...new Set(categories.filter(Boolean))] as string[];
+  const productIdByCategory = new Map<string, number>();
+
+  if (!unique.length) return productIdByCategory;
+
+  const numericIds = unique
+    .filter((value) => /^\d+$/.test(value))
+    .map((value) => Number.parseInt(value, 10));
+
+  const products = await prisma.product.findMany({
+    where: {
+      isDeleted: false,
+      OR: [
+        { name: { in: unique } },
+        { slug: { in: unique } },
+        ...(numericIds.length ? [{ id: { in: numericIds } }] : []),
+      ],
+    },
+    select: { id: true, name: true, slug: true },
+  });
+
+  for (const category of unique) {
+    if (/^\d+$/.test(category)) {
+      const product = products.find((item) => item.id === Number.parseInt(category, 10));
+      if (product) productIdByCategory.set(category, product.id);
+      continue;
+    }
+
+    const exactMatch = products.find(
+      (item) => item.name === category || item.slug === category
+    );
+    if (exactMatch) {
+      productIdByCategory.set(category, exactMatch.id);
+      continue;
+    }
+
+    const normalized = category.toLowerCase();
+    const partialMatch = products.find(
+      (item) =>
+        item.name.toLowerCase().includes(normalized) ||
+        normalized.includes(item.name.toLowerCase())
+    );
+    if (partialMatch) {
+      productIdByCategory.set(category, partialMatch.id);
+    }
+  }
+
+  return productIdByCategory;
 }
 
 export async function GET(req: Request) {
@@ -69,7 +133,13 @@ export async function GET(req: Request) {
       orderBy: { createdAt: 'desc' },
     });
 
-    return NextResponse.json(enquiries.map(mapAdminEnquiry));
+    const productIdByCategory = await resolveProductIds(
+      enquiries.map((enquiry) => enquiry.productCategory)
+    );
+
+    return NextResponse.json(
+      enquiries.map((enquiry) => mapAdminEnquiry(enquiry, productIdByCategory))
+    );
   } catch (error) {
     console.error('Failed to fetch enquiries:', error);
 
@@ -106,19 +176,16 @@ export async function POST(req: Request) {
       },
     });
 
-    const transporter = nodemailer.createTransport({
-      service: 'gmail',
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
-      },
-    });
+    const transporter = await createMailTransporter();
+    const from = await getMailFromAddress();
+    const adminEmail = await getAdminNotificationEmail();
 
-    await transporter.sendMail({
-      from: process.env.EMAIL_USER,
-      to: process.env.ADMIN_EMAIL,
-      subject: `New Enquiry - ${subject}`,
-      html: `
+    if (transporter && from && adminEmail) {
+      await transporter.sendMail({
+        from,
+        to: adminEmail,
+        subject: `New Enquiry - ${subject}`,
+        html: `
 <div style="background:#f4f7fb;padding:40px 20px;font-family:Arial,sans-serif;">
   <div style="max-width:650px;margin:auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e5e7eb;">
 
@@ -151,13 +218,13 @@ export async function POST(req: Request) {
   </div>
 </div>
 `,
-    });
+      });
 
-    await transporter.sendMail({
-      from: process.env.EMAIL_USER,
-      to: email,
-      subject: 'Your enquiry has been received',
-      html: `
+      await transporter.sendMail({
+        from,
+        to: email,
+        subject: 'Your enquiry has been received',
+        html: `
 <div style="background:#f4f7fb;padding:40px 20px;font-family:Arial,sans-serif;">
   <div style="max-width:650px;margin:auto;background:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e5e7eb;">
 
@@ -201,7 +268,8 @@ export async function POST(req: Request) {
   </div>
 </div>
 `,
-    });
+      });
+    }
 
     return NextResponse.json({
       success: true,
