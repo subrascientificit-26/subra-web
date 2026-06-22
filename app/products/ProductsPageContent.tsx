@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Menu, Upload, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
@@ -41,9 +41,6 @@ export default function ProductsPageContent() {
   const [products, setProducts] = useState<FormattedProduct[]>([]);
   const [categoryMap, setCategoryMap] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
-  const [importing, setImporting] = useState(false);
-  const [importMessage, setImportMessage] = useState('');
-  const [importError, setImportError] = useState('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [sortBy, setSortBy] = useState<SortOption>('relevance');
   const [currentPage, setCurrentPage] = useState(1);
@@ -63,9 +60,8 @@ export default function ProductsPageContent() {
       }
 
       setProducts(formatProducts(data));
-      setImportError('');
     } catch (error) {
-      setImportError(error instanceof Error ? error.message : 'Failed to load products');
+      console.error(error);
     } finally {
       if (showLoader) setLoading(false);
     }
@@ -94,41 +90,6 @@ export default function ProductsPageContent() {
       setSelectedCategory(categoryMap[categoryParam]);
     }
   }, [categoryParam, categoryMap]);
-
-  const handleExcelImport = async (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
-
-    setImporting(true);
-    setImportError('');
-    setImportMessage('');
-
-    try {
-      const formData = new FormData();
-      formData.append('file', file);
-
-      const res = await fetch('/api/products/import', {
-        method: 'POST',
-        body: formData,
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to import products');
-      }
-
-      setImportMessage(
-        data.message || `Imported ${data.imported ?? 0} products successfully.`
-      );
-      await loadProducts();
-    } catch (error) {
-      setImportError(error instanceof Error ? error.message : 'Could not import Excel file');
-    } finally {
-      setImporting(false);
-      event.target.value = '';
-    }
-  };
 
   const sidebarCategories = useMemo(() => {
     const categories = products
@@ -210,27 +171,7 @@ export default function ProductsPageContent() {
                 viewMode={viewMode}
                 onViewModeChange={setViewMode}
                 resultCount={sortedProducts.length}
-                leftActions={
-                  <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-700 bg-gray-900/50 px-4 py-2 text-sm text-gray-300 transition hover:border-blue-500">
-                    <Upload size={16} />
-                    <span>{importing ? 'Importing…' : 'Import Excel'}</span>
-                    <input
-                      type="file"
-                      accept=".xlsx,.xls"
-                      className="hidden"
-                      onChange={handleExcelImport}
-                      disabled={importing}
-                    />
-                  </label>
-                }
               />
-
-              {(importMessage || importError) && (
-                <div className="mb-4 rounded-lg border border-gray-700 px-4 py-3 text-sm">
-                  {importMessage && <p className="text-emerald-300">{importMessage}</p>}
-                  {importError && <p className="text-rose-300">{importError}</p>}
-                </div>
-              )}
 
               {paginatedProducts.length === 0 ? (
                 <EmptyState

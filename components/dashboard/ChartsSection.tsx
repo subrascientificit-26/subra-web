@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -11,8 +12,8 @@ import {
   Legend,
   Filler,
 } from 'chart.js';
-
 import { Line, Doughnut } from 'react-chartjs-2';
+import LoadingState from '@/components/ui/LoadingState';
 
 ChartJS.register(
   CategoryScale,
@@ -25,30 +26,54 @@ ChartJS.register(
   Filler
 );
 
+interface DashboardData {
+  enquiryTrend: Array<{ label: string; count: number }>;
+  productStatus: {
+    inStock: number;
+    outOfStock: number;
+    lowStock: number;
+  };
+}
+
 export default function ChartsSection() {
+  const [data, setData] = useState<DashboardData | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch('/api/admin/dashboard', { credentials: 'include' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload) => {
+        if (!payload) return;
+        setData({
+          enquiryTrend: payload.enquiryTrend ?? [],
+          productStatus: payload.productStatus ?? {
+            inStock: 0,
+            outOfStock: 0,
+            lowStock: 0,
+          },
+        });
+      })
+      .catch(() => setData(null))
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) {
+    return <LoadingState message="Loading charts..." />;
+  }
+
+  const enquiryTrend = data?.enquiryTrend ?? [];
+  const productStatus = data?.productStatus ?? {
+    inStock: 0,
+    outOfStock: 0,
+    lowStock: 0,
+  };
+
   const lineChartData = {
-    labels: [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'May',
-      'Jun',
-      'Jul',
-      'Aug',
-      'Sep',
-      'Oct',
-      'Nov',
-      'Dec',
-    ],
+    labels: enquiryTrend.map((item) => item.label),
     datasets: [
       {
-        label: 'Sales',
-        data: [
-          5000, 10000, 13000, 11000,
-          11000, 15000, 16000, 21000,
-          15000, 17000, 18000, 23000,
-        ],
+        label: 'Enquiries',
+        data: enquiryTrend.map((item) => item.count),
         borderColor: '#3b82f6',
         backgroundColor: 'rgba(59,130,246,0.15)',
         fill: true,
@@ -58,66 +83,64 @@ export default function ChartsSection() {
   };
 
   const pieChartData = {
-    labels: [
-      'Confirmed',
-      'Processing',
-      'Shipped',
-      'Delivered',
-      'Cancelled',
-    ],
+    labels: ['In Stock', 'Low Stock', 'Out of Stock'],
     datasets: [
       {
-        data: [320, 450, 280, 150, 48],
-        backgroundColor: [
-          '#22c55e',
-          '#2563eb',
-          '#f59e0b',
-          '#9333ea',
-          '#ef4444',
+        data: [
+          productStatus.inStock,
+          productStatus.lowStock,
+          productStatus.outOfStock,
         ],
+        backgroundColor: ['#22c55e', '#f59e0b', '#ef4444'],
       },
     ],
   };
 
   return (
     <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 mt-4">
-      <div
-        className="xl:col-span-2 bg-[#041427]
-        border border-[#17345f]
-        rounded-xl p-4"
-      >
-        <h2 className="mb-4 font-semibold">
-          Sales Overview
-        </h2>
+      <div className="xl:col-span-2 bg-[#041427] border border-[#17345f] rounded-xl p-4">
+        <h2 className="mb-1 font-semibold">Enquiry Overview</h2>
+        <p className="mb-4 text-xs text-[#9fb0c7]">
+          Monthly enquiry submissions from customers
+        </p>
 
         <div className="h-[300px]">
-          <Line
-            data={lineChartData}
-            options={{
-              responsive: true,
-              maintainAspectRatio: false,
-            }}
-          />
+          {enquiryTrend.length > 0 ? (
+            <Line
+              data={lineChartData}
+              options={{
+                responsive: true,
+                maintainAspectRatio: false,
+              }}
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center text-sm text-gray-400">
+              No enquiry data available yet
+            </div>
+          )}
         </div>
       </div>
 
-      <div
-        className="bg-[#041427]
-        border border-[#17345f]
-        rounded-xl p-4"
-      >
-        <h2 className="mb-4 font-semibold">
-          Order Status
-        </h2>
+      <div className="bg-[#041427] border border-[#17345f] rounded-xl p-4">
+        <h2 className="mb-1 font-semibold">Product Status</h2>
+        <p className="mb-4 text-xs text-[#9fb0c7]">
+          Current stock distribution across products
+        </p>
 
         <div className="h-[300px]">
-          <Doughnut
-            data={pieChartData}
-            options={{
-              responsive: true,
-              maintainAspectRatio: false,
-            }}
-          />
+          {productStatus.inStock + productStatus.outOfStock + productStatus.lowStock > 0 ? (
+            <Doughnut
+              data={pieChartData}
+              options={{
+                responsive: true,
+                maintainAspectRatio: false,
+              }}
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center text-sm text-gray-400">
+              No product data available yet
+            </div>
+          )}
         </div>
       </div>
     </div>

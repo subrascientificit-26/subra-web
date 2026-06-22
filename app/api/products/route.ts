@@ -1,12 +1,15 @@
 import { prisma } from '@/lib/prisma';
 import { requireAdmin, requireAuth } from '@/lib/auth';
 import { NextResponse } from 'next/server';
-import { mkdir, writeFile } from 'fs/promises';
-import path from 'path';
 import {
   DUPLICATE_ERRORS,
   findDuplicateProduct,
 } from '@/lib/duplicateNames';
+import {
+  saveGalleryProductImages,
+  savePrimaryProductImage,
+  saveUploadedImages,
+} from '@/lib/productImages';
 
 const documentTypes = ['COA', 'SDS', 'OTHER'] as const;
 
@@ -79,38 +82,17 @@ async function generateUniqueSlug(name: string, currentId?: number) {
   }
 }
 
-async function saveUploadedImages(files: FormDataEntryValue[]) {
-  const uploadDir = path.join(process.cwd(), 'public/uploads');
-  await mkdir(uploadDir, { recursive: true });
-
-  const imagePaths: string[] = [];
-
-  for (const file of files) {
-    if (!(file instanceof File) || file.size === 0) {
-      continue;
-    }
-
-    const bytes = await file.arrayBuffer();
-    const buffer = Buffer.from(bytes);
-    const fileName = `${Date.now()}-${file.name.replace(/\s/g, '-')}`;
-    const filePath = path.join(uploadDir, fileName);
-
-    await writeFile(filePath, buffer);
-    imagePaths.push(`/uploads/${fileName}`);
-  }
-
-  return imagePaths;
-}
-
 function sanitizeSpecifications(value: any) {
   if (!Array.isArray(value)) {
     return [];
   }
 
-  return value.map((spec: any) => ({
-    parameter: String(spec?.parameter || '').trim(),
-    value: String(spec?.value || '').trim(),
-  }));
+  return value
+    .map((spec: any) => ({
+      parameter: String(spec?.parameter || spec?.test || '').trim(),
+      value: String(spec?.value || spec?.result || '').trim(),
+    }))
+    .filter((spec) => spec.parameter && spec.value);
 }
 
 function sanitizeDocuments(value: any) {
@@ -151,6 +133,8 @@ export async function POST(req: Request) {
     let safetyInfo;
 
     let imagePaths: string[] = [];
+    let primaryImageFile: FormDataEntryValue | null = null;
+    let galleryImageFiles: FormDataEntryValue[] = [];
 
     if (contentType.includes('multipart/form-data')) {
       const formData = await req.formData();
@@ -164,8 +148,8 @@ export async function POST(req: Request) {
       price = formData.get('price')?.toString();
       stock = formData.get('stock')?.toString();
       subCategoryId = formData.get('subCategoryId')?.toString();
-      isInStock = formData.get('isInStock')?.toString();
-      isBestSeller = formData.get('isBestSeller')?.toString();
+      isInStock = formData.get('inStock')?.toString() ?? formData.get('isInStock')?.toString();
+      isBestSeller = formData.get('isBestSeller')?.toString() ?? formData.get('bestSeller')?.toString();
       isFeatured = formData.get('isFeatured')?.toString();
       isFavorite = formData.get('isFavorite')?.toString();
       applications = formData.get('applications')?.toString();
@@ -177,6 +161,8 @@ export async function POST(req: Request) {
       const docs = formData.get('documents')?.toString();
       documents = docs ? JSON.parse(docs) : [];
 
+      primaryImageFile = formData.get('primaryImage');
+      galleryImageFiles = formData.getAll('galleryImages');
       imagePaths = await saveUploadedImages(formData.getAll('images'));
     } else {
       const body = await req.json();
@@ -210,39 +196,27 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Product name is required' }, { status: 400 });
     }
 
+    if (!validateString(description)) {
+      return NextResponse.json({ error: 'Description is required' }, { status: 400 });
+    }
+
+    const parsedCategoryId = sanitizeNumber(subCategoryId);
+    if (parsedCategoryId === null) {
+      return NextResponse.json({ error: 'Subcategory is required' }, { status: 400 });
+    }
+
     const duplicateProduct = await findDuplicateProduct(name.trim());
     if (duplicateProduct) {
       return NextResponse.json({ error: DUPLICATE_ERRORS.product }, { status: 409 });
     }
 
-    const parsedPrice = sanitizeNumber(price);
-    const parsedStock = sanitizeNumber(stock);
-    const parsedCategoryId = sanitizeNumber(subCategoryId);
-
-    if (parsedPrice === null || parsedStock === null || parsedCategoryId === null) {
-      return NextResponse.json(
-        { error: 'Price, stock and subcategory must be valid numbers' },
-        { status: 400 }
-      );
-    }
+    const parsedPrice = sanitizeNumber(price) ?? 0;
+    const parsedStock = sanitizeNumber(stock) ?? 0;
 
     const sanitizedSpecifications = sanitizeSpecifications(specifications);
-
-    if (sanitizedSpecifications.some((spec) => !spec.parameter || !spec.value)) {
-      return NextResponse.json(
-        { error: 'Every specification requires a parameter and value' },
-        { status: 400 }
-      );
-    }
-
-    const sanitizedDocuments = sanitizeDocuments(documents);
-
-    if (sanitizedDocuments.some((doc) => !doc.name || !doc.fileUrl)) {
-      return NextResponse.json(
-        { error: 'Every document requires a name and file URL' },
-        { status: 400 }
-      );
-    }
+    const sanitizedDocuments = sanitizeDocuments(documents).filter(
+      (doc) => doc.name && doc.fileUrl
+    );
 
     const slug = await generateUniqueSlug(name.trim());
 
@@ -251,7 +225,7 @@ export async function POST(req: Request) {
         name: name.trim(),
         slug,
         shortDescription: validateString(shortDescription) ? shortDescription : undefined,
-        description: validateString(description) ? description : undefined,
+        description: description.trim(),
         casNumber: validateString(casNumber) ? casNumber : undefined,
         molecularFormula: validateString(molecularFormula) ? molecularFormula : undefined,
         molecularWeight: sanitizeNumber(molecularWeight),
@@ -262,14 +236,19 @@ export async function POST(req: Request) {
         isBestSeller: parseBoolean(isBestSeller, false),
         isFeatured: parseBoolean(isFeatured, false),
         isFavorite: parseBoolean(isFavorite, false),
-        specifications: {
-          create: sanitizedSpecifications,
-        },
-        documents: {
-          create: sanitizedDocuments,
-        },
+        specifications: sanitizedSpecifications.length
+          ? { create: sanitizedSpecifications }
+          : undefined,
+        documents: sanitizedDocuments.length
+          ? { create: sanitizedDocuments }
+          : undefined,
         images: imagePaths.length
-          ? { create: imagePaths.map((pathValue) => ({ imageUrl: pathValue })) }
+          ? {
+              create: imagePaths.map((pathValue, index) => ({
+                imageUrl: pathValue,
+                isPrimary: index === 0,
+              })),
+            }
           : undefined,
         applications: validateString(applications) ? applications : undefined,
         safetyInfo: validateString(safetyInfo) ? safetyInfo : undefined,
@@ -283,7 +262,26 @@ export async function POST(req: Request) {
       },
     });
 
-    return NextResponse.json(product);
+    if (primaryImageFile instanceof File && primaryImageFile.size > 0) {
+      await savePrimaryProductImage(product.id, primaryImageFile);
+    }
+
+    if (galleryImageFiles.length > 0) {
+      await saveGalleryProductImages(product.id, galleryImageFiles);
+    }
+
+    const savedProduct = await prisma.product.findUnique({
+      where: { id: product.id },
+      include: {
+        subCategory: { include: { category: true } },
+        specifications: true,
+        images: true,
+        documents: true,
+        packSizes: true,
+      },
+    });
+
+    return NextResponse.json(savedProduct ?? product);
   } catch (error: any) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
   }

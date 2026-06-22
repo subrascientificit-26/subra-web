@@ -5,6 +5,7 @@ import bcrypt from "bcrypt";
 import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { sendVerificationEmail } from "@/lib/mail";
+import { getUsernameFromEmail } from "@/lib/messages";
 
 export async function POST(req: Request) {
   try {
@@ -63,10 +64,13 @@ export async function POST(req: Request) {
       Date.now() + 60 * 60 * 1000
     );
 
-    // CREATE USER
+    // CREATE USER — username taken from email prefix
+    const username = getUsernameFromEmail(email);
+
     await prisma.user.create({
       data: {
         email,
+        name: username,
         password: hashedPassword,
         verificationToken,
         verificationExpiry,

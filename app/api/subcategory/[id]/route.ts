@@ -1,6 +1,7 @@
 ﻿import { prisma } from '@/lib/prisma';
 import { requireAdmin } from '@/lib/auth';
 import { NextResponse } from 'next/server';
+import { DELETE_MESSAGES } from '@/lib/messages';
 
 function parseIdFromReq(req: Request, context: any) {
   const paramId = context?.params?.id;
@@ -54,16 +55,27 @@ export async function DELETE(req: Request, context: any) {
 
   const subcategory = await prisma.subCategory.findUnique({
     where: { id },
-    include: { products: true },
+    include: {
+      products: {
+        where: { isDeleted: false },
+        select: { id: true, name: true },
+      },
+    },
   });
 
   if (!subcategory) {
-    return Response.json({ error: 'Not found' }, { status: 404 });
+    return Response.json({ error: 'Subcategory not found' }, { status: 404 });
   }
 
   if (subcategory.products.length > 0) {
+    const productNames = subcategory.products.map((product) => product.name);
     return Response.json(
-      { error: 'Cannot delete subcategory with products' },
+      {
+        error: DELETE_MESSAGES.subcategoryHasProducts(
+          subcategory.products.length,
+          productNames
+        ),
+      },
       { status: 400 }
     );
   }

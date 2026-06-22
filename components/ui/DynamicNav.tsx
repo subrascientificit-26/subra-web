@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
+import { useSidebarItems } from "@/lib/hooks/useSidebarItems";
 
 export interface SidebarNavItem {
   id: number;
@@ -24,20 +24,7 @@ export default function DynamicNav({
   variant = "navbar",
   onNavigate,
 }: DynamicNavProps) {
-  const [items, setItems] = useState<SidebarNavItem[]>(fallback);
-
-  useEffect(() => {
-    fetch(`/api/sidebar?section=${section}&tree=true`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (Array.isArray(data) && data.length > 0) {
-          setItems(data);
-        }
-      })
-      .catch(() => {
-        setItems(fallback);
-      });
-  }, [section, fallback]);
+  const { items } = useSidebarItems(section, fallback);
 
   if (variant === "sidebar") {
     return (

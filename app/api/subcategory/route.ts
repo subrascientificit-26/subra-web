@@ -7,12 +7,18 @@ import {
   DUPLICATE_ERRORS,
   findDuplicateSubCategory,
 } from "@/lib/duplicateNames";
+import { DELETE_MESSAGES } from "@/lib/messages";
 
 // GET
 export async function GET() {
   const data = await prisma.subCategory.findMany({
-    include: { category: true },
-    orderBy: { id: "desc" }
+    include: {
+      category: true,
+      _count: {
+        select: { products: { where: { isDeleted: false } } },
+      },
+    },
+    orderBy: { id: "desc" },
   });
 
   return Response.json(data);
@@ -155,16 +161,27 @@ export async function DELETE(req: Request) {
 
   const sub = await prisma.subCategory.findUnique({
     where: { id },
-    include: { products: true }
+    include: {
+      products: {
+        where: { isDeleted: false },
+        select: { id: true, name: true },
+      },
+    },
   });
 
   if (!sub) {
-    return Response.json({ error: "Not found" }, { status: 404 });
+    return Response.json({ error: "Subcategory not found" }, { status: 404 });
   }
 
   if (sub.products.length > 0) {
+    const productNames = sub.products.map((product) => product.name);
     return Response.json(
-      { error: "Cannot delete subcategory with products" },
+      {
+        error: DELETE_MESSAGES.subcategoryHasProducts(
+          sub.products.length,
+          productNames
+        ),
+      },
       { status: 400 }
     );
   }

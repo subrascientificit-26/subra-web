@@ -236,7 +236,25 @@ export default function CategoryPage() {
               : "bg-slate-800/50 border border-slate-700/30 text-slate-500"
           }`}
         >
-          {row.subcategories?.length || 0} nodes
+          {row.subcategories?.length || 0}
+        </span>
+      ),
+    },
+    {
+      name: "Products",
+      width: "120px",
+      sortable: true,
+      center: true,
+      selector: (row) => row.productCount ?? 0,
+      cell: (row) => (
+        <span
+          className={`px-2.5 py-0.5 text-xs font-semibold rounded-full font-mono ${
+            row.productCount
+              ? "bg-emerald-500/10 border border-emerald-500/20 text-emerald-400"
+              : "bg-slate-800/50 border border-slate-700/30 text-slate-500"
+          }`}
+        >
+          {row.productCount ?? 0}
         </span>
       ),
     },

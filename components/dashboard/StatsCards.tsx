@@ -1,46 +1,83 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import {
   ShoppingCart,
   Users,
   Package,
-  IndianRupee,
+  Mail,
 } from 'lucide-react';
+import LoadingState from '@/components/ui/LoadingState';
+
+interface DashboardStats {
+  totalProducts: number;
+  totalCustomers: number;
+  totalEnquiries: number;
+  totalCustomRequirements: number;
+  enquiriesThisMonth: number;
+  enquiriesLastMonth: number;
+}
 
 export default function StatsCards() {
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch('/api/admin/dashboard', { credentials: 'include' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => setStats(data?.stats ?? null))
+      .catch(() => setStats(null))
+      .finally(() => setLoading(false));
+  }, []);
+
+  if (loading) {
+    return <LoadingState message="Loading dashboard stats..." />;
+  }
+
+  const enquiryChange =
+    stats && stats.enquiriesLastMonth > 0
+      ? `${Math.round(
+          ((stats.enquiriesThisMonth - stats.enquiriesLastMonth) /
+            stats.enquiriesLastMonth) *
+            100
+        )}% vs last month`
+      : stats?.enquiriesThisMonth
+        ? `${stats.enquiriesThisMonth} this month`
+        : 'No enquiries yet';
+
   const statsCards = [
     {
-      title: 'Total Orders',
-      value: '1,248',
-      growth: '18.5%',
-      icon: ShoppingCart,
-      iconBg: 'bg-[#0b5cff20]',
-      iconColor: 'text-[#0b5cff]',
-      hover: 'hover:border-[#2563eb]',
-    },
-    {
-      title: 'Total Customers',
-      value: '892',
-      growth: '12.4%',
-      icon: Users,
-      iconBg: 'bg-[#22c55e20]',
-      iconColor: 'text-[#22c55e]',
-      hover: 'hover:border-[#22c55e]',
-    },
-    {
       title: 'Total Products',
-      value: '2,356',
-      growth: '8.7%',
+      value: String(stats?.totalProducts ?? 0),
+      note: 'Active catalogue items',
       icon: Package,
       iconBg: 'bg-[#9333ea20]',
       iconColor: 'text-[#9333ea]',
       hover: 'hover:border-[#9333ea]',
     },
     {
-      title: 'Total Revenue',
-      value: '₹ 18,75,430',
-      growth: '22.1%',
-      icon: IndianRupee,
+      title: 'Total Customers',
+      value: String(stats?.totalCustomers ?? 0),
+      note: 'Registered users',
+      icon: Users,
+      iconBg: 'bg-[#22c55e20]',
+      iconColor: 'text-[#22c55e]',
+      hover: 'hover:border-[#22c55e]',
+    },
+    {
+      title: 'Total Enquiries',
+      value: String(stats?.totalEnquiries ?? 0),
+      note: enquiryChange,
+      icon: Mail,
+      iconBg: 'bg-[#0b5cff20]',
+      iconColor: 'text-[#0b5cff]',
+      hover: 'hover:border-[#2563eb]',
+    },
+    {
+      title: 'Custom Requests',
+      value: String(stats?.totalCustomRequirements ?? 0),
+      note: 'Custom product submissions',
+      icon: ShoppingCart,
       iconBg: 'bg-[#f59e0b20]',
       iconColor: 'text-[#f59e0b]',
       hover: 'hover:border-[#f59e0b]',
@@ -49,40 +86,25 @@ export default function StatsCards() {
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-      {statsCards.map((card, index) => {
+      {statsCards.map((card) => {
         const Icon = card.icon;
 
         return (
           <div
-            key={index}
-            className={`bg-[#041427]
-            border border-[#17345f]
-            rounded-xl px-3 py-4
-            transition-all duration-300
-            ${card.hover}`}
+            key={card.title}
+            className={`bg-[#041427] border border-[#17345f] rounded-xl px-3 py-4 transition-all duration-300 ${card.hover}`}
           >
             <div className="flex items-center gap-3">
               <div
-                className={`w-[48px] h-[48px]
-                rounded-lg
-                flex items-center justify-center
-                ${card.iconBg} ${card.iconColor}`}
+                className={`w-[48px] h-[48px] rounded-lg flex items-center justify-center ${card.iconBg} ${card.iconColor}`}
               >
                 <Icon size={18} />
               </div>
 
               <div>
-                <p className="text-[#c6d0df] text-[12px]">
-                  {card.title}
-                </p>
-
-                <h2 className="text-[28px] font-bold mt-1">
-                  {card.value}
-                </h2>
-
-                <p className="text-[#39ff14] text-[11px] mt-2">
-                  ↑ {card.growth}
-                </p>
+                <p className="text-[#c6d0df] text-[12px]">{card.title}</p>
+                <h2 className="text-[28px] font-bold mt-1">{card.value}</h2>
+                <p className="text-[#9fb0c7] text-[11px] mt-2">{card.note}</p>
               </div>
             </div>
           </div>

@@ -5,44 +5,71 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Inter, Montserrat } from "next/font/google";
 import {
-  FaUser,
   FaSignOutAlt,
   FaBox,
   FaShoppingCart,
   FaEnvelope,
   FaClock,
+  FaMailBulk,
 } from "react-icons/fa";
 import { ToastContainer } from "@/components/Toast";
 import { useToast } from "@/lib/useToast";
 import { ROUTES } from "@/lib/routes";
+import { getDisplayName, getUserInitials } from "@/lib/user";
+import LoadingState from "@/components/ui/LoadingState";
 
 const inter = Inter({ subsets: ["latin"] });
 const montserrat = Montserrat({ subsets: ["latin"], weight: ["800"] });
+
+interface DashboardStats {
+  totalOrders: number;
+  pendingOrders: number;
+  totalEnquiries: number;
+  enquiriesThisMonth: number;
+  customRequirements: number;
+}
+
+interface RecentEnquiry {
+  id: string;
+  title: string;
+  date: string;
+}
 
 export default function UserDashboard() {
   const router = useRouter();
   const { toasts, removeToast, showSuccess, showError } = useToast();
   const [user, setUser] = useState<any>(null);
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [recentEnquiries, setRecentEnquiries] = useState<RecentEnquiry[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchUser = async () => {
+    const fetchDashboard = async () => {
       try {
-        const res = await fetch("/api/auth/me", { credentials: "include" });
+        const [userRes, statsRes] = await Promise.all([
+          fetch("/api/auth/me", { credentials: "include" }),
+          fetch("/api/dashboard/stats", { credentials: "include" }),
+        ]);
 
-        if (!res.ok) {
+        if (!userRes.ok) {
           router.push(ROUTES.login);
           return;
         }
 
-        const data = await res.json();
+        const userData = await userRes.json();
 
-        if (data.user?.role === "admin") {
+        if (userData.user?.role === "admin") {
           router.push(ROUTES.admin.dashboard);
           return;
         }
 
-        setUser(data.user);
+        setUser(userData.user);
+
+        if (statsRes.ok) {
+          const statsData = await statsRes.json();
+          setStats(statsData.stats ?? null);
+          setRecentEnquiries(statsData.recentEnquiries ?? []);
+        }
       } catch {
         showError("Failed to load user data");
         router.push(ROUTES.login);
@@ -51,7 +78,7 @@ export default function UserDashboard() {
       }
     };
 
-    fetchUser();
+    fetchDashboard();
   }, [router, showError]);
 
   const handleLogout = async () => {
@@ -61,7 +88,7 @@ export default function UserDashboard() {
         credentials: "include",
       });
     } catch {
-      // Continue clearing client state even if API fails
+      // Continue clearing client state
     }
 
     localStorage.removeItem("token");
@@ -71,12 +98,16 @@ export default function UserDashboard() {
     setTimeout(() => router.push(ROUTES.login), 500);
   };
 
-  if (loading)
+  if (loading) {
     return (
-      <div className={`${inter.className} flex items-center justify-center min-h-screen`}>
-        <div className="animate-spin w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full" />
+      <div className={`${inter.className} min-h-screen bg-gradient-to-br from-slate-900 to-slate-800`}>
+        <LoadingState message="Loading dashboard..." fullScreen />
       </div>
     );
+  }
+
+  const displayName = user ? getDisplayName(user) : "User";
+  const initials = user ? getUserInitials(user) : "U";
 
   return (
     <div className={`${inter.className} min-h-screen bg-gradient-to-br from-slate-900 to-slate-800`}>
@@ -99,10 +130,30 @@ export default function UserDashboard() {
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="bg-gradient-to-r from-blue-600 to-blue-800 text-white rounded-lg p-6 mb-8">
           <div className="flex items-center gap-4">
-            <FaUser className="w-12 h-12" />
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white/15 text-xl font-bold">
+              {initials}
+            </div>
             <div>
-              <h2 className="text-3xl font-bold">Welcome, {user?.email}!</h2>
-              <p className="text-blue-100">User Dashboard</p>
+              <h2 className="text-3xl font-bold">Welcome, {displayName}!</h2>
+              <p className="text-blue-100">{user?.email}</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="mb-8 rounded-lg border border-slate-700 bg-slate-800/70 p-6">
+          <h3 className="mb-4 text-xl font-bold text-white">Profile Details</h3>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div>
+              <p className="text-sm text-slate-400">Full Name</p>
+              <p className="text-white font-medium">{displayName}</p>
+            </div>
+            <div>
+              <p className="text-sm text-slate-400">Email</p>
+              <p className="text-white font-medium">{user?.email}</p>
+            </div>
+            <div>
+              <p className="text-sm text-slate-400">Account Type</p>
+              <p className="text-white font-medium capitalize">{user?.role}</p>
             </div>
           </div>
         </div>
@@ -112,7 +163,9 @@ export default function UserDashboard() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-slate-300 text-sm">Total Orders</p>
-                <p className="text-3xl font-bold text-white mt-2">0</p>
+                <p className="text-3xl font-bold text-white mt-2">
+                  {stats?.totalOrders ?? 0}
+                </p>
               </div>
               <FaShoppingCart className="w-10 h-10 text-blue-400" />
             </div>
@@ -122,7 +175,9 @@ export default function UserDashboard() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-slate-300 text-sm">Pending Orders</p>
-                <p className="text-3xl font-bold text-white mt-2">0</p>
+                <p className="text-3xl font-bold text-white mt-2">
+                  {stats?.pendingOrders ?? 0}
+                </p>
               </div>
               <FaClock className="w-10 h-10 text-green-400" />
             </div>
@@ -131,8 +186,13 @@ export default function UserDashboard() {
           <div className="bg-slate-700 rounded-lg p-6 border-l-4 border-purple-600">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-slate-300 text-sm">Enquiries</p>
-                <p className="text-3xl font-bold text-white mt-2">0</p>
+                <p className="text-slate-300 text-sm">My Enquiries</p>
+                <p className="text-3xl font-bold text-white mt-2">
+                  {stats?.totalEnquiries ?? 0}
+                </p>
+                <p className="mt-1 text-xs text-slate-400">
+                  {stats?.enquiriesThisMonth ?? 0} this month
+                </p>
               </div>
               <FaEnvelope className="w-10 h-10 text-purple-400" />
             </div>
@@ -155,14 +215,28 @@ export default function UserDashboard() {
 
           <div className="bg-slate-700 rounded-lg p-6">
             <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-              <FaEnvelope className="text-purple-400" /> Enquiries
+              <FaMailBulk className="text-purple-400" /> Recent Enquiries
             </h3>
-            <p className="text-slate-300 mb-4">Track your custom product enquiries</p>
+
+            {recentEnquiries.length === 0 ? (
+              <p className="text-slate-300 mb-4">You have not submitted any enquiries yet.</p>
+            ) : (
+              <div className="mb-4 space-y-3">
+                {recentEnquiries.map((enquiry) => (
+                  <div key={enquiry.id} className="rounded-lg bg-slate-800/70 px-4 py-3">
+                    <p className="text-sm font-semibold text-blue-300">{enquiry.id}</p>
+                    <p className="text-white">{enquiry.title}</p>
+                    <p className="text-xs text-slate-400">{enquiry.date}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+
             <Link
               href={ROUTES.enquiry}
               className="inline-block bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded cursor-pointer transition"
             >
-              View Enquiries
+              Submit Enquiry
             </Link>
           </div>
         </div>

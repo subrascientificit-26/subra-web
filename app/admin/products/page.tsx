@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Package } from "lucide-react";
+import { Package, Upload } from "lucide-react";
 
 import ConfirmDialog from "@/components/ConfirmDialog";
 import AdminListLayout from "@/components/admin/AdminListLayout";
@@ -29,6 +29,7 @@ export default function ProductsPage() {
   const [selectedSubcategory, setSelectedSubcategory] = useState("");
   const [stockFilter, setStockFilter] = useState("all");
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+  const [importing, setImporting] = useState(false);
 
   // FETCH CONTROLLER
   const loadProducts = async (showLoader = true) => {
@@ -108,6 +109,37 @@ export default function ProductsPage() {
   // ROUTING SLOTS
   const handleEdit = (product: any) => {
     router.push(`/admin/products/edit/${product.id}`, { scroll: false });
+  };
+
+  const handleExcelImport = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    setImporting(true);
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+
+      const res = await fetch("/api/products/import", {
+        method: "POST",
+        body: formData,
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || "Failed to import products");
+      }
+
+      showSuccess(data.message || `Imported ${data.imported ?? 0} products successfully.`);
+      await loadProducts(false);
+    } catch (err) {
+      showError(err instanceof Error ? err.message : "Could not import Excel file");
+    } finally {
+      setImporting(false);
+      event.target.value = "";
+    }
   };
 
   // RUNTIME COMPUTATIONAL SEARCH BLOCK
@@ -313,6 +345,18 @@ export default function ProductsPage() {
             >
               Create Product
             </button>
+
+            <label className="h-10 px-4 rounded-xl bg-slate-950 border border-slate-800/80 text-slate-300 whitespace-nowrap text-xs font-semibold transition-colors hover:border-blue-500/50 flex items-center gap-2 cursor-pointer">
+              <Upload size={14} />
+              {importing ? "Importing..." : "Import Excel"}
+              <input
+                type="file"
+                accept=".xlsx,.xls"
+                className="hidden"
+                onChange={handleExcelImport}
+                disabled={importing}
+              />
+            </label>
           </>
         }
         noDataMessage="No products found. Adjust filters or create a new product."

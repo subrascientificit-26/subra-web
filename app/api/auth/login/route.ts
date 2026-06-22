@@ -87,6 +87,9 @@ if (!user.emailVerified) {
           id: user.id,
           email: user.email,
           role: user.role,
+          name: user.name,
+          profile: user.profile,
+          emailVerified: user.emailVerified,
         },
       },
       { status: 200 }

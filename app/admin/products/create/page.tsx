@@ -14,6 +14,10 @@ import {
 import { ToastContainer } from "@/components/Toast";
 import { useToast } from "@/lib/useToast";
 import { RequiredMark } from "@/components/ui/FieldLabel";
+import {
+  getGalleryImagesFromList,
+  getPrimaryImageFromList,
+} from "@/lib/productImageUtils";
 
 export default function ProductFormPage() {
   const router = useRouter();
@@ -53,6 +57,7 @@ export default function ProductFormPage() {
   // Isolated State Architecture for Assets
   const [singleImageFile, setSingleImageFile] = useState<File | null>(null);
   const [singleImagePreview, setSingleImagePreview] = useState<string>("");
+  const [existingGalleryUrls, setExistingGalleryUrls] = useState<string[]>([]);
   const [imagesFiles, setImagesFiles] = useState<File[]>([]);
   const [imagePreviews, setImagePreviews] = useState<string[]>([]);
 
@@ -123,10 +128,17 @@ export default function ProductFormPage() {
           setSpecifications(product.specifications || []);
           setDocuments(product.documents || []);
 
-          setSingleImagePreview(product.primaryImage?.imageUrl || "");
-          setImagePreviews(
-            product.images?.map((img: any) => img.imageUrl) || [],
+          const primaryImage = getPrimaryImageFromList(product.images || []);
+          const galleryImages = getGalleryImagesFromList(product.images || []);
+
+          setSingleImagePreview(primaryImage?.imageUrl || "");
+          setExistingGalleryUrls(
+            galleryImages.map((img) => img.imageUrl || "").filter(Boolean)
           );
+          setImagePreviews(
+            galleryImages.map((img) => img.imageUrl || "").filter(Boolean)
+          );
+          setImagesFiles([]);
 
           setPackSize(product.packSize || "");
           setQuantity(String(product.quantity || ""));
@@ -149,11 +161,6 @@ export default function ProductFormPage() {
       return false;
     }
 
-    if (name.trim().length < 3) {
-      showError("Product Name must be at least 3 characters.");
-      return false;
-    }
-
     if (!categoryId) {
       showError("Please select a Category.");
       return false;
@@ -169,47 +176,21 @@ export default function ProductFormPage() {
       return false;
     }
 
-    if (description.trim().length < 20) {
-      showError("Description must be at least 20 characters.");
-      return false;
-    }
-
     if (casNumber.trim()) {
       const casRegex = /^\d{2,7}-\d{2}-\d$/;
-
       if (!casRegex.test(casNumber.trim())) {
         showError("CAS Number format should be like 67-64-1");
         return false;
       }
     }
 
-    if (!price.trim()) {
-      showError("Price is required.");
+    if (price.trim() && Number(price) < 0) {
+      showError("Price cannot be negative.");
       return false;
     }
 
-    if (Number(price) <= 0) {
-      showError("Price must be greater than 0.");
-      return false;
-    }
-
-    if (!stock.trim()) {
-      showError("Stock Quantity is required.");
-      return false;
-    }
-
-    if (Number(stock) < 0) {
+    if (stock.trim() && Number(stock) < 0) {
       showError("Stock cannot be negative.");
-      return false;
-    }
-
-    if (quantity && Number(quantity) <= 0) {
-      showError("Weight Value must be greater than 0.");
-      return false;
-    }
-
-    if (!singleImagePreview && !singleImageFile) {
-      showError("Primary Product Image is required.");
       return false;
     }
 
@@ -221,7 +202,6 @@ export default function ProductFormPage() {
     }
 
     const invalidGallery = imagesFiles.some((file) => file.size > maxFileSize);
-
     if (invalidGallery) {
       showError("Gallery image size must be less than 5MB.");
       return false;
@@ -244,8 +224,8 @@ export default function ProductFormPage() {
       formData.append("casNumber", casNumber);
       formData.append("molecularFormula", molecularFormula);
       formData.append("molecularWeight", molecularWeight);
-      formData.append("price", price);
-      formData.append("stock", stock);
+      formData.append("price", price.trim() || "0");
+      formData.append("stock", stock.trim() || "0");
       formData.append("subCategoryId", subCategoryId);
       formData.append("packSize", packSize);
       formData.append("quantity", quantity);
@@ -254,7 +234,15 @@ export default function ProductFormPage() {
       formData.append("inStock", String(inStock));
       formData.append("bestSeller", String(bestSeller));
 
-      formData.append("specifications", JSON.stringify(specifications));
+      formData.append(
+        "specifications",
+        JSON.stringify(
+          specifications.map((spec) => ({
+            parameter: spec.test || spec.parameter || "",
+            value: spec.result || spec.value || "",
+          }))
+        )
+      );
 
       if (singleImageFile) {
         formData.append("primaryImage", singleImageFile);
@@ -270,9 +258,13 @@ export default function ProductFormPage() {
       const method = isCreate ? "POST" : "PUT";
 
       const response = await fetch(url, { method, body: formData });
-      if (!response.ok) throw new Error("Network payload transfer failure");
+      const data = await response.json().catch(() => ({}));
 
-      showSuccess("Product layout preserved successfully");
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to save product");
+      }
+
+      showSuccess(isCreate ? "Product created successfully" : "Product updated successfully");
       setTimeout(() => router.push("/admin/products"), 1500);
     } catch (err: any) {
       showError(err.message || "Execution error encountered");
@@ -352,11 +344,19 @@ export default function ProductFormPage() {
 
   const handleRemoveGalleryImage = (indexToRemove: number) => {
     const previewUrl = imagePreviews[indexToRemove];
-    if (previewUrl && previewUrl.startsWith("blob:")) {
-      URL.revokeObjectURL(previewUrl);
+    const existingCount = existingGalleryUrls.length;
+
+    if (indexToRemove < existingCount) {
+      setExistingGalleryUrls((prev) => prev.filter((_, i) => i !== indexToRemove));
+    } else {
+      const fileIndex = indexToRemove - existingCount;
+      if (previewUrl?.startsWith("blob:")) {
+        URL.revokeObjectURL(previewUrl);
+      }
+      setImagesFiles((prev) => prev.filter((_, i) => i !== fileIndex));
     }
+
     setImagePreviews((prev) => prev.filter((_, i) => i !== indexToRemove));
-    setImagesFiles((prev) => prev.filter((_, i) => i !== indexToRemove));
   };
 
   // Styled Component Classes
@@ -825,12 +825,17 @@ export default function ProductFormPage() {
                   )}
 
                   {!disabled && (
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handlePrimaryImageChange}
-                      className={inputClass}
-                    />
+                    <div className="relative">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handlePrimaryImageChange}
+                        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                      />
+                      <div className={`${inputClass} flex items-center text-slate-400`}>
+                        {singleImageFile ? singleImageFile.name : "Choose main image..."}
+                      </div>
+                    </div>
                   )}
                 </div>
 
@@ -864,13 +869,20 @@ export default function ProductFormPage() {
                   )}
 
                   {!disabled && (
-                    <input
-                      type="file"
-                      multiple
-                      accept="image/*"
-                      onChange={handleGalleryImagesChange}
-                      className={inputClass}
-                    />
+                    <div className="relative">
+                      <input
+                        type="file"
+                        multiple
+                        accept="image/*"
+                        onChange={handleGalleryImagesChange}
+                        className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                      />
+                      <div className={`${inputClass} flex items-center text-slate-400`}>
+                        {imagesFiles.length > 0
+                          ? `${imagesFiles.length} new gallery image(s) selected`
+                          : "Choose gallery images..."}
+                      </div>
+                    </div>
                   )}
                 </div>
               </div>

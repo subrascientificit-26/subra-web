@@ -7,15 +7,32 @@ import {
   DUPLICATE_ERRORS,
   findDuplicateCategory,
 } from "@/lib/duplicateNames";
+import { DELETE_MESSAGES } from "@/lib/messages";
 
 // GET ALL
 export async function GET() {
   const data = await prisma.category.findMany({
-    include: { subcategories: true },
-    orderBy: { id: "desc" }
+    include: {
+      subcategories: {
+        include: {
+          _count: {
+            select: { products: { where: { isDeleted: false } } },
+          },
+        },
+      },
+    },
+    orderBy: { id: "desc" },
   });
 
-  return Response.json(data);
+  const enriched = data.map((category) => ({
+    ...category,
+    productCount: category.subcategories.reduce(
+      (sum, sub) => sum + sub._count.products,
+      0
+    ),
+  }));
+
+  return Response.json(enriched);
 }
 
 // CREATE
@@ -133,16 +150,43 @@ export async function DELETE(req: Request) {
 
   const category = await prisma.category.findUnique({
     where: { id },
-    include: { subcategories: true }
+    include: {
+      subcategories: {
+        include: {
+          products: {
+            where: { isDeleted: false },
+            select: { id: true },
+          },
+        },
+      },
+    },
   });
 
   if (!category) {
-    return Response.json({ error: "Not found" }, { status: 404 });
+    return Response.json({ error: "Category not found" }, { status: 404 });
   }
 
   if (category.subcategories.length > 0) {
+    const subNames = category.subcategories.map((sub) => sub.name);
+    const productCount = category.subcategories.reduce(
+      (sum, sub) => sum + sub.products.length,
+      0
+    );
+
+    if (productCount > 0) {
+      return Response.json(
+        { error: DELETE_MESSAGES.categoryHasProducts(productCount) },
+        { status: 400 }
+      );
+    }
+
     return Response.json(
-      { error: "Cannot delete category with subcategories" },
+      {
+        error: DELETE_MESSAGES.categoryHasSubcategories(
+          category.subcategories.length,
+          subNames
+        ),
+      },
       { status: 400 }
     );
   }

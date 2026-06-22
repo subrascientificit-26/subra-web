@@ -16,6 +16,7 @@ import { useEffect, useState } from "react";
 import { ROUTES, buildSearchUrl } from "@/lib/routes";
 import { useSidebarItems } from "@/lib/hooks/useSidebarItems";
 import type { SidebarNavItem } from "@/components/ui/DynamicNav";
+import ProfileDropdown from "@/components/ProfileDropdown";
 
 export default function Navbar() {
   const router = useRouter();
@@ -122,13 +123,7 @@ export default function Navbar() {
           </div>
 
           <div className="hidden md:flex items-center gap-4 lg:gap-6 flex-shrink-0">
-            <Link
-              href={ROUTES.dashboard}
-              className="flex flex-col items-center hover:text-blue-400 transition"
-            >
-              <span className="text-[10px] lg:text-xs">Account</span>
-              <span className="text-xs lg:text-sm font-medium">My Profile</span>
-            </Link>
+            <ProfileDropdown />
 
             <Link
               href={ROUTES.orders}
