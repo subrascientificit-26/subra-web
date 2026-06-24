@@ -159,16 +159,21 @@ export default function EnquiryForm() {
     setErrorMessage('');
   };
 
+  const inputClass =
+    'w-full px-4 py-2.5 rounded-xl bg-surface-elevated border border-border text-foreground placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition';
+
+  const labelClass = 'block text-sm font-medium text-foreground mb-2';
+
   return (
     <div className="w-full">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
-        <div className="w-11 h-11 rounded-xl bg-blue-600/15 border border-blue-500/20 flex items-center justify-center">
-          <Mail className="text-blue-400" size={20} />
+        <div className="w-11 h-11 rounded-xl bg-primary/15 border border-primary/20 flex items-center justify-center">
+          <Mail className="text-primary" size={20} />
         </div>
 
         <div>
-          <h2 className="text-2xl font-bold text-white">
+          <h2 className="text-2xl font-bold text-foreground">
             Send an Enquiry
           </h2>
         </div>
@@ -197,7 +202,7 @@ export default function EnquiryForm() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Full Name */}
           <div>
-            <label className="block text-sm font-medium text-slate-200 mb-2">
+            <label className={labelClass}>
               Full Name
               <RequiredMark />
             </label>
@@ -209,13 +214,13 @@ export default function EnquiryForm() {
               onChange={handleInputChange}
               placeholder="Enter your full name"
               required
-              className="w-full px-4 py-2.5 rounded-xl bg-slate-900/70 border border-slate-700 text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition"
+              className={inputClass}
             />
           </div>
 
           {/* Company */}
           <div>
-            <label className="block text-sm font-medium text-slate-200 mb-2">
+            <label className={labelClass}>
               Company / Organization
               <RequiredMark />
             </label>
@@ -227,7 +232,7 @@ export default function EnquiryForm() {
               onChange={handleInputChange}
               placeholder="Enter company name"
               required
-              className="w-full px-4 py-2.5 rounded-xl bg-slate-900/70 border border-slate-700 text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition"
+              className={inputClass}
             />
           </div>
         </div>
@@ -236,7 +241,7 @@ export default function EnquiryForm() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Email */}
           <div>
-            <label className="block text-sm font-medium text-slate-200 mb-2">
+            <label className={labelClass}>
               Email Address
               <RequiredMark />
             </label>
@@ -248,19 +253,19 @@ export default function EnquiryForm() {
               onChange={handleInputChange}
               placeholder="Enter email address"
               required
-              className="w-full px-4 py-2.5 rounded-xl bg-slate-900/70 border border-slate-700 text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition"
+              className={inputClass}
             />
           </div>
 
           {/* Phone */}
           <div>
-            <label className="block text-sm font-medium text-slate-200 mb-2">
+            <label className={labelClass}>
               Phone Number
               <RequiredMark />
             </label>
 
             <div className="flex gap-2">
-              <select className="bg-slate-900/70 text-white text-sm outline-none py-2 px-2 rounded-lg border border-slate-700">
+              <select className="bg-surface-elevated text-foreground text-sm outline-none py-2 px-2 rounded-lg border border-border">
                 <option value="+91">🇮🇳 (+91)</option>
                 <option value="+1">🇺🇸 (+1)</option>
                 <option value="+44">🇬🇧 (+44)</option>
@@ -272,7 +277,7 @@ export default function EnquiryForm() {
                 onChange={handleInputChange}
                 placeholder="Enter phone number"
                 required
-                className="flex-1 px-4 py-2.5 rounded-xl bg-slate-900/70 border border-slate-700 text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition"
+                className={`${inputClass} flex-1`}
               />
             </div>
           </div>
@@ -282,7 +287,7 @@ export default function EnquiryForm() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Subject */}
           <div>
-            <label className="block text-sm font-medium text-slate-200 mb-2">
+            <label className={labelClass}>
               Subject
               <RequiredMark />
             </label>
@@ -292,7 +297,7 @@ export default function EnquiryForm() {
               value={formData.subject}
               onChange={handleInputChange}
               required
-              className="w-full px-4 py-2.5 rounded-xl bg-slate-900/70 border border-slate-700 text-white focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition"
+              className={inputClass}
             >
               <option value="">
                 Select enquiry subject
@@ -324,7 +329,7 @@ export default function EnquiryForm() {
 
           {/* Product */}
           <div ref={productFieldRef} className="relative">
-            <label className="block text-sm font-medium text-slate-200 mb-2">
+            <label className={labelClass}>
               Product / Category
             </label>
 
@@ -339,17 +344,17 @@ export default function EnquiryForm() {
               onFocus={() => setShowProductResults(true)}
               placeholder="Search product or category"
               autoComplete="off"
-              className="w-full px-4 py-2.5 rounded-xl bg-slate-900/70 border border-slate-700 text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition"
+              className={inputClass}
             />
 
             {showProductResults && matchingProducts.length > 0 && (
-              <div className="absolute z-20 mt-2 w-full overflow-hidden rounded-xl border border-slate-700 bg-slate-900 shadow-xl">
+              <div className="absolute z-20 mt-2 w-full overflow-hidden rounded-xl border border-border bg-surface shadow-xl">
                 {matchingProducts.map((product) => (
                   <Link
                     key={product.id}
                     href={ROUTES.productDetail(product.id)}
                     onClick={() => setShowProductResults(false)}
-                    className="block w-full px-4 py-3 text-left text-sm text-slate-200 transition hover:bg-blue-600/20 hover:text-blue-300"
+                    className="block w-full px-4 py-3 text-left text-sm text-foreground transition hover:bg-primary/10 hover:text-primary"
                   >
                     {product.name}
                   </Link>
@@ -357,7 +362,7 @@ export default function EnquiryForm() {
               </div>
             )}
 
-            <p className="mt-2 text-xs text-slate-500">
+            <p className="mt-2 text-xs text-muted">
               Click a product to open its details page.
             </p>
           </div>
@@ -365,7 +370,7 @@ export default function EnquiryForm() {
 
         {/* Message */}
         <div>
-          <label className="block text-sm font-medium text-slate-200 mb-2">
+          <label className={labelClass}>
             Your Message / Requirements
             <RequiredMark />
           </label>
@@ -377,25 +382,25 @@ export default function EnquiryForm() {
             placeholder="Please describe your requirements in detail..."
             required
             rows={4}
-            className="w-full px-4 py-3 rounded-xl bg-slate-900/70 border border-slate-700 text-white placeholder:text-slate-500 resize-none focus:outline-none focus:ring-2 focus:ring-blue-500/40 focus:border-blue-500 transition"
+            className={`${inputClass} resize-none py-3`}
           />
         </div>
 
         {/* File Upload */}
         <div>
-          <label className="flex items-center gap-2 text-sm font-medium text-slate-200 mb-3">
+          <label className={`flex items-center gap-2 ${labelClass}`}>
             <FileUp size={16} />
             Upload File (Optional)
           </label>
 
-          <label className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-slate-900/70 border border-slate-700 cursor-pointer hover:border-blue-500 transition">
-            <span className="text-sm text-slate-400 truncate">
+          <label className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-surface-elevated border border-border cursor-pointer hover:border-primary transition">
+            <span className="text-sm text-muted truncate">
               {fileName
                 ? fileName
                 : 'Upload SDS, specifications or any supporting file'}
             </span>
 
-            <span className="text-sm text-blue-400 font-medium whitespace-nowrap">
+            <span className="text-sm text-primary font-medium whitespace-nowrap">
               Choose File
             </span>
 
@@ -413,7 +418,7 @@ export default function EnquiryForm() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="flex-1 h-11 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            className="flex-1 h-11 rounded-xl bg-primary hover:bg-primary-hover text-white font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
           >
             <Send size={16} />
 
@@ -425,7 +430,7 @@ export default function EnquiryForm() {
           <button
             type="button"
             onClick={handleReset}
-            className="flex-1 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold transition flex items-center justify-center gap-2"
+            className="flex-1 h-11 rounded-xl bg-surface-elevated hover:bg-surface border border-border text-foreground font-semibold transition flex items-center justify-center gap-2"
           >
             <RotateCcw size={16} />
             Reset
@@ -433,12 +438,12 @@ export default function EnquiryForm() {
         </div>
 
         {/* Privacy */}
-        <div className="flex items-start gap-2 pt-4 border-t border-slate-800">
-          <span className="text-blue-400 text-sm">
+        <div className="flex items-start gap-2 pt-4 border-t border-border">
+          <span className="text-primary text-sm">
             ℹ
           </span>
 
-          <p className="text-sm text-slate-400">
+          <p className="text-sm text-muted">
             Your information is secure and will only
             be used to respond to your enquiry.
           </p>

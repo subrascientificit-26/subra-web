@@ -13,30 +13,15 @@ export const metadata = {
 
 export default function CustomProductsPage() {
   return (
-    <div className="min-h-screen flex flex-col overflow-x-hidden bg-slate-950">
-      <div className="w-full">
-        <Navbar />
-      </div>
+    <div className="min-h-screen flex flex-col overflow-x-hidden bg-background text-foreground">
+      <Navbar />
 
-      <div className="w-full">
-        <CustomProductsHero />
-      </div>
+      <CustomProductsHero />
+      <CustomizationProcess />
+      <CustomProductForm />
+      <CustomProductFeatures />
 
-      <div className="w-full">
-        <CustomizationProcess />
-      </div>
-
-      <div className="w-full">
-        <CustomProductForm />
-      </div>
-
-      <div className="w-full">
-        <CustomProductFeatures />
-      </div>
-
-      <div className="w-full">
-        <Footer />
-      </div>
+      <Footer />
     </div>
   );
 }

@@ -21,8 +21,8 @@ export default async function ProductDetailPage({
   // INVALID ID
   if (isNaN(productId)) {
     return (
-      <div className="min-h-screen bg-[#020817] flex items-center justify-center">
-        <h1 className="text-2xl font-bold text-white">
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <h1 className="text-2xl font-bold text-foreground">
           Invalid Product ID
         </h1>
       </div>
@@ -55,8 +55,8 @@ export default async function ProductDetailPage({
   // PRODUCT NOT FOUND
   if (!product) {
     return (
-      <div className="min-h-screen bg-[#020817] flex items-center justify-center">
-        <h1 className="text-2xl font-bold text-white">
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <h1 className="text-2xl font-bold text-foreground">
           Product Not Found
         </h1>
       </div>
@@ -171,7 +171,7 @@ export default async function ProductDetailPage({
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#020817]">
+    <div className="min-h-screen flex flex-col bg-background text-foreground">
       <Navbar />
 
       <div className="flex-grow">

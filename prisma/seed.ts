@@ -20,6 +20,14 @@ const INITIAL_SITE_SETTINGS: Record<string, string> = {
   [SETTING_KEYS.smtpSecure]: "false",
   [SETTING_KEYS.smtpEnabled]: "false",
   [SETTING_KEYS.razorpayEnabled]: "false",
+  [SETTING_KEYS.widgetShowHero]: "true",
+  [SETTING_KEYS.widgetShowCategories]: "true",
+  [SETTING_KEYS.widgetShowServices]: "true",
+  [SETTING_KEYS.widgetShowEnquiry]: "true",
+  [SETTING_KEYS.socialLinkedin]: "",
+  [SETTING_KEYS.socialFacebook]: "",
+  [SETTING_KEYS.socialTwitter]: "",
+  [SETTING_KEYS.socialYoutube]: "",
 };
 
 async function seedSiteSettings() {

@@ -222,7 +222,7 @@ export default function UserDashboard() {
                   columns={enquiryColumns}
                   data={recentEnquiries}
                   noDataMessage="No enquiries yet"
-                  paginationPerPage={5}
+                  paginationPerPage={3}
                   fixedPageSize
                   showRowIndex={false}
                   responsive={false}

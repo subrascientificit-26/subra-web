@@ -3,6 +3,16 @@
 @custom-variant theme-light (&:where(.theme-light, .theme-light *));
 @custom-variant theme-dark (&:where(.theme-dark, .theme-dark *));
 
+:root {
+  --site-header-height: 4.5rem;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --site-header-height: 7.5rem;
+  }
+}
+
 :root,
 .theme-dark {
   --theme-primary: #0b5cff;

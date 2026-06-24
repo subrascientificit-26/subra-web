@@ -9,14 +9,12 @@ import {
   Menu,
   X,
   Home,
-  ChevronDown,
   LogIn,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ROUTES, buildSearchUrl } from "@/lib/routes";
 import { PAGE_CONTAINER_CLASS } from "@/lib/layout";
 import { useSidebarItems } from "@/lib/hooks/useSidebarItems";
-import type { SidebarNavItem } from "@/components/ui/DynamicNav";
 import ProfileDropdown from "@/components/ProfileDropdown";
 import SiteBranding from "@/components/SiteBranding";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -62,13 +60,6 @@ export default function Navbar() {
     }
   };
 
-  const renderMobileLinks = (items: SidebarNavItem[]) =>
-    items.flatMap((item) =>
-      item.children && item.children.length > 0
-        ? item.children
-        : [item]
-    );
-
   const isActiveLink = (href: string) => {
     if (!pathname) return false;
     if (href === ROUTES.home) return pathname === href;
@@ -81,7 +72,7 @@ export default function Navbar() {
       : "hover:text-blue-400 transition";
 
   return (
-    <nav className="bg-surface text-foreground border-b border-border w-full">
+    <nav className="sticky top-0 z-50 w-full border-b border-border bg-surface text-foreground shadow-sm theme-light:shadow-md">
       <div className={PAGE_CONTAINER_CLASS}>
         <div className="flex items-center justify-between py-4 gap-4">
           <SiteBranding href={ROUTES.home} />
@@ -183,7 +174,7 @@ export default function Navbar() {
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  {renderMobileLinks(navItems).map((link) => (
+                  {navItems.map((link) => (
                     <Link
                       key={`${link.id}-${link.href}`}
                       href={link.href}
@@ -240,47 +231,15 @@ export default function Navbar() {
                 </button>
               </Link>
 
-              {navItems.map((item) =>
-                item.children && item.children.length > 0 ? (
-                  <div key={item.id} className="relative group">
-                    <button
-                      type="button"
-                      className={`px-2 lg:px-4 py-2 text-xs lg:text-sm transition flex items-center gap-1 whitespace-nowrap ${
-                        item.children.some((child) => isActiveLink(child.href))
-                          ? "text-blue-400 font-semibold"
-                          : "hover:text-blue-400"
-                      }`}
-                    >
-                      {item.label}
-                      <ChevronDown size={14} />
-                    </button>
-
-                    <div className="absolute left-0 top-full w-52 bg-surface border border-border rounded shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
-                      {item.children.map((child: SidebarNavItem) => (
-                        <Link key={child.id} href={child.href}>
-                          <div
-                            className={`px-4 py-3 text-sm ${
-                              isActiveLink(child.href)
-                                ? "bg-blue-600 text-white font-semibold"
-                                : "hover:bg-blue-600 hover:text-white"
-                            }`}
-                          >
-                            {child.label}
-                          </div>
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                ) : (
-                  <Link
-                    key={item.id}
-                    href={item.href}
-                    className={`px-2 lg:px-4 py-2 text-xs lg:text-sm whitespace-nowrap ${navLinkClass(item.href)}`}
-                  >
-                    {item.label}
-                  </Link>
-                )
-              )}
+              {navItems.map((item) => (
+                <Link
+                  key={item.id}
+                  href={item.href}
+                  className={`px-2 lg:px-4 py-2 text-xs lg:text-sm whitespace-nowrap ${navLinkClass(item.href)}`}
+                >
+                  {item.label}
+                </Link>
+              ))}
             </div>
 
             <div className="flex-shrink-0">

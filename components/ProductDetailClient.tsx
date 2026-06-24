@@ -104,7 +104,7 @@ export default function ProductDetailClient({
   };
 
   return (
-    <div className="min-h-screen bg-[#020817] text-white">
+    <div className="min-h-screen bg-background text-foreground">
       {/* <div className="max-w-7xl mx-auto px-4 lg:px-6 py-6"> */}
       <div className="max-w-[1600px] mx-auto px-4 lg:px-7 py-4">
 

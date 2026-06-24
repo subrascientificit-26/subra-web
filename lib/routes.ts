@@ -41,8 +41,6 @@ export const NAV_LINKS = {
   public: [
     { label: "Applications", href: ROUTES.applications },
     { label: "Products", href: ROUTES.products },
-    { label: "Custom Products", href: ROUTES.customProducts },
-    { label: "A-Z Products", href: ROUTES.azProducts },
     { label: "Enquiry", href: ROUTES.enquiry },
   ],
   productDropdown: [

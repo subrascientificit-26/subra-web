@@ -72,7 +72,7 @@ function AZProductsContent() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#020817]">
+    <div className="min-h-screen flex flex-col bg-background text-foreground">
       <Navbar />
 
       <div className="flex-grow">
@@ -87,7 +87,7 @@ function AZProductsContent() {
           />
 
           <div className="mb-6 overflow-x-auto">
-            <div className="flex min-w-max gap-2 rounded-xl border border-slate-800 bg-slate-900/40 p-2">
+            <div className="flex min-w-max gap-2 rounded-xl border border-border bg-surface-elevated p-2">
               {alphabet.map((letter) => (
                 <button
                   key={letter}
@@ -98,8 +98,8 @@ function AZProductsContent() {
                   }}
                   className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition ${
                     (letter === 'All' && !selectedLetter) || selectedLetter === letter
-                      ? 'bg-blue-600 text-white shadow'
-                      : 'text-gray-300 hover:bg-slate-800'
+                      ? 'bg-primary text-white shadow'
+                      : 'text-muted hover:bg-surface hover:text-foreground'
                   }`}
                 >
                   {letter}
@@ -109,9 +109,9 @@ function AZProductsContent() {
           </div>
 
           <div className="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-center">
-            <p className="text-sm text-gray-400">
+            <p className="text-sm text-muted">
               Showing{' '}
-              <span className="font-semibold text-white">{filteredProducts.length}</span>{' '}
+              <span className="font-semibold text-foreground">{filteredProducts.length}</span>{' '}
               products
             </p>
 
@@ -130,17 +130,17 @@ function AZProductsContent() {
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-4">
             <div className="space-y-6 lg:col-span-3">
               {letters.length === 0 ? (
-                <div className="rounded-2xl border border-gray-700 bg-[#071224]/50 p-10 text-center text-gray-400">
+                <div className="rounded-2xl border border-border bg-surface p-10 text-center text-muted">
                   No products found
                 </div>
               ) : (
                 letters.map((letter) => (
                   <div
                     key={letter}
-                    className="overflow-hidden rounded-xl border border-slate-800 bg-slate-900/30"
+                    className="overflow-hidden rounded-xl border border-border bg-surface"
                   >
-                    <div className="border-b border-slate-800 bg-slate-900/60 px-5 py-3">
-                      <h2 className="text-xl font-bold text-blue-400">{letter}</h2>
+                    <div className="border-b border-border bg-surface-elevated px-5 py-3">
+                      <h2 className="text-xl font-bold text-primary">{letter}</h2>
                     </div>
 
                     <div className="grid gap-3 p-5 md:grid-cols-3">
@@ -148,12 +148,12 @@ function AZProductsContent() {
                         <Link
                           key={product.id}
                           href={ROUTES.productDetail(product.id)}
-                          className="group flex items-center justify-between rounded-lg bg-slate-800 p-3 transition hover:bg-slate-700"
+                          className="group flex items-center justify-between rounded-lg bg-surface-elevated p-3 transition hover:bg-primary/10"
                         >
-                          <span className="text-sm text-gray-200 group-hover:text-white">
+                          <span className="text-sm text-foreground group-hover:text-primary">
                             {product.name}
                           </span>
-                          <span className="text-gray-500 group-hover:text-blue-400">→</span>
+                          <span className="text-muted group-hover:text-primary">→</span>
                         </Link>
                       ))}
                     </div>
@@ -162,8 +162,8 @@ function AZProductsContent() {
               )}
             </div>
 
-            <div className="space-y-4 rounded-xl border border-slate-800 bg-slate-900/60 p-5">
-              <h3 className="text-lg font-semibold">Quick Links</h3>
+            <div className="space-y-4 rounded-xl border border-border bg-surface p-5">
+              <h3 className="text-lg font-semibold text-foreground">Quick Links</h3>
               <div className="space-y-2">
                 {NAV_LINKS.azSidebar.map((item) => {
                   const Icon =
@@ -177,17 +177,17 @@ function AZProductsContent() {
                     <Link
                       key={item.href}
                       href={item.href}
-                      className="group flex items-center justify-between rounded-lg p-3 transition hover:bg-slate-800"
+                      className="group flex items-center justify-between rounded-lg p-3 transition hover:bg-surface-elevated"
                     >
                       <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-full border border-blue-500/40 bg-blue-500/10">
-                          <Icon size={16} className="text-blue-400" />
+                        <div className="flex h-9 w-9 items-center justify-center rounded-full border border-primary/40 bg-primary/10">
+                          <Icon size={16} className="text-primary" />
                         </div>
-                        <p className="font-medium text-white group-hover:text-blue-400">
+                        <p className="font-medium text-foreground group-hover:text-primary">
                           {item.title}
                         </p>
                       </div>
-                      <span className="text-gray-500 group-hover:text-blue-400">→</span>
+                      <span className="text-muted group-hover:text-primary">→</span>
                     </Link>
                   );
                 })}

@@ -14,6 +14,10 @@ import {
 
   SMTP_SETTING_KEYS,
 
+  WIDGET_SETTING_KEYS,
+
+  SOCIAL_SETTING_KEYS,
+
   SETTING_KEYS,
 
 } from "@/lib/settings";
@@ -27,6 +31,10 @@ import {
   validatePaymentSettings,
 
   validateSmtpSettings,
+
+  validateWidgetSettings,
+
+  validateSocialSettings,
 
 } from "@/lib/profileValidation";
 
@@ -58,6 +66,10 @@ function validateSettingsPayload(
 
   const smtpKeys = new Set<string>(SMTP_SETTING_KEYS);
 
+  const widgetKeys = new Set<string>(WIDGET_SETTING_KEYS);
+
+  const socialKeys = new Set<string>(SOCIAL_SETTING_KEYS);
+
 
 
   const hasPayment = Object.keys(settings).some((key) => paymentKeys.has(key));
@@ -65,6 +77,10 @@ function validateSettingsPayload(
   const hasGeneral = Object.keys(settings).some((key) => generalKeys.has(key));
 
   const hasSmtp = Object.keys(settings).some((key) => smtpKeys.has(key));
+
+  const hasWidget = Object.keys(settings).some((key) => widgetKeys.has(key));
+
+  const hasSocial = Object.keys(settings).some((key) => socialKeys.has(key));
 
 
 
@@ -121,6 +137,20 @@ function validateSettingsPayload(
 
   }
 
+  if (hasWidget) {
+    const widgetValidation = validateWidgetSettings(settings);
+    if (!widgetValidation.valid) {
+      return widgetValidation;
+    }
+  }
+
+  if (hasSocial) {
+    const socialValidation = validateSocialSettings(settings);
+    if (!socialValidation.valid) {
+      return socialValidation;
+    }
+  }
+
 
 
   return { valid: true, errors: {} };
@@ -131,7 +161,7 @@ function validateSettingsPayload(
 
 function parseGroup(value: string | null) {
 
-  if (value === "payment" || value === "general" || value === "smtp") return value;
+  if (value === "payment" || value === "general" || value === "smtp" || value === "widget" || value === "social") return value;
 
   return "all";
 
@@ -192,6 +222,14 @@ export async function GET(req: Request) {
           : group === "smtp"
 
             ? SMTP_SETTING_KEYS
+
+            : group === "widget"
+
+              ? WIDGET_SETTING_KEYS
+
+            : group === "social"
+
+              ? SOCIAL_SETTING_KEYS
 
             : ALL_KEYS;
 

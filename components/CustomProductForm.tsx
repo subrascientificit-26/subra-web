@@ -221,23 +221,23 @@ export default function CustomProductForm() {
   };
 
   const inputClass =
-    'w-full h-[48px] rounded-md border border-[#1e3554] bg-[#081625] px-4 text-sm text-white outline-none transition-all placeholder:text-[#5e7898] focus:border-[#2d8cff]';
+    'w-full h-[48px] rounded-md border border-border bg-surface-elevated px-4 text-sm text-foreground outline-none transition-all placeholder:text-muted focus:border-primary';
 
   const errorInputClass =
     'border-red-500 focus:border-red-500';
 
   const labelClass =
-    'mb-2 block text-sm font-medium text-white';
+    'mb-2 block text-sm font-medium text-foreground';
 
   const errorTextClass =
     'mt-1 text-xs text-red-500';
 
   return (
-    <section className="w-full bg-[#020b16] py-10 text-white">
+    <section className="w-full bg-background py-10 text-foreground">
 
       <div className="mx-auto max-w-[1650px] px-6 md:px-8 lg:px-10">
 
-        <div className="rounded-2xl border border-[#16314d] bg-[#05111f] p-6 shadow-2xl lg:p-10">
+        <div className="rounded-2xl border border-border bg-surface p-6 shadow-2xl lg:p-10 theme-light:shadow-md">
 
           {/* HEADER */}
           <div className="mb-5 text-center">
@@ -246,7 +246,7 @@ export default function CustomProductForm() {
               Submit Your Requirement
             </h2>
 
-            <p className="mt-2 text-sm text-[#7b92ad]">
+            <p className="mt-2 text-sm text-muted">
               Please provide as much detail as possible.
             </p>
 
@@ -436,7 +436,7 @@ export default function CustomProductForm() {
                     formData.quantityUnit
                   }
                   onChange={handleChange}
-                  className="h-[48px] w-[110px] rounded-md border border-[#1e3554] bg-[#081625] px-3 text-sm text-white outline-none"
+                  className="h-[48px] w-[110px] rounded-md border border-border bg-surface-elevated px-3 text-sm text-foreground outline-none"
                 >
 
                   <option>KG</option>
@@ -534,15 +534,15 @@ export default function CustomProductForm() {
                 Additional Attachments
               </label>
 
-              <label className="flex h-[155px] cursor-pointer flex-col items-center justify-center rounded-md border border-dashed border-[#2a4566] bg-[#071423] px-4 text-center">
+              <label className="flex h-[155px] cursor-pointer flex-col items-center justify-center rounded-md border border-dashed border-border bg-surface-elevated px-4 text-center">
 
-                <CloudUpload className="mb-3 h-8 w-8 text-[#2d8cff]" />
+                <CloudUpload className="mb-3 h-8 w-8 text-primary" />
 
-                <p className="text-sm text-white">
+                <p className="text-sm text-foreground">
                   Drag & drop or browse files
                 </p>
 
-                <p className="mt-2 text-xs text-[#7b92ad]">
+                <p className="mt-2 text-xs text-muted">
                   PDF, DOC, XLS, Images
                 </p>
 
@@ -555,7 +555,7 @@ export default function CustomProductForm() {
               </label>
 
               {file && (
-                <p className="mt-2 text-xs text-[#2d8cff]">
+                <p className="mt-2 text-xs text-primary">
                   {file.name}
                 </p>
               )}
@@ -581,10 +581,10 @@ export default function CustomProductForm() {
                 }
                 onChange={handleChange}
                 placeholder="Please provide detailed specification..."
-                className={`h-[60px] w-full rounded-md border bg-[#081625] px-4 py-4 text-sm text-white outline-none placeholder:text-[#5e7898] ${
+                className={`h-[60px] w-full rounded-md border bg-surface-elevated px-4 py-4 text-sm text-foreground outline-none placeholder:text-muted ${
                   errors.detailedRequirement
                     ? 'border-red-500'
-                    : 'border-[#1e3554]'
+                    : 'border-border'
                 }`}
               />
 
@@ -604,7 +604,7 @@ export default function CustomProductForm() {
               <button
                 type="button"
                 onClick={handleReset}
-                className="flex h-[46px] items-center gap-2 rounded-md border border-[#23548d] px-6 text-sm font-medium text-[#9bc7ff] transition-all hover:bg-[#10253d]"
+                className="flex h-[46px] items-center gap-2 rounded-md border border-border px-6 text-sm font-medium text-foreground transition-all hover:bg-surface-elevated"
               >
 
                 <RotateCcw className="h-4 w-4" />
@@ -616,7 +616,7 @@ export default function CustomProductForm() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex h-[46px] items-center gap-2 rounded-md bg-[#0d6efd] px-7 text-sm font-medium text-white transition-all hover:bg-[#0b5ed7]"
+                className="flex h-[46px] items-center gap-2 rounded-md bg-primary px-7 text-sm font-medium text-white transition-all hover:bg-primary-hover"
               >
 
                 <Send className="h-4 w-4" />

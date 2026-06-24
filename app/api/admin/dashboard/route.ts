@@ -46,7 +46,7 @@ export async function GET(req: Request) {
       prisma.enquiry.findMany({ select: { createdAt: true } }),
       prisma.enquiry.findMany({
         orderBy: { createdAt: "desc" },
-        take: 6,
+        take: 3,
         select: {
           id: true,
           fullName: true,

@@ -59,13 +59,13 @@ function ApplicationsContent() {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#020817]">
+    <div className="min-h-screen flex flex-col bg-background text-foreground">
       <Navbar />
 
       <div className="flex-grow">
         <div className="max-w-[1650px] mx-auto px-3 sm:px-5 lg:px-6 py-4">
           <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6 items-start">
-            <div className="lg:sticky lg:top-5">
+            <div>
               <ApplicationSidebar categories={applications} />
             </div>
 
@@ -84,7 +84,7 @@ function ApplicationsContent() {
               {loading ? (
                 <LoadingState message="Loading applications..." />
               ) : applications.length === 0 ? (
-                <div className="rounded-2xl border border-gray-700 bg-[#071224]/50 p-10 text-center text-gray-400">
+                <div className="rounded-2xl border border-border bg-surface p-10 text-center text-muted">
                   No application categories found.
                 </div>
               ) : (

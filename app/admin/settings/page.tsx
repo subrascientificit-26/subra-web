@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CreditCard, Mail, Moon, Palette, Settings, Sun, User } from "lucide-react";
+import { CreditCard, LayoutGrid, Mail, Moon, Palette, Settings, Share2, Sun, User } from "lucide-react";
 import AdminListLayout from "@/components/admin/AdminListLayout";
 import ProfileImageCrop from "@/components/admin/ProfileImageCrop";
 import SimpleImageUpload from "@/components/admin/SimpleImageUpload";
@@ -20,6 +20,8 @@ import {
   pickSettings,
   SETTING_KEYS,
   SMTP_SETTING_KEYS,
+  SOCIAL_SETTING_KEYS,
+  WIDGET_SETTING_KEYS,
   type SettingsTab,
 } from "@/lib/settings";
 import { invalidateSiteSettingsCache } from "@/lib/hooks/useSiteSettings";
@@ -31,6 +33,8 @@ import {
   validatePaymentSettings,
   validateProfileForm,
   validateSmtpSettings,
+  validateSocialSettings,
+  validateWidgetSettings,
 } from "@/lib/profileValidation";
 
 const TABS: { id: SettingsTab; label: string; icon: typeof User }[] = [
@@ -38,6 +42,8 @@ const TABS: { id: SettingsTab; label: string; icon: typeof User }[] = [
   { id: "profile", label: "Profile", icon: User },
   { id: "smtp", label: "SMTP", icon: Mail },
   { id: "payment", label: "Payment", icon: CreditCard },
+  { id: "widget", label: "Widget", icon: LayoutGrid },
+  { id: "social", label: "Social Media", icon: Share2 },
 ];
 
 const emptyProfile = {
@@ -52,6 +58,8 @@ const emptyProfile = {
 
 const emptyPayment = createEmptySettingsMap(PAYMENT_SETTING_KEYS);
 const emptySmtp = createEmptySettingsMap(SMTP_SETTING_KEYS);
+const emptyWidget = createEmptySettingsMap(WIDGET_SETTING_KEYS);
+const emptySocial = createEmptySettingsMap(SOCIAL_SETTING_KEYS);
 const emptyGeneral = createEmptySettingsMap(GENERAL_SETTING_KEYS);
 
 function applyApiErrors(data: { errors?: FieldErrors }, fallback = "Save failed") {
@@ -157,6 +165,8 @@ export default function AdminSettingsPage() {
   const [profile, setProfile] = useState(emptyProfile);
   const [payment, setPayment] = useState(emptyPayment);
   const [smtp, setSmtp] = useState(emptySmtp);
+  const [widget, setWidget] = useState(emptyWidget);
+  const [social, setSocial] = useState(emptySocial);
   const [general, setGeneral] = useState(emptyGeneral);
   const [profileImageFile, setProfileImageFile] = useState<File | null>(null);
   const [profileImagePreview, setProfileImagePreview] = useState("");
@@ -170,12 +180,14 @@ export default function AdminSettingsPage() {
   const [profileErrors, setProfileErrors] = useState<FieldErrors>({});
   const [paymentErrors, setPaymentErrors] = useState<FieldErrors>({});
   const [smtpErrors, setSmtpErrors] = useState<FieldErrors>({});
+  const [widgetErrors, setWidgetErrors] = useState<FieldErrors>({});
+  const [socialErrors, setSocialErrors] = useState<FieldErrors>({});
   const [generalErrors, setGeneralErrors] = useState<FieldErrors>({});
   const { toasts, removeToast, showError, showSuccess } = useToast();
 
   useEffect(() => {
     const tab = new URLSearchParams(window.location.search).get("tab");
-    if (tab === "profile" || tab === "payment" || tab === "general" || tab === "smtp") {
+    if (tab === "profile" || tab === "payment" || tab === "general" || tab === "smtp" || tab === "widget" || tab === "social") {
       setActiveTab(tab);
     }
   }, []);
@@ -251,6 +263,24 @@ export default function AdminSettingsPage() {
             settingsData[SETTING_KEYS.smtpSecure] === "true" ? "true" : "false",
           [SETTING_KEYS.smtpEnabled]:
             settingsData[SETTING_KEYS.smtpEnabled] === "true" ? "true" : "false",
+        });
+
+        setWidget({
+          ...emptyWidget,
+          ...pickSettings(settingsData, WIDGET_SETTING_KEYS),
+          [SETTING_KEYS.widgetShowHero]:
+            settingsData[SETTING_KEYS.widgetShowHero] !== "false" ? "true" : "false",
+          [SETTING_KEYS.widgetShowCategories]:
+            settingsData[SETTING_KEYS.widgetShowCategories] !== "false" ? "true" : "false",
+          [SETTING_KEYS.widgetShowServices]:
+            settingsData[SETTING_KEYS.widgetShowServices] !== "false" ? "true" : "false",
+          [SETTING_KEYS.widgetShowEnquiry]:
+            settingsData[SETTING_KEYS.widgetShowEnquiry] !== "false" ? "true" : "false",
+        });
+
+        setSocial({
+          ...emptySocial,
+          ...pickSettings(settingsData, SOCIAL_SETTING_KEYS),
         });
 
         setGeneral({
@@ -553,6 +583,79 @@ export default function AdminSettingsPage() {
       }
 
       showSuccess("SMTP settings saved successfully");
+    } catch (error) {
+      showError(error instanceof Error ? error.message : "Failed to save settings");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const saveWidget = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setWidgetErrors({});
+
+    const validation = validateWidgetSettings(widget);
+    if (!validation.valid) {
+      setWidgetErrors(validation.errors);
+      showError("Please fix the highlighted widget fields");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const res = await fetch("/api/admin/settings", {
+        method: "PUT",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ settings: widget }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        const errors = applyApiErrors(data, data.error || "Failed to save settings");
+        setWidgetErrors(errors);
+        showError(data.error || "Please fix the highlighted fields");
+        return;
+      }
+
+      showSuccess("Widget settings saved successfully");
+    } catch (error) {
+      showError(error instanceof Error ? error.message : "Failed to save settings");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const saveSocial = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setSocialErrors({});
+
+    const validation = validateSocialSettings(social);
+    if (!validation.valid) {
+      setSocialErrors(validation.errors);
+      showError("Please fix the highlighted social media fields");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const res = await fetch("/api/admin/settings", {
+        method: "PUT",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ settings: social }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        const errors = applyApiErrors(data, data.error || "Failed to save settings");
+        setSocialErrors(errors);
+        showError(data.error || "Please fix the highlighted fields");
+        return;
+      }
+
+      invalidateSiteSettingsCache();
+      showSuccess("Social media settings saved successfully");
     } catch (error) {
       showError(error instanceof Error ? error.message : "Failed to save settings");
     } finally {
@@ -909,6 +1012,124 @@ export default function AdminSettingsPage() {
               />
 
               <AdminFormActions submitLabel="Save SMTP Settings" saving={saving} />
+            </form>
+          ) : activeTab === "widget" ? (
+            <form onSubmit={saveWidget} className="space-y-4 max-w-4xl">
+              <div>
+                <h2 className="text-lg font-semibold text-foreground">Widget</h2>
+                <p className="mt-1 text-sm text-muted">
+                  Control which sections appear on the home page.
+                </p>
+              </div>
+
+              <AdminCheckbox
+                label="Show hero banner"
+                checked={widget[SETTING_KEYS.widgetShowHero] === "true"}
+                onChange={(checked) =>
+                  setWidget({
+                    ...widget,
+                    [SETTING_KEYS.widgetShowHero]: checked ? "true" : "false",
+                  })
+                }
+              />
+              <AdminCheckbox
+                label="Show product categories"
+                checked={widget[SETTING_KEYS.widgetShowCategories] === "true"}
+                onChange={(checked) =>
+                  setWidget({
+                    ...widget,
+                    [SETTING_KEYS.widgetShowCategories]: checked ? "true" : "false",
+                  })
+                }
+              />
+              <AdminCheckbox
+                label="Show services section"
+                checked={widget[SETTING_KEYS.widgetShowServices] === "true"}
+                onChange={(checked) =>
+                  setWidget({
+                    ...widget,
+                    [SETTING_KEYS.widgetShowServices]: checked ? "true" : "false",
+                  })
+                }
+              />
+              <AdminCheckbox
+                label="Show enquiry widget"
+                checked={widget[SETTING_KEYS.widgetShowEnquiry] === "true"}
+                onChange={(checked) =>
+                  setWidget({
+                    ...widget,
+                    [SETTING_KEYS.widgetShowEnquiry]: checked ? "true" : "false",
+                  })
+                }
+              />
+
+              <AdminFormActions submitLabel="Save Widget Settings" saving={saving} />
+            </form>
+          ) : activeTab === "social" ? (
+            <form onSubmit={saveSocial} className="space-y-4 max-w-4xl">
+              <div>
+                <h2 className="text-lg font-semibold text-foreground">Social Media</h2>
+                <p className="mt-1 text-sm text-muted">
+                  Add links to your social profiles. They appear in the website footer.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <AdminInput
+                  label="LinkedIn URL"
+                  type="url"
+                  value={social[SETTING_KEYS.socialLinkedin]}
+                  error={socialErrors[SETTING_KEYS.socialLinkedin]}
+                  onChange={(event) =>
+                    setSocial({
+                      ...social,
+                      [SETTING_KEYS.socialLinkedin]: event.target.value,
+                    })
+                  }
+                  placeholder="https://linkedin.com/company/your-page"
+                />
+                <AdminInput
+                  label="Facebook URL"
+                  type="url"
+                  value={social[SETTING_KEYS.socialFacebook]}
+                  error={socialErrors[SETTING_KEYS.socialFacebook]}
+                  onChange={(event) =>
+                    setSocial({
+                      ...social,
+                      [SETTING_KEYS.socialFacebook]: event.target.value,
+                    })
+                  }
+                  placeholder="https://facebook.com/your-page"
+                />
+                <AdminInput
+                  label="Twitter / X URL"
+                  type="url"
+                  value={social[SETTING_KEYS.socialTwitter]}
+                  error={socialErrors[SETTING_KEYS.socialTwitter]}
+                  onChange={(event) =>
+                    setSocial({
+                      ...social,
+                      [SETTING_KEYS.socialTwitter]: event.target.value,
+                    })
+                  }
+                  placeholder="https://twitter.com/your-handle"
+                />
+                <AdminInput
+                  label="YouTube URL"
+                  type="url"
+                  value={social[SETTING_KEYS.socialYoutube]}
+                  error={socialErrors[SETTING_KEYS.socialYoutube]}
+                  onChange={(event) =>
+                    setSocial({
+                      ...social,
+                      [SETTING_KEYS.socialYoutube]: event.target.value,
+                    })
+                  }
+                  placeholder="https://youtube.com/@your-channel"
+                />
+              </div>
+
+              <AdminFormActions submitLabel="Save Social Media Settings" saving={saving} />
             </form>
           ) : (
             <form onSubmit={savePayment} className="space-y-4 max-w-4xl">

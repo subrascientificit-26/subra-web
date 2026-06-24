@@ -1,5 +1,8 @@
 export const DEFAULT_PRODUCT_IMAGE = "/noimage.jpg";
 
+/** Number of product cards shown per listing page. */
+export const PRODUCT_ITEMS_PER_PAGE = 10;
+
 export interface FormattedProduct {
   id: string;
   name: string;
@@ -75,19 +78,23 @@ export function filterProducts(
   options: {
     searchTerm?: string;
     category?: string;
+    subCategory?: string | null;
     query?: string;
   }
 ) {
   const search = (options.searchTerm ?? options.query ?? "").toLowerCase();
   const category = options.category ?? "All Categories";
+  const subCategory = options.subCategory ?? null;
 
   return products.filter((product) => {
     const matchesCategory =
       category === "All Categories" || product.category === category;
+    const matchesSubCategory =
+      !subCategory || product.subCategory === subCategory;
     const matchesSearch =
       !search ||
       product.name.toLowerCase().includes(search) ||
       product.casNo.toLowerCase().includes(search);
-    return matchesCategory && matchesSearch;
+    return matchesCategory && matchesSubCategory && matchesSearch;
   });
 }

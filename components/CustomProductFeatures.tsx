@@ -36,7 +36,7 @@ export default function CustomProductFeatures() {
   ];
 
   return (
-    <div className="w-full bg-[#020b16] text-white py-1 px-4 md:px-8">
+    <div className="w-full bg-background text-foreground py-1 px-4 md:px-8">
 
       <div className="mx-auto max-w-[1650px]">
 
@@ -48,22 +48,22 @@ export default function CustomProductFeatures() {
             return (
               <div
                 key={index}
-                className="flex items-start gap-4 rounded-xl border border-[#16314d] bg-[#05111f] p-5 transition-all duration-300 hover:border-[#2d8cff]"
+                className="flex items-start gap-4 rounded-xl border border-border bg-surface p-5 transition-all duration-300 hover:border-primary"
               >
 
-                <div className="flex h-13 w-15 items-center justify-center rounded-full border border-[#23548d] bg-[#071423]">
+                <div className="flex h-13 w-15 items-center justify-center rounded-full border border-primary/30 bg-primary/10">
 
-                  <Icon className="h-5 w-5 text-[#2d8cff]" />
+                  <Icon className="h-5 w-5 text-primary" />
 
                 </div>
 
                 <div>
 
-                  <h3 className="mb-1 text-base font-semibold text-white">
+                  <h3 className="mb-1 text-base font-semibold text-foreground">
                     {feature.title}
                   </h3>
 
-                  <p className="text-sm leading-6 text-[#7b92ad]">
+                  <p className="text-sm leading-6 text-muted">
                     {feature.description}
                   </p>
 

@@ -44,7 +44,7 @@ export default function ProductCard({
   };
 
   return (
-    <div className="group relative flex h-full flex-col overflow-hidden rounded-lg border border-gray-700/50 bg-[#0f172a] transition-all duration-300 hover:border-blue-500/50 hover:shadow-lg hover:shadow-blue-900/30">
+    <div className="group relative flex h-full min-h-[300px] flex-col overflow-hidden rounded-lg border border-border bg-surface transition-all duration-300 hover:border-primary/50 hover:shadow-lg">
       <div className="absolute right-1 top-1 z-10">
         <button
           type="button"
@@ -60,7 +60,7 @@ export default function ProductCard({
       </div>
 
       <Link href={ROUTES.productDetail(id)} className="flex h-full flex-col">
-        <div className="relative h-32 overflow-hidden bg-gray-800">
+        <div className="relative h-32 flex-shrink-0 overflow-hidden bg-surface-elevated">
           <Image
             src={imageSrc}
             alt={name || "Product image"}
@@ -73,35 +73,35 @@ export default function ProductCard({
         </div>
 
         <div className="flex flex-1 flex-col p-2.5">
-          <h3 className="mb-1.5 line-clamp-2 text-xs font-semibold text-white transition-colors duration-300 group-hover:text-blue-400">
+          <h3 className="mb-1.5 line-clamp-2 text-xs font-semibold text-foreground transition-colors duration-300 group-hover:text-primary">
             {name || "Unnamed product"}
           </h3>
 
           <div className="mb-1 flex flex-wrap gap-1">
             {category && (
-              <span className="rounded border border-blue-500/40 bg-blue-500/10 px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-blue-200">
+              <span className="rounded border border-primary/40 bg-primary/10 px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-primary">
                 {category}
               </span>
             )}
 
             {subCategory && (
-              <span className="rounded border border-slate-600 bg-slate-800 px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-slate-200">
+              <span className="rounded border border-border bg-surface-elevated px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-muted">
                 {subCategory}
               </span>
             )}
           </div>
 
-          <div className="mb-1 flex-1 space-y-0.5 text-[10px] text-gray-400">
+          <div className="mb-1 flex-1 space-y-0.5 text-[10px] text-muted">
             <p className="line-clamp-1">
-              <span className="text-gray-500">CAS No:</span> {casNo || "N/A"}
+              <span className="text-muted/70">CAS No:</span> {casNo || "N/A"}
             </p>
 
             <p className="line-clamp-1">
-              <span className="text-gray-500">Purity:</span> {purity || "N/A"}
+              <span className="text-muted/70">Purity:</span> {purity || "N/A"}
             </p>
 
             <p className="line-clamp-1">
-              <span className="text-gray-500">Pack Size:</span> {packSize || "N/A"}
+              <span className="text-muted/70">Pack Size:</span> {packSize || "N/A"}
             </p>
 
             {inStock ? (
@@ -116,11 +116,11 @@ export default function ProductCard({
           </div>
 
           <div className="mt-auto flex items-center justify-between gap-1.5">
-            <div className="text-xs font-bold text-blue-400">
+            <div className="text-xs font-bold text-primary">
               {price === null || Number.isNaN(price) ? "Price N/A" : `₹${price}`}
             </div>
 
-            <span className="rounded border border-blue-500 bg-transparent px-1.5 py-0.5 text-[10px] font-semibold text-blue-400 transition group-hover:bg-blue-500/10">
+            <span className="rounded border border-primary bg-transparent px-1.5 py-0.5 text-[10px] font-semibold text-primary transition group-hover:bg-primary/10">
               View Details
             </span>
           </div>

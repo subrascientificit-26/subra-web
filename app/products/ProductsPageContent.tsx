@@ -6,7 +6,6 @@ import { Menu, X } from 'lucide-react';
 
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import ProductCard from '@/components/ProductCard';
 import {
   CategorySidebar,
   EmptyState,
@@ -14,18 +13,21 @@ import {
   LoadingState,
   PageHero,
   Pagination,
+  ProductCardGrid,
   SearchInput,
 } from '@/components/ui';
+import type { CategoryGroup } from '@/components/ui/CategorySidebar';
 import { ROUTES } from '@/lib/routes';
 import {
   filterProducts,
   formatProducts,
+  PRODUCT_ITEMS_PER_PAGE,
   sortProducts,
   type FormattedProduct,
   type SortOption,
 } from '@/lib/products';
 
-const ITEMS_PER_PAGE = 5;
+const ITEMS_PER_PAGE = PRODUCT_ITEMS_PER_PAGE;
 
 const SORT_OPTIONS = [
   { value: 'relevance', label: 'Relevance' },
@@ -34,12 +36,18 @@ const SORT_OPTIONS = [
   { value: 'name', label: 'Name A-Z' },
 ];
 
+interface SubCategoryRecord {
+  name: string;
+  category: { name: string };
+}
+
 export default function ProductsPageContent() {
   const searchParams = useSearchParams();
   const categoryParam = searchParams.get('category');
 
   const [products, setProducts] = useState<FormattedProduct[]>([]);
   const [categoryMap, setCategoryMap] = useState<Record<string, string>>({});
+  const [subCategoryRecords, setSubCategoryRecords] = useState<SubCategoryRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [sortBy, setSortBy] = useState<SortOption>('relevance');
@@ -47,6 +55,7 @@ export default function ProductsPageContent() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All Categories');
+  const [selectedSubCategory, setSelectedSubCategory] = useState<string | null>(null);
 
   const loadProducts = async (showLoader = false) => {
     if (showLoader) setLoading(true);
@@ -86,22 +95,60 @@ export default function ProductsPageContent() {
   }, []);
 
   useEffect(() => {
+    fetch('/api/subcategory')
+      .then((res) => res.json())
+      .then((data) => {
+        if (!Array.isArray(data)) return;
+        setSubCategoryRecords(data);
+      })
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
     if (categoryParam && categoryMap[categoryParam]) {
       setSelectedCategory(categoryMap[categoryParam]);
+      setSelectedSubCategory(null);
     }
   }, [categoryParam, categoryMap]);
 
-  const sidebarCategories = useMemo(() => {
-    const categories = products
-      .map((product) => product.category)
-      .filter((category) => category && category !== 'N/A');
+  const categoryGroups = useMemo<CategoryGroup[]>(() => {
+    const groups = new Map<string, Set<string>>();
 
-    return Array.from(new Set(categories)).sort((a, b) => a.localeCompare(b));
-  }, [products]);
+    subCategoryRecords.forEach((sub) => {
+      const categoryName = sub.category?.name;
+      if (!categoryName) return;
+      if (!groups.has(categoryName)) {
+        groups.set(categoryName, new Set());
+      }
+      groups.get(categoryName)!.add(sub.name);
+    });
+
+    products.forEach((product) => {
+      if (!product.category || product.category === 'N/A') return;
+      if (!groups.has(product.category)) {
+        groups.set(product.category, new Set());
+      }
+      if (product.subCategory && product.subCategory !== 'N/A') {
+        groups.get(product.category)!.add(product.subCategory);
+      }
+    });
+
+    return Array.from(groups.entries())
+      .map(([name, subs]) => ({
+        name,
+        subcategories: Array.from(subs).sort((a, b) => a.localeCompare(b)),
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [products, subCategoryRecords]);
 
   const filteredProducts = useMemo(
-    () => filterProducts(products, { searchTerm, category: selectedCategory }),
-    [products, searchTerm, selectedCategory]
+    () =>
+      filterProducts(products, {
+        searchTerm,
+        category: selectedCategory,
+        subCategory: selectedSubCategory,
+      }),
+    [products, searchTerm, selectedCategory, selectedSubCategory]
   );
 
   const sortedProducts = useMemo(
@@ -115,14 +162,20 @@ export default function ProductsPageContent() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm, selectedCategory, sortBy]);
+  }, [searchTerm, selectedCategory, selectedSubCategory, sortBy]);
+
+  const handleCategorySelect = (category: string, subCategory: string | null) => {
+    setSelectedCategory(category);
+    setSelectedSubCategory(subCategory);
+    setSidebarOpen(false);
+  };
 
   if (loading) {
     return <LoadingState message="Loading products..." fullScreen />;
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#020817]">
+    <div className="min-h-screen flex flex-col bg-background text-foreground">
       <Navbar />
 
       <div className="flex-grow">
@@ -132,18 +185,22 @@ export default function ProductsPageContent() {
               <button
                 type="button"
                 onClick={() => setSidebarOpen(!sidebarOpen)}
-                className="mb-4 flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-white transition hover:bg-blue-700"
+                className="mb-4 flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-white transition hover:bg-primary-hover"
               >
                 {sidebarOpen ? <X size={18} /> : <Menu size={18} />}
                 {sidebarOpen ? 'Close Filters' : 'Open Filters'}
               </button>
             </div>
 
-            <div className={`${sidebarOpen ? 'block' : 'hidden'} lg:block lg:sticky lg:top-5`}>
+            <div
+              className={`${sidebarOpen ? 'block' : 'hidden'} lg:block`}
+            >
               <CategorySidebar
-                categories={sidebarCategories}
+                categoryGroups={categoryGroups}
                 selectedCategory={selectedCategory}
-                onSelectCategory={setSelectedCategory}
+                selectedSubCategory={selectedSubCategory}
+                onSelectCategory={handleCategorySelect}
+                showDynamicLinks={false}
               />
             </div>
 
@@ -179,23 +236,13 @@ export default function ProductsPageContent() {
                   description="Try a different search term or category filter."
                 />
               ) : (
-                <div
-                  className={`mb-8 grid gap-4 ${
-                    viewMode === 'grid'
-                      ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5'
-                      : 'grid-cols-1'
-                  }`}
-                >
-                  {paginatedProducts.map((product) => (
-                    <ProductCard
-                      key={product.id}
-                      {...product}
-                      onFavoriteToggle={async () => {
-                        await loadProducts();
-                      }}
-                    />
-                  ))}
-                </div>
+                <ProductCardGrid
+                  products={paginatedProducts}
+                  viewMode={viewMode}
+                  onFavoriteToggle={async () => {
+                    await loadProducts();
+                  }}
+                />
               )}
 
               <Pagination

@@ -18,42 +18,37 @@ export default function ApplicationCard({
   link,
 }: ApplicationCardProps) {
   return (
-    <div className="group relative rounded-xl overflow-hidden bg-gray-900/50 border border-gray-700/50 hover:border-blue-500/50 transition-all duration-300 hover:shadow-lg hover:shadow-blue-900/30">
-      
-      {/* IMAGE WITH OVERLAY */}
-      <div className="relative h-40 sm:h-40 overflow-hidden bg-gray-900">
+    <div className="group relative overflow-hidden rounded-xl border border-border bg-surface transition-all duration-300 hover:border-primary/50 hover:shadow-lg">
+      <div className="relative h-40 overflow-hidden bg-surface-elevated sm:h-40">
         <Image
           src={image}
           alt={title}
           fill
-          className="object-cover group-hover:scale-105 transition-transform duration-300"
+          className="object-cover transition-transform duration-300 group-hover:scale-105"
         />
-        
-        {/* DARK OVERLAY */}
-        <div className="absolute inset-0 bg-black/40 group-hover:bg-black/30 transition-colors duration-300"></div>
 
-        {/* ICON BADGE */}
-        <div className="absolute bottom-0 left-4 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-blue-600/80 backdrop-blur-sm flex items-center justify-center border border-blue-400/30">
+        <div className="absolute inset-0 bg-black/40 transition-colors duration-300 group-hover:bg-black/30" />
+
+        <div className="absolute bottom-0 left-4 flex h-12 w-12 items-center justify-center rounded-full border border-primary/30 bg-primary/80 backdrop-blur-sm sm:h-14 sm:w-14">
           <Icon size={24} className="text-white" />
         </div>
       </div>
 
-      {/* CONTENT */}
-      <div className="p-4 ">
-        <h3 className="text-base mb-1 sm:text-lg font-bold text-white group-hover:text-blue-400 transition-colors">
+      <div className="p-4">
+        <h3 className="mb-1 text-base font-bold text-foreground transition-colors group-hover:text-primary sm:text-lg">
           {title}
         </h3>
 
-        <p className="text-xs sm:text-sm text-gray-300 leading-5 h-10 line-clamp-2 mb-1">
+        <p className="mb-1 line-clamp-2 h-10 text-xs leading-5 text-muted sm:text-sm">
           {description}
         </p>
 
         <Link
           href={link}
-          className="inline-flex items-center text-blue-400 hover:text-blue-300 text-sm font-medium transition-colors group/link"
+          className="group/link inline-flex items-center text-sm font-medium text-primary transition-colors hover:text-primary-hover"
         >
           View Products
-          <span className="ml-2 text-lg group-hover/link:translate-x-1 transition-transform">→</span>
+          <span className="ml-2 text-lg transition-transform group-hover/link:translate-x-1">→</span>
         </Link>
       </div>
     </div>

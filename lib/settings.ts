@@ -20,11 +20,19 @@ export const SETTING_KEYS = {
   themeMode: "general.theme_mode",
   themePrimaryColor: "general.theme_primary_color",
   themeAccentColor: "general.theme_accent_color",
+  widgetShowHero: "widget.show_hero",
+  widgetShowCategories: "widget.show_categories",
+  widgetShowServices: "widget.show_services",
+  widgetShowEnquiry: "widget.show_enquiry",
+  socialLinkedin: "social.linkedin_url",
+  socialFacebook: "social.facebook_url",
+  socialTwitter: "social.twitter_url",
+  socialYoutube: "social.youtube_url",
 } as const;
 
 export type SettingKey = (typeof SETTING_KEYS)[keyof typeof SETTING_KEYS];
 
-export type SettingsTab = "general" | "profile" | "payment" | "smtp";
+export type SettingsTab = "general" | "profile" | "payment" | "smtp" | "widget" | "social";
 
 export const PAYMENT_SETTING_KEYS = [
   SETTING_KEYS.razorpayKeyId,
@@ -56,6 +64,13 @@ export const GENERAL_SETTING_KEYS = [
   SETTING_KEYS.themeAccentColor,
 ] as const;
 
+export const SOCIAL_SETTING_KEYS = [
+  SETTING_KEYS.socialLinkedin,
+  SETTING_KEYS.socialFacebook,
+  SETTING_KEYS.socialTwitter,
+  SETTING_KEYS.socialYoutube,
+] as const;
+
 export const PUBLIC_SETTING_KEYS = [
   SETTING_KEYS.siteName,
   SETTING_KEYS.siteTagline,
@@ -67,12 +82,22 @@ export const PUBLIC_SETTING_KEYS = [
   SETTING_KEYS.themeMode,
   SETTING_KEYS.themePrimaryColor,
   SETTING_KEYS.themeAccentColor,
+  ...SOCIAL_SETTING_KEYS,
+] as const;
+
+export const WIDGET_SETTING_KEYS = [
+  SETTING_KEYS.widgetShowHero,
+  SETTING_KEYS.widgetShowCategories,
+  SETTING_KEYS.widgetShowServices,
+  SETTING_KEYS.widgetShowEnquiry,
 ] as const;
 
 export const ALL_SETTING_KEYS = [
   ...PAYMENT_SETTING_KEYS,
   ...GENERAL_SETTING_KEYS,
   ...SMTP_SETTING_KEYS,
+  ...WIDGET_SETTING_KEYS,
+  ...SOCIAL_SETTING_KEYS,
 ] as const;
 
 export type PublicSiteSettings = {
@@ -86,6 +111,10 @@ export type PublicSiteSettings = {
   themeMode: "dark" | "light";
   themePrimaryColor: string;
   themeAccentColor: string;
+  socialLinkedin: string;
+  socialFacebook: string;
+  socialTwitter: string;
+  socialYoutube: string;
 };
 
 /** Empty shape used before DB data loads — not site-specific defaults. */
@@ -100,6 +129,10 @@ export const EMPTY_PUBLIC_SETTINGS: PublicSiteSettings = {
   themeMode: "dark",
   themePrimaryColor: "",
   themeAccentColor: "",
+  socialLinkedin: "",
+  socialFacebook: "",
+  socialTwitter: "",
+  socialYoutube: "",
 };
 
 export function settingsRecordToMap(
@@ -137,5 +170,9 @@ export function mapToPublicSettings(
     themeMode,
     themePrimaryColor: map[SETTING_KEYS.themePrimaryColor]?.trim() ?? "",
     themeAccentColor: map[SETTING_KEYS.themeAccentColor]?.trim() ?? "",
+    socialLinkedin: map[SETTING_KEYS.socialLinkedin]?.trim() ?? "",
+    socialFacebook: map[SETTING_KEYS.socialFacebook]?.trim() ?? "",
+    socialTwitter: map[SETTING_KEYS.socialTwitter]?.trim() ?? "",
+    socialYoutube: map[SETTING_KEYS.socialYoutube]?.trim() ?? "",
   };
 }

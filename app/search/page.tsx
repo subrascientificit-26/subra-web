@@ -6,7 +6,6 @@ import Link from 'next/link';
 
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
-import ProductCard from '@/components/ProductCard';
 import {
   CategorySidebar,
   EmptyState,
@@ -14,18 +13,20 @@ import {
   LoadingState,
   PageHero,
   Pagination,
-  SearchInput,
+  ProductCardGrid,
 } from '@/components/ui';
+import type { CategoryGroup } from '@/components/ui/CategorySidebar';
 import { ROUTES } from '@/lib/routes';
 import {
   filterProducts,
   formatProducts,
+  PRODUCT_ITEMS_PER_PAGE,
   sortProducts,
   type FormattedProduct,
   type SortOption,
 } from '@/lib/products';
 
-const ITEMS_PER_PAGE = 5;
+const ITEMS_PER_PAGE = PRODUCT_ITEMS_PER_PAGE;
 
 const SORT_OPTIONS = [
   { value: 'relevance', label: 'Relevance' },
@@ -34,16 +35,23 @@ const SORT_OPTIONS = [
   { value: 'name', label: 'Product Name' },
 ];
 
+interface SubCategoryRecord {
+  name: string;
+  category: { name: string };
+}
+
 function SearchPageContent() {
   const searchParams = useSearchParams();
   const query = searchParams.get('q') ?? '';
 
   const [products, setProducts] = useState<FormattedProduct[]>([]);
+  const [subCategoryRecords, setSubCategoryRecords] = useState<SubCategoryRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [sortBy, setSortBy] = useState<SortOption>('relevance');
   const [currentPage, setCurrentPage] = useState(1);
   const [selectedCategory, setSelectedCategory] = useState('All Categories');
+  const [selectedSubCategory, setSelectedSubCategory] = useState<string | null>(null);
 
   useEffect(() => {
     fetch('/api/products')
@@ -53,20 +61,53 @@ function SearchPageContent() {
       .finally(() => setLoading(false));
   }, []);
 
-  const sidebarCategories = useMemo(() => {
-    const categories = products
-      .map((product) => product.category)
-      .filter((category) => category && category !== 'N/A');
-    return Array.from(new Set(categories)).sort((a, b) => a.localeCompare(b));
-  }, [products]);
+  useEffect(() => {
+    fetch('/api/subcategory')
+      .then((res) => res.json())
+      .then((data) => {
+        if (!Array.isArray(data)) return;
+        setSubCategoryRecords(data);
+      })
+      .catch(() => {});
+  }, []);
+
+  const categoryGroups = useMemo<CategoryGroup[]>(() => {
+    const groups = new Map<string, Set<string>>();
+
+    subCategoryRecords.forEach((sub) => {
+      const categoryName = sub.category?.name;
+      if (!categoryName) return;
+      if (!groups.has(categoryName)) {
+        groups.set(categoryName, new Set());
+      }
+      groups.get(categoryName)!.add(sub.name);
+    });
+
+    products.forEach((product) => {
+      if (!product.category || product.category === 'N/A') return;
+      if (!groups.has(product.category)) {
+        groups.set(product.category, new Set());
+      }
+      if (product.subCategory && product.subCategory !== 'N/A') {
+        groups.get(product.category)!.add(product.subCategory);
+      }
+    });
+
+    return Array.from(groups.entries())
+      .map(([name, subs]) => ({
+        name,
+        subcategories: Array.from(subs).sort((a, b) => a.localeCompare(b)),
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }, [products, subCategoryRecords]);
 
   const filteredProducts = useMemo(() => {
-    const byQuery = filterProducts(products, {
+    return filterProducts(products, {
       searchTerm: query,
       category: selectedCategory,
+      subCategory: selectedSubCategory,
     });
-    return byQuery;
-  }, [products, query, selectedCategory]);
+  }, [products, query, selectedCategory, selectedSubCategory]);
 
   const sortedProducts = useMemo(
     () => sortProducts(filteredProducts, sortBy),
@@ -79,7 +120,7 @@ function SearchPageContent() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [query, selectedCategory, sortBy]);
+  }, [query, selectedCategory, selectedSubCategory, sortBy]);
 
   if (loading) {
     return <LoadingState message="Searching products..." fullScreen />;
@@ -88,7 +129,7 @@ function SearchPageContent() {
   const displayQuery = query.trim() || 'all products';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#020817]">
+    <div className="min-h-screen flex flex-col bg-background text-foreground">
       <Navbar />
 
       <div className="flex-grow">
@@ -103,11 +144,17 @@ function SearchPageContent() {
           />
 
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[280px_1fr]">
-            <CategorySidebar
-              categories={sidebarCategories}
-              selectedCategory={selectedCategory}
-              onSelectCategory={setSelectedCategory}
-            />
+            <div className="lg:sticky lg:top-5 lg:self-start">
+              <CategorySidebar
+                categoryGroups={categoryGroups}
+                selectedCategory={selectedCategory}
+                selectedSubCategory={selectedSubCategory}
+                onSelectCategory={(category, subCategory) => {
+                  setSelectedCategory(category);
+                  setSelectedSubCategory(subCategory);
+                }}
+              />
+            </div>
 
             <div className="min-w-0">
               <ListingToolbar
@@ -126,24 +173,17 @@ function SearchPageContent() {
                   action={
                     <Link
                       href={ROUTES.products}
-                      className="inline-block rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700"
+                      className="inline-block rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-white transition hover:bg-primary-hover"
                     >
                       Browse All Products
                     </Link>
                   }
                 />
               ) : (
-                <div
-                  className={`mb-8 grid gap-4 ${
-                    viewMode === 'grid'
-                      ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4'
-                      : 'grid-cols-1'
-                  }`}
-                >
-                  {paginatedProducts.map((product) => (
-                    <ProductCard key={product.id} {...product} />
-                  ))}
-                </div>
+                <ProductCardGrid
+                  products={paginatedProducts}
+                  viewMode={viewMode}
+                />
               )}
 
               <Pagination

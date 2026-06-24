@@ -86,38 +86,56 @@ export default function Footer() {
           <div>
             <h4 className="font-semibold text-foreground mb-3 text-sm">Follow Us</h4>
             <div className="flex items-center gap-3">
-              <a
-                href="https://linkedin.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-9 h-9 flex items-center justify-center rounded-full bg-[#0077B5] text-white hover:scale-105 transition"
-              >
-                <FaLinkedin size={15} />
-              </a>
-              <a
-                href="https://facebook.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-9 h-9 flex items-center justify-center rounded-full bg-[#1877F2] text-white hover:scale-105 transition"
-              >
-                <FaFacebook size={15} />
-              </a>
-              <a
-                href="https://twitter.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-9 h-9 flex items-center justify-center rounded-full bg-[#1DA1F2] text-white hover:scale-105 transition"
-              >
-                <FaTwitter size={15} />
-              </a>
-              <a
-                href="https://youtube.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-9 h-9 flex items-center justify-center rounded-full bg-[#FF0000] text-white hover:scale-105 transition"
-              >
-                <FaYoutube size={15} />
-              </a>
+              {settings.socialLinkedin ? (
+                <a
+                  href={settings.socialLinkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-9 h-9 flex items-center justify-center rounded-full bg-[#0077B5] text-white hover:scale-105 transition"
+                  aria-label="LinkedIn"
+                >
+                  <FaLinkedin size={15} />
+                </a>
+              ) : null}
+              {settings.socialFacebook ? (
+                <a
+                  href={settings.socialFacebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-9 h-9 flex items-center justify-center rounded-full bg-[#1877F2] text-white hover:scale-105 transition"
+                  aria-label="Facebook"
+                >
+                  <FaFacebook size={15} />
+                </a>
+              ) : null}
+              {settings.socialTwitter ? (
+                <a
+                  href={settings.socialTwitter}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-9 h-9 flex items-center justify-center rounded-full bg-[#1DA1F2] text-white hover:scale-105 transition"
+                  aria-label="Twitter"
+                >
+                  <FaTwitter size={15} />
+                </a>
+              ) : null}
+              {settings.socialYoutube ? (
+                <a
+                  href={settings.socialYoutube}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-9 h-9 flex items-center justify-center rounded-full bg-[#FF0000] text-white hover:scale-105 transition"
+                  aria-label="YouTube"
+                >
+                  <FaYoutube size={15} />
+                </a>
+              ) : null}
+              {!settings.socialLinkedin &&
+              !settings.socialFacebook &&
+              !settings.socialTwitter &&
+              !settings.socialYoutube ? (
+                <p className="text-xs text-muted">No social links configured</p>
+              ) : null}
             </div>
           </div>
         </div>

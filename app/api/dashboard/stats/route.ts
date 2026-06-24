@@ -37,7 +37,7 @@ export async function GET(req: Request) {
         enquiriesThisMonth,
         customRequirements,
       },
-      recentEnquiries: enquiries.slice(0, 5).map((enquiry) => ({
+      recentEnquiries: enquiries.slice(0, 3).map((enquiry) => ({
         id: `ENQ-${String(enquiry.id).padStart(5, "0")}`,
         title: enquiry.subject || "Enquiry",
         date: new Date(enquiry.createdAt).toLocaleDateString("en-IN"),
