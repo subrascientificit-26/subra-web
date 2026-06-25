@@ -20,7 +20,6 @@ import {
   pickSettings,
   SETTING_KEYS,
   SMTP_SETTING_KEYS,
-  SOCIAL_SETTING_KEYS,
   WIDGET_SETTING_KEYS,
   type SettingsTab,
 } from "@/lib/settings";
@@ -35,7 +34,19 @@ import {
   validateSmtpSettings,
   validateSocialSettings,
   validateWidgetSettings,
+  buildWidgetSettingsPayload,
+  buildSocialSettingsPayload,
+  parseSocialSettingsState,
+  parseWidgetSettingsState,
 } from "@/lib/profileValidation";
+import WidgetCardEditor from "@/components/admin/WidgetCardEditor";
+import SocialLinkEditor from "@/components/admin/SocialLinkEditor";
+import type { WidgetCard } from "@/lib/widgetCards";
+import type { SocialLink } from "@/lib/socialLinks";
+import {
+  DEFAULT_HERO_CARDS,
+  DEFAULT_SERVICE_CARDS,
+} from "@/lib/widgetCards";
 
 const TABS: { id: SettingsTab; label: string; icon: typeof User }[] = [
   { id: "general", label: "General", icon: Settings },
@@ -59,7 +70,6 @@ const emptyProfile = {
 const emptyPayment = createEmptySettingsMap(PAYMENT_SETTING_KEYS);
 const emptySmtp = createEmptySettingsMap(SMTP_SETTING_KEYS);
 const emptyWidget = createEmptySettingsMap(WIDGET_SETTING_KEYS);
-const emptySocial = createEmptySettingsMap(SOCIAL_SETTING_KEYS);
 const emptyGeneral = createEmptySettingsMap(GENERAL_SETTING_KEYS);
 
 function applyApiErrors(data: { errors?: FieldErrors }, fallback = "Save failed") {
@@ -166,7 +176,11 @@ export default function AdminSettingsPage() {
   const [payment, setPayment] = useState(emptyPayment);
   const [smtp, setSmtp] = useState(emptySmtp);
   const [widget, setWidget] = useState(emptyWidget);
-  const [social, setSocial] = useState(emptySocial);
+  const [heroCards, setHeroCards] = useState<WidgetCard[]>(DEFAULT_HERO_CARDS);
+  const [serviceCards, setServiceCards] = useState<WidgetCard[]>(
+    DEFAULT_SERVICE_CARDS
+  );
+  const [socialLinks, setSocialLinks] = useState<SocialLink[]>([]);
   const [general, setGeneral] = useState(emptyGeneral);
   const [profileImageFile, setProfileImageFile] = useState<File | null>(null);
   const [profileImagePreview, setProfileImagePreview] = useState("");
@@ -278,10 +292,11 @@ export default function AdminSettingsPage() {
             settingsData[SETTING_KEYS.widgetShowEnquiry] !== "false" ? "true" : "false",
         });
 
-        setSocial({
-          ...emptySocial,
-          ...pickSettings(settingsData, SOCIAL_SETTING_KEYS),
-        });
+        const widgetCards = parseWidgetSettingsState(settingsData);
+        setHeroCards(widgetCards.heroCards);
+        setServiceCards(widgetCards.serviceCards);
+
+        setSocialLinks(parseSocialSettingsState(settingsData));
 
         setGeneral({
           ...emptyGeneral,
@@ -594,7 +609,16 @@ export default function AdminSettingsPage() {
     event.preventDefault();
     setWidgetErrors({});
 
-    const validation = validateWidgetSettings(widget);
+    const payload = buildWidgetSettingsPayload({
+      showHero: widget[SETTING_KEYS.widgetShowHero],
+      showCategories: widget[SETTING_KEYS.widgetShowCategories],
+      showServices: widget[SETTING_KEYS.widgetShowServices],
+      showEnquiry: widget[SETTING_KEYS.widgetShowEnquiry],
+      heroCards,
+      serviceCards,
+    });
+
+    const validation = validateWidgetSettings(payload);
     if (!validation.valid) {
       setWidgetErrors(validation.errors);
       showError("Please fix the highlighted widget fields");
@@ -607,7 +631,7 @@ export default function AdminSettingsPage() {
         method: "PUT",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ settings: widget }),
+        body: JSON.stringify({ settings: payload }),
       });
 
       const data = await res.json();
@@ -618,6 +642,11 @@ export default function AdminSettingsPage() {
         return;
       }
 
+      setWidget((prev) => ({ ...prev, ...pickSettings(data, WIDGET_SETTING_KEYS) }));
+      const savedCards = parseWidgetSettingsState(data);
+      setHeroCards(savedCards.heroCards);
+      setServiceCards(savedCards.serviceCards);
+      invalidateSiteSettingsCache();
       showSuccess("Widget settings saved successfully");
     } catch (error) {
       showError(error instanceof Error ? error.message : "Failed to save settings");
@@ -630,7 +659,8 @@ export default function AdminSettingsPage() {
     event.preventDefault();
     setSocialErrors({});
 
-    const validation = validateSocialSettings(social);
+    const payload = buildSocialSettingsPayload(socialLinks);
+    const validation = validateSocialSettings(payload);
     if (!validation.valid) {
       setSocialErrors(validation.errors);
       showError("Please fix the highlighted social media fields");
@@ -643,7 +673,7 @@ export default function AdminSettingsPage() {
         method: "PUT",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ settings: social }),
+        body: JSON.stringify({ settings: payload }),
       });
 
       const data = await res.json();
@@ -1063,6 +1093,25 @@ export default function AdminSettingsPage() {
                 }
               />
 
+              <WidgetCardEditor
+                label="Hero feature cards"
+                description="Cards shown below the hero banner on the home page."
+                cards={heroCards}
+                errors={widgetErrors}
+                errorPrefix={SETTING_KEYS.widgetHeroCards}
+                showCount
+                onChange={setHeroCards}
+              />
+
+              <WidgetCardEditor
+                label="Services cards"
+                description="Cards shown in the services strip on the home page."
+                cards={serviceCards}
+                errors={widgetErrors}
+                errorPrefix={SETTING_KEYS.widgetServiceCards}
+                onChange={setServiceCards}
+              />
+
               <AdminFormActions submitLabel="Save Widget Settings" saving={saving} />
             </form>
           ) : activeTab === "social" ? (
@@ -1070,64 +1119,16 @@ export default function AdminSettingsPage() {
               <div>
                 <h2 className="text-lg font-semibold text-foreground">Social Media</h2>
                 <p className="mt-1 text-sm text-muted">
-                  Add links to your social profiles. They appear in the website footer.
+                  Add links to your social profiles with optional custom icon images. They appear in the website footer.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <AdminInput
-                  label="LinkedIn URL"
-                  type="url"
-                  value={social[SETTING_KEYS.socialLinkedin]}
-                  error={socialErrors[SETTING_KEYS.socialLinkedin]}
-                  onChange={(event) =>
-                    setSocial({
-                      ...social,
-                      [SETTING_KEYS.socialLinkedin]: event.target.value,
-                    })
-                  }
-                  placeholder="https://linkedin.com/company/your-page"
-                />
-                <AdminInput
-                  label="Facebook URL"
-                  type="url"
-                  value={social[SETTING_KEYS.socialFacebook]}
-                  error={socialErrors[SETTING_KEYS.socialFacebook]}
-                  onChange={(event) =>
-                    setSocial({
-                      ...social,
-                      [SETTING_KEYS.socialFacebook]: event.target.value,
-                    })
-                  }
-                  placeholder="https://facebook.com/your-page"
-                />
-                <AdminInput
-                  label="Twitter / X URL"
-                  type="url"
-                  value={social[SETTING_KEYS.socialTwitter]}
-                  error={socialErrors[SETTING_KEYS.socialTwitter]}
-                  onChange={(event) =>
-                    setSocial({
-                      ...social,
-                      [SETTING_KEYS.socialTwitter]: event.target.value,
-                    })
-                  }
-                  placeholder="https://twitter.com/your-handle"
-                />
-                <AdminInput
-                  label="YouTube URL"
-                  type="url"
-                  value={social[SETTING_KEYS.socialYoutube]}
-                  error={socialErrors[SETTING_KEYS.socialYoutube]}
-                  onChange={(event) =>
-                    setSocial({
-                      ...social,
-                      [SETTING_KEYS.socialYoutube]: event.target.value,
-                    })
-                  }
-                  placeholder="https://youtube.com/@your-channel"
-                />
-              </div>
+              <SocialLinkEditor
+                links={socialLinks}
+                errors={socialErrors}
+                errorPrefix={SETTING_KEYS.socialLinks}
+                onChange={setSocialLinks}
+              />
 
               <AdminFormActions submitLabel="Save Social Media Settings" saving={saving} />
             </form>

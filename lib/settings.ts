@@ -1,3 +1,11 @@
+import { resolveSocialLinks, type SocialLink } from "@/lib/socialLinks";
+import {
+  DEFAULT_HERO_CARDS,
+  DEFAULT_SERVICE_CARDS,
+  resolveWidgetCards,
+  type WidgetCard,
+} from "@/lib/widgetCards";
+
 export const SETTING_KEYS = {
   razorpayKeyId: "payment.razorpay_key_id",
   razorpayKeySecret: "payment.razorpay_key_secret",
@@ -24,6 +32,9 @@ export const SETTING_KEYS = {
   widgetShowCategories: "widget.show_categories",
   widgetShowServices: "widget.show_services",
   widgetShowEnquiry: "widget.show_enquiry",
+  widgetHeroCards: "widget.hero_cards",
+  widgetServiceCards: "widget.service_cards",
+  socialLinks: "social.links",
   socialLinkedin: "social.linkedin_url",
   socialFacebook: "social.facebook_url",
   socialTwitter: "social.twitter_url",
@@ -64,12 +75,14 @@ export const GENERAL_SETTING_KEYS = [
   SETTING_KEYS.themeAccentColor,
 ] as const;
 
-export const SOCIAL_SETTING_KEYS = [
+export const LEGACY_SOCIAL_SETTING_KEYS = [
   SETTING_KEYS.socialLinkedin,
   SETTING_KEYS.socialFacebook,
   SETTING_KEYS.socialTwitter,
   SETTING_KEYS.socialYoutube,
 ] as const;
+
+export const SOCIAL_SETTING_KEYS = [SETTING_KEYS.socialLinks] as const;
 
 export const PUBLIC_SETTING_KEYS = [
   SETTING_KEYS.siteName,
@@ -82,7 +95,10 @@ export const PUBLIC_SETTING_KEYS = [
   SETTING_KEYS.themeMode,
   SETTING_KEYS.themePrimaryColor,
   SETTING_KEYS.themeAccentColor,
-  ...SOCIAL_SETTING_KEYS,
+  SETTING_KEYS.widgetHeroCards,
+  SETTING_KEYS.widgetServiceCards,
+  SETTING_KEYS.socialLinks,
+  ...LEGACY_SOCIAL_SETTING_KEYS,
 ] as const;
 
 export const WIDGET_SETTING_KEYS = [
@@ -90,6 +106,8 @@ export const WIDGET_SETTING_KEYS = [
   SETTING_KEYS.widgetShowCategories,
   SETTING_KEYS.widgetShowServices,
   SETTING_KEYS.widgetShowEnquiry,
+  SETTING_KEYS.widgetHeroCards,
+  SETTING_KEYS.widgetServiceCards,
 ] as const;
 
 export const ALL_SETTING_KEYS = [
@@ -111,10 +129,9 @@ export type PublicSiteSettings = {
   themeMode: "dark" | "light";
   themePrimaryColor: string;
   themeAccentColor: string;
-  socialLinkedin: string;
-  socialFacebook: string;
-  socialTwitter: string;
-  socialYoutube: string;
+  socialLinks: SocialLink[];
+  heroCards: WidgetCard[];
+  serviceCards: WidgetCard[];
 };
 
 /** Empty shape used before DB data loads — not site-specific defaults. */
@@ -129,10 +146,9 @@ export const EMPTY_PUBLIC_SETTINGS: PublicSiteSettings = {
   themeMode: "dark",
   themePrimaryColor: "",
   themeAccentColor: "",
-  socialLinkedin: "",
-  socialFacebook: "",
-  socialTwitter: "",
-  socialYoutube: "",
+  socialLinks: [],
+  heroCards: [],
+  serviceCards: [],
 };
 
 export function settingsRecordToMap(
@@ -170,9 +186,14 @@ export function mapToPublicSettings(
     themeMode,
     themePrimaryColor: map[SETTING_KEYS.themePrimaryColor]?.trim() ?? "",
     themeAccentColor: map[SETTING_KEYS.themeAccentColor]?.trim() ?? "",
-    socialLinkedin: map[SETTING_KEYS.socialLinkedin]?.trim() ?? "",
-    socialFacebook: map[SETTING_KEYS.socialFacebook]?.trim() ?? "",
-    socialTwitter: map[SETTING_KEYS.socialTwitter]?.trim() ?? "",
-    socialYoutube: map[SETTING_KEYS.socialYoutube]?.trim() ?? "",
+    socialLinks: resolveSocialLinks(map),
+    heroCards: resolveWidgetCards(
+      map[SETTING_KEYS.widgetHeroCards],
+      DEFAULT_HERO_CARDS
+    ),
+    serviceCards: resolveWidgetCards(
+      map[SETTING_KEYS.widgetServiceCards],
+      DEFAULT_SERVICE_CARDS
+    ),
   };
 }

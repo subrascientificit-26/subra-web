@@ -139,9 +139,9 @@ export default function GetInTouch() {
 
       <div className="rounded-2xl border border-border bg-surface p-5 shadow-lg theme-light:shadow-md">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-base font-semibold text-foreground">
+          {/* <h2 className="text-base font-semibold text-foreground">
             Recent Enquiries
-          </h2>
+          </h2> */}
 
           <Link
             href={ROUTES.enquiry}

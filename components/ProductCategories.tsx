@@ -50,7 +50,7 @@ export default function ProductCategories() {
           <div className="w-12 sm:w-24 h-[2px] bg-blue-500" />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-5">
           {categories.map((category, index) => {
             const Icon = ICONS[index % ICONS.length];
             const description = DESCRIPTIONS[index % DESCRIPTIONS.length];

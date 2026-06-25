@@ -1,5 +1,7 @@
 import { PrismaClient, type SidebarSection } from "@prisma/client";
 import { SETTING_KEYS } from "../lib/settings";
+import { serializeWidgetCards, DEFAULT_HERO_CARDS, DEFAULT_SERVICE_CARDS } from "../lib/widgetCards";
+import { serializeSocialLinks } from "../lib/socialLinks";
 import { NAV_LINKS, ROUTES } from "../lib/routes";
 
 const prisma = new PrismaClient();
@@ -24,6 +26,9 @@ const INITIAL_SITE_SETTINGS: Record<string, string> = {
   [SETTING_KEYS.widgetShowCategories]: "true",
   [SETTING_KEYS.widgetShowServices]: "true",
   [SETTING_KEYS.widgetShowEnquiry]: "true",
+  [SETTING_KEYS.widgetHeroCards]: serializeWidgetCards(DEFAULT_HERO_CARDS),
+  [SETTING_KEYS.widgetServiceCards]: serializeWidgetCards(DEFAULT_SERVICE_CARDS),
+  [SETTING_KEYS.socialLinks]: serializeSocialLinks([]),
   [SETTING_KEYS.socialLinkedin]: "",
   [SETTING_KEYS.socialFacebook]: "",
   [SETTING_KEYS.socialTwitter]: "",

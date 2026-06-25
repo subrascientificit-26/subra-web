@@ -1,5 +1,18 @@
 import { validateEmail, validatePassword } from "@/lib/validators";
 
+import {
+  DEFAULT_HERO_CARDS,
+  DEFAULT_SERVICE_CARDS,
+  parseWidgetCards,
+  serializeWidgetCards,
+  type WidgetCard,
+} from "@/lib/widgetCards";
+import {
+  parseSocialLinks,
+  resolveSocialLinks,
+  serializeSocialLinks,
+  type SocialLink,
+} from "@/lib/socialLinks";
 import { SETTING_KEYS } from "@/lib/settings";
 
 export type FieldErrors = Record<string, string>;
@@ -131,9 +144,90 @@ export function validateSmtpSettings(
 }
 
 export function validateWidgetSettings(
-  _settings: Record<string, string>
+  settings: Record<string, string>
 ): { valid: boolean; errors: FieldErrors } {
-  return { valid: true, errors: {} };
+  const errors: FieldErrors = {};
+
+  const heroCards = parseWidgetCards(settings[SETTING_KEYS.widgetHeroCards]);
+  const serviceCards = parseWidgetCards(
+    settings[SETTING_KEYS.widgetServiceCards]
+  );
+
+  if (
+    settings[SETTING_KEYS.widgetHeroCards]?.trim() &&
+    (!heroCards || heroCards.length === 0)
+  ) {
+    errors[SETTING_KEYS.widgetHeroCards] =
+      "Hero cards must include a title, description, and icon";
+  }
+
+  if (
+    settings[SETTING_KEYS.widgetServiceCards]?.trim() &&
+    (!serviceCards || serviceCards.length === 0)
+  ) {
+    errors[SETTING_KEYS.widgetServiceCards] =
+      "Service cards must include a title, description, and icon";
+  }
+
+  const validateCards = (
+    cards: WidgetCard[] | null | undefined,
+    key: string,
+    label: string
+  ) => {
+    if (!cards) return;
+
+    cards.forEach((card, index) => {
+      if (!card.title.trim()) {
+        errors[`${key}.${index}.title`] = `${label} card ${index + 1}: title is required`;
+      }
+      if (!card.description.trim()) {
+        errors[`${key}.${index}.description`] =
+          `${label} card ${index + 1}: description is required`;
+      }
+      if (!card.icon.trim()) {
+        errors[`${key}.${index}.icon`] = `${label} card ${index + 1}: icon is required`;
+      }
+    });
+  };
+
+  validateCards(heroCards, SETTING_KEYS.widgetHeroCards, "Hero");
+  validateCards(serviceCards, SETTING_KEYS.widgetServiceCards, "Service");
+
+  return { valid: Object.keys(errors).length === 0, errors };
+}
+
+export function buildWidgetSettingsPayload(input: {
+  showHero: string;
+  showCategories: string;
+  showServices: string;
+  showEnquiry: string;
+  heroCards: WidgetCard[];
+  serviceCards: WidgetCard[];
+}): Record<string, string> {
+  return {
+    [SETTING_KEYS.widgetShowHero]: input.showHero,
+    [SETTING_KEYS.widgetShowCategories]: input.showCategories,
+    [SETTING_KEYS.widgetShowServices]: input.showServices,
+    [SETTING_KEYS.widgetShowEnquiry]: input.showEnquiry,
+    [SETTING_KEYS.widgetHeroCards]: serializeWidgetCards(input.heroCards),
+    [SETTING_KEYS.widgetServiceCards]: serializeWidgetCards(input.serviceCards),
+  };
+}
+
+export function parseWidgetSettingsState(
+  settings: Record<string, string>
+): {
+  heroCards: WidgetCard[];
+  serviceCards: WidgetCard[];
+} {
+  return {
+    heroCards:
+      parseWidgetCards(settings[SETTING_KEYS.widgetHeroCards]) ??
+      DEFAULT_HERO_CARDS,
+    serviceCards:
+      parseWidgetCards(settings[SETTING_KEYS.widgetServiceCards]) ??
+      DEFAULT_SERVICE_CARDS,
+  };
 }
 
 function isValidOptionalUrl(value: string): boolean {
@@ -150,20 +244,36 @@ export function validateSocialSettings(
   settings: Record<string, string>
 ): { valid: boolean; errors: FieldErrors } {
   const errors: FieldErrors = {};
+  const links = parseSocialLinks(settings[SETTING_KEYS.socialLinks]);
 
-  const urlFields = [
-    [SETTING_KEYS.socialLinkedin, "LinkedIn URL"],
-    [SETTING_KEYS.socialFacebook, "Facebook URL"],
-    [SETTING_KEYS.socialTwitter, "Twitter / X URL"],
-    [SETTING_KEYS.socialYoutube, "YouTube URL"],
-  ] as const;
+  links.forEach((link, index) => {
+    const linkValue = link.link.trim();
+    const label = link.label.trim() || `Link ${index + 1}`;
 
-  for (const [key, label] of urlFields) {
-    const value = settings[key]?.trim() ?? "";
-    if (value && !isValidOptionalUrl(value)) {
-      errors[key] = `Enter a valid ${label} (https://...)`;
+    if (!linkValue) {
+      errors[`${SETTING_KEYS.socialLinks}.${index}.link`] = `${label} URL is required`;
+    } else if (!isValidOptionalUrl(linkValue)) {
+      errors[`${SETTING_KEYS.socialLinks}.${index}.link`] = `Enter a valid URL for ${label}`;
     }
-  }
+
+    const iconValue = link.icon.trim();
+    if (iconValue && !isValidOptionalUrl(iconValue) && !iconValue.startsWith("/")) {
+      errors[`${SETTING_KEYS.socialLinks}.${index}.icon`] =
+        `Enter a valid icon URL for ${label}`;
+    }
+  });
 
   return { valid: Object.keys(errors).length === 0, errors };
+}
+
+export function parseSocialSettingsState(
+  settings: Record<string, string>
+): SocialLink[] {
+  return resolveSocialLinks(settings);
+}
+
+export function buildSocialSettingsPayload(links: SocialLink[]): Record<string, string> {
+  return {
+    [SETTING_KEYS.socialLinks]: serializeSocialLinks(links),
+  };
 }

@@ -4,45 +4,20 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { ROUTES } from '@/lib/routes';
 import { useSiteSettings } from '@/lib/hooks/useSiteSettings';
+import WidgetCardIcon from '@/components/WidgetCardIcon';
+import { ChevronRight } from 'lucide-react';
 
-import {
-  ChevronRight,
-  FlaskConical,
-  ShieldCheck,
-  Truck,
-  Headphones,
-} from 'lucide-react';
-
-const features = [
-  {
-    icon: FlaskConical,
-    count: '5000+',
-    title: 'Products',
-    description: 'Wide range of quality products',
-  },
-  {
-    icon: ShieldCheck,
-    count: '100%',
-    title: 'Quality Assured',
-    description: 'Premium quality products from trusted brands',
-  },
-  {
-    icon: Truck,
-    count: '',
-    title: 'Global Delivery',
-    description: 'On-time delivery across the globe',
-  },
-  {
-    icon: Headphones,
-    count: '',
-    title: 'Dedicated Support',
-    description: 'Expert support for all your requirements',
-  },
-];
+function getHeroGridClass(count: number) {
+  if (count <= 1) return "grid-cols-1";
+  if (count === 2) return "grid-cols-1 sm:grid-cols-2";
+  if (count === 3) return "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3";
+  return "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4";
+}
 
 export default function Hero() {
   const { settings } = useSiteSettings();
   const siteTitle = [settings.siteName, settings.siteTagline].filter(Boolean).join(" ") || "Welcome";
+  const heroCards = settings.heroCards;
 
   return (
     <section className="bg-background text-foreground overflow-hidden">
@@ -50,7 +25,7 @@ export default function Hero() {
       <div className="max-w-[98%] mx-auto sm:px-3">
 
         {/* ================= HERO GRID ================= */}
-        <div className="grid lg:grid-cols-[40%_60%]">
+        <div className="grid lg:grid-cols-[40%_60%] mt-5 mb-5">
 
           {/* ================= CONTENT ================= */}
           <div className="order-1 max-w-xl">
@@ -96,7 +71,7 @@ export default function Hero() {
           </div>
 
           {/* ================= IMAGE ================= */}
-          <div className="order-2 relative h-[150px] sm:h-[200px] lg:h-[320px] overflow-hidden">
+          <div className="order-2 relative h-[150px] sm:h-[200px] lg:h-[320px] overflow-hidden rounded-2xl border border-border">
 
             <Image
               src="/Lab-test.jpg"
@@ -120,22 +95,17 @@ export default function Hero() {
         </div>
 
         {/* ================= FEATURES ================= */}
-        <div>
-
-          <div className="border border-border rounded-2xl overflow-hidden bg-surface backdrop-blur-sm">
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-border">
-
-              {features.map((feature, index) => {
-                const Icon = feature.icon;
-
-                return (
+        {heroCards.length > 0 ? (
+          <div>
+            <div className="border border-border rounded-2xl overflow-hidden bg-surface backdrop-blur-sm">
+              <div
+                className={`grid divide-y sm:divide-y-0 sm:divide-x divide-border ${getHeroGridClass(heroCards.length)}`}
+              >
+                {heroCards.map((feature) => (
                   <div
-                    key={index}
+                    key={feature.id}
                     className="flex items-center gap-4 px-4 sm:px-6 py-4"
                   >
-
-                    {/* ICON */}
                     <div className="flex-shrink-0">
                       <div
                         className="
@@ -145,22 +115,16 @@ export default function Hero() {
                           flex items-center justify-center
                         "
                       >
-                        <Icon
-                          size={24}
-                          className="text-blue-500"
-                          strokeWidth={1.8}
-                        />
+                        <WidgetCardIcon icon={feature.icon} />
                       </div>
                     </div>
 
-                    {/* CONTENT */}
                     <div>
-
-                      {feature.count && (
+                      {feature.count ? (
                         <h2 className="text-lg sm:text-xl font-bold text-foreground leading-none mb-1">
                           {feature.count}
                         </h2>
-                      )}
+                      ) : null}
 
                       <h3 className="text-sm sm:text-base lg:text-lg font-semibold text-foreground mb-1">
                         {feature.title}
@@ -170,15 +134,12 @@ export default function Hero() {
                         {feature.description}
                       </p>
                     </div>
-
                   </div>
-                );
-              })}
-
+                ))}
+              </div>
             </div>
           </div>
-
-        </div>
+        ) : null}
 
       </div>
     </section>
