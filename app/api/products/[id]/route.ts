@@ -6,6 +6,8 @@ import {
   savePrimaryProductImage,
   saveUploadedImages,
 } from "@/lib/productImages";
+import { parseProductDocumentsFromFormData } from "@/lib/productDocuments";
+import { parsePackSizeFromFormData } from "@/lib/productPackSizes";
 import {
   DUPLICATE_ERRORS,
   findDuplicateProduct,
@@ -39,6 +41,36 @@ function sanitizeSpecifications(value: unknown) {
       value: String(spec?.value || spec?.result || "").trim(),
     }))
     .filter((spec) => spec.parameter && spec.value);
+}
+
+function slugify(value: string) {
+  return value
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+async function generateUniqueSlug(name: string, currentId?: number) {
+  const base = slugify(name) || `product-${Date.now()}`;
+  let slug = base;
+  let suffix = 2;
+
+  while (true) {
+    const existing = await prisma.product.findFirst({
+      where: {
+        slug,
+        ...(currentId ? { NOT: { id: currentId } } : {}),
+      },
+    });
+
+    if (!existing) {
+      return slug;
+    }
+
+    slug = `${base}-${suffix}`;
+    suffix += 1;
+  }
 }
 
 export async function GET(
@@ -96,10 +128,10 @@ export async function PUT(
         stock: formData.get("stock")?.toString(),
         subCategoryId: formData.get("subCategoryId")?.toString(),
         isInStock: formData.get("inStock")?.toString() ?? formData.get("isInStock")?.toString(),
+        isArGrade: formData.get("arGrade")?.toString() ?? formData.get("isArGrade")?.toString(),
         isBestSeller:
           formData.get("isBestSeller")?.toString() ?? formData.get("bestSeller")?.toString(),
         isFeatured: formData.get("isFeatured")?.toString(),
-        isFavorite: formData.get("isFavorite")?.toString(),
         applications: formData.get("applications")?.toString(),
         safetyInfo: formData.get("safetyInfo")?.toString(),
         specifications: JSON.parse(formData.get("specifications")?.toString() || "[]"),
@@ -127,36 +159,67 @@ export async function PUT(
       }
 
       const sanitizedSpecifications = sanitizeSpecifications(body.specifications);
+      const sanitizedDocuments = await parseProductDocumentsFromFormData(formData);
+      const parsedPrice = parseNumber(body.price) ?? 0;
+      const packSizes = parsePackSizeFromFormData(formData, parsedPrice);
+      const slug = await generateUniqueSlug(String(body.name).trim(), id);
 
       await prisma.productSpecification.deleteMany({ where: { productId: id } });
+      await prisma.productDocument.deleteMany({ where: { productId: id } });
+      await prisma.productPackSize.deleteMany({ where: { productId: id } });
 
       await prisma.product.update({
         where: { id },
         data: {
           name: String(body.name).trim(),
+          slug,
           shortDescription: validateString(body.shortDescription)
             ? String(body.shortDescription)
-            : undefined,
+            : null,
           description: String(body.description).trim(),
-          casNumber: validateString(body.casNumber) ? String(body.casNumber) : undefined,
+          casNumber: validateString(body.casNumber) ? String(body.casNumber) : null,
           molecularFormula: validateString(body.molecularFormula)
             ? String(body.molecularFormula)
-            : undefined,
-          molecularWeight: parseNumber(body.molecularWeight) ?? undefined,
+            : null,
+          molecularWeight: parseNumber(body.molecularWeight),
           price: parseNumber(body.price) ?? 0,
           stock: parseNumber(body.stock) ?? 0,
           subCategoryId: parsedSubCategoryId,
           isInStock: parseBoolean(body.isInStock, true),
+          isArGrade: parseBoolean(body.isArGrade, false),
           isBestSeller: parseBoolean(body.isBestSeller, false),
           isFeatured: parseBoolean(body.isFeatured, false),
-          isFavorite: parseBoolean(body.isFavorite, false),
-          applications: validateString(body.applications) ? String(body.applications) : undefined,
-          safetyInfo: validateString(body.safetyInfo) ? String(body.safetyInfo) : undefined,
-          specifications: sanitizedSpecifications.length
-            ? { create: sanitizedSpecifications }
-            : undefined,
+          applications: validateString(body.applications) ? String(body.applications) : null,
+          safetyInfo: validateString(body.safetyInfo) ? String(body.safetyInfo) : null,
         },
       });
+
+      if (sanitizedSpecifications.length) {
+        await prisma.productSpecification.createMany({
+          data: sanitizedSpecifications.map((spec) => ({
+            ...spec,
+            productId: id,
+          })),
+        });
+      }
+
+      if (sanitizedDocuments.length) {
+        await prisma.productDocument.createMany({
+          data: sanitizedDocuments.map((doc) => ({
+            ...doc,
+            productId: id,
+          })),
+        });
+      }
+
+      if (packSizes.length) {
+        await prisma.productPackSize.createMany({
+          data: packSizes.map((pack) => ({
+            ...pack,
+            productId: id,
+          })),
+        });
+      }
 
       if (primaryImageFile instanceof File && primaryImageFile.size > 0) {
         await savePrimaryProductImage(id, primaryImageFile);
@@ -195,21 +258,30 @@ export async function PUT(
       }
 
       const sanitizedSpecifications = sanitizeSpecifications(body.specifications);
+      const slug = await generateUniqueSlug(String(body.name).trim(), id);
+
       await prisma.productSpecification.deleteMany({ where: { productId: id } });
 
       await prisma.product.update({
         where: { id },
         data: {
           name: String(body.name).trim(),
+          slug,
           description: String(body.description).trim(),
           subCategoryId: parsedSubCategoryId,
           price: parseNumber(body.price) ?? 0,
           stock: parseNumber(body.stock) ?? 0,
-          specifications: sanitizedSpecifications.length
-            ? { create: sanitizedSpecifications }
-            : undefined,
         },
       });
+
+      if (sanitizedSpecifications.length) {
+        await prisma.productSpecification.createMany({
+          data: sanitizedSpecifications.map((spec) => ({
+            ...spec,
+            productId: id,
+          })),
+        });
+      }
     }
 
     const updated = await prisma.product.findUnique({

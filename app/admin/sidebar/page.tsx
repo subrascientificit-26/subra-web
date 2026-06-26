@@ -17,6 +17,7 @@ import ConfirmDialog from "@/components/ConfirmDialog";
 import { ToastContainer } from "@/components/Toast";
 import { useToast } from "@/lib/useToast";
 import { invalidateSidebarCache } from "@/lib/hooks/useSidebarItems";
+import { ADMIN_TOOLBAR_SELECT_CLASS } from "@/lib/admin/formStyles";
 
 interface SidebarItem {
   id: number;
@@ -52,6 +53,8 @@ export default function AdminSidebarPage() {
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+  const [sectionFilter, setSectionFilter] = useState("all");
+  const [activeFilter, setActiveFilter] = useState("all");
   const { toasts, removeToast, showError, showSuccess } = useToast();
 
   const loadItems = async () => {
@@ -86,6 +89,24 @@ export default function AdminSidebarPage() {
       ),
     [items, form.section, form.id]
   );
+
+  const filteredItems = useMemo(() => {
+    return items.filter((item) => {
+      if (sectionFilter !== "all" && item.section !== sectionFilter) {
+        return false;
+      }
+
+      if (activeFilter === "active" && !item.isActive) {
+        return false;
+      }
+
+      if (activeFilter === "inactive" && item.isActive) {
+        return false;
+      }
+
+      return true;
+    });
+  }, [items, sectionFilter, activeFilter]);
 
   const resetForm = () => setForm(emptyForm);
 
@@ -296,9 +317,36 @@ export default function AdminSidebarPage() {
         }
       >
         <AdminTablePanel fitViewport>
+          <div className="mb-4 flex flex-wrap items-center gap-3">
+            <select
+              value={sectionFilter}
+              onChange={(event) => setSectionFilter(event.target.value)}
+              className={ADMIN_TOOLBAR_SELECT_CLASS}
+              aria-label="Filter by section"
+            >
+              <option value="all">All Sections</option>
+              {SECTIONS.map((section) => (
+                <option key={section.value} value={section.value}>
+                  {section.label}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={activeFilter}
+              onChange={(event) => setActiveFilter(event.target.value)}
+              className={ADMIN_TOOLBAR_SELECT_CLASS}
+              aria-label="Filter by active status"
+            >
+              <option value="all">All Status</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
+
           <AdminDataTable
             columns={columns}
-            data={items}
+            data={filteredItems}
             loading={loading}
             noDataMessage="No sidebar items found. Create your first menu link."
           />

@@ -2,7 +2,7 @@
 
 import { ReactNode } from "react";
 import Select from "./Select";
-import ViewToggle from "./ViewToggle";
+// import ViewToggle from "./ViewToggle";
 
 interface SortOption {
   value: string;
@@ -29,15 +29,9 @@ export default function ListingToolbar({
   resultCount,
 }: ListingToolbarProps) {
   return (
-    <div className="mb-5 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-2">{leftActions}</div>
-
-        <div className="flex items-center gap-3">
-          <Select value={sortBy} onChange={onSortChange} options={sortOptions} />
-          <ViewToggle viewMode={viewMode} onChange={onViewModeChange} />
-        </div>
-      </div>
+  <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="flex flex-wrap items-center gap-2">
+      {leftActions}
 
       {resultCount !== undefined && (
         <p className="text-sm text-gray-400">
@@ -47,5 +41,14 @@ export default function ListingToolbar({
         </p>
       )}
     </div>
-  );
+
+    <div className="flex items-center gap-3">
+      <Select
+        value={sortBy}
+        onChange={onSortChange}
+        options={sortOptions}
+      />
+    </div>
+  </div>
+);
 }

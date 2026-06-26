@@ -186,7 +186,7 @@ select:invalid:not(:placeholder-shown) {
 
 /* Custom Scrollbar */
 .custom-scrollbar::-webkit-scrollbar {
-  width: 12px; /* Increase width */
+  width: 8px; /* Increase width */
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {

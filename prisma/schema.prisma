@@ -84,6 +84,7 @@ model Product {
   stock Int   @default(0)
 
   isInStock    Boolean @default(true)
+  isArGrade    Boolean @default(false)
   isBestSeller Boolean @default(false)
   isFeatured   Boolean @default(false)
   isFavorite   Boolean @default(false)

@@ -115,7 +115,7 @@ export default function GetInTouch() {
               </div>
 
               <div className="flex gap-3">
-                <MapPin size={40} className="mt-1 text-muted" />
+                <MapPin size={18} className="mt-1 text-muted" />
                 <div>
                   <p className="text-sm font-medium text-foreground">Address</p>
                   <p className="mt-1 text-sm leading-6 text-muted whitespace-pre-line">

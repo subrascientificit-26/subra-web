@@ -216,22 +216,22 @@ function AZProductsContent() {
                       </h2>
                     </div>
 
-                    <div className="grid gap-3 p-5 md:grid-cols-3">
-                      {groupedProducts[letter]?.map((product) => (
-                        <Link
-                          key={product.id}
-                          href={ROUTES.productDetail(product.id)}
-                          className="group flex items-center justify-between rounded-lg bg-surface-elevated p-3 transition hover:bg-primary/10"
-                        >
-                          <span className="text-sm text-foreground group-hover:text-primary">
-                            {product.name}
-                          </span>
-                          <span className="text-muted group-hover:text-primary">
-                            →
-                          </span>
-                        </Link>
-                      ))}
-                    </div>
+                   <div className="grid gap-2 p-4 md:grid-cols-3 lg:grid-cols-4">
+  {groupedProducts[letter]?.map((product) => (
+    <Link
+      key={product.id}
+      href={ROUTES.productDetail(product.id)}
+      className="group flex items-center justify-between rounded-md bg-surface-elevated px-3 py-2 transition hover:bg-primary/10"
+    >
+      <span className="truncate text-xs font-medium text-foreground group-hover:text-primary">
+        {product.name}
+      </span>
+      <span className="ml-2 text-muted group-hover:text-primary">
+        →
+      </span>
+    </Link>
+  ))}
+</div>
                   </div>
                 ))
               )}

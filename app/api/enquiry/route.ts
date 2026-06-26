@@ -164,6 +164,19 @@ export async function POST(req: Request) {
       message,
     } = body;
 
+    const trimmedMessage =
+      typeof message === 'string' ? message.trim() : '';
+
+    if (!trimmedMessage) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: 'Your message / requirements cannot be empty.',
+        },
+        { status: 400 }
+      );
+    }
+
     const enquiry = await prisma.enquiry.create({
       data: {
         fullName,
@@ -172,7 +185,7 @@ export async function POST(req: Request) {
         phoneNumber,
         subject,
         productCategory,
-        message,
+        message: trimmedMessage,
       },
     });
 
@@ -211,7 +224,7 @@ export async function POST(req: Request) {
       <div style="margin-top:20px;padding:20px;background:#f8fafc;border-radius:12px;">
         <h3>Message</h3>
 
-        <p>${message}</p>
+        <p>${trimmedMessage}</p>
       </div>
     </div>
 

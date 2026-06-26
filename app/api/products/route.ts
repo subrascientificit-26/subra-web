@@ -10,6 +10,8 @@ import {
   savePrimaryProductImage,
   saveUploadedImages,
 } from '@/lib/productImages';
+import { parseProductDocumentsFromFormData } from '@/lib/productDocuments';
+import { parsePackSizeFromFormData } from '@/lib/productPackSizes';
 
 const documentTypes = ['COA', 'SDS', 'OTHER'] as const;
 
@@ -124,6 +126,7 @@ export async function POST(req: Request) {
     let stock;
     let subCategoryId;
     let isInStock;
+    let isArGrade;
     let isBestSeller;
     let isFeatured;
     let isFavorite;
@@ -131,13 +134,16 @@ export async function POST(req: Request) {
     let documents;
     let applications;
     let safetyInfo;
+    let packSizes: ReturnType<typeof parsePackSizeFromFormData> = [];
 
     let imagePaths: string[] = [];
     let primaryImageFile: FormDataEntryValue | null = null;
     let galleryImageFiles: FormDataEntryValue[] = [];
+    let multipartFormData: FormData | null = null;
 
     if (contentType.includes('multipart/form-data')) {
       const formData = await req.formData();
+      multipartFormData = formData;
 
       name = formData.get('name')?.toString();
       shortDescription = formData.get('shortDescription')?.toString();
@@ -149,6 +155,7 @@ export async function POST(req: Request) {
       stock = formData.get('stock')?.toString();
       subCategoryId = formData.get('subCategoryId')?.toString();
       isInStock = formData.get('inStock')?.toString() ?? formData.get('isInStock')?.toString();
+      isArGrade = formData.get('arGrade')?.toString() ?? formData.get('isArGrade')?.toString();
       isBestSeller = formData.get('isBestSeller')?.toString() ?? formData.get('bestSeller')?.toString();
       isFeatured = formData.get('isFeatured')?.toString();
       isFavorite = formData.get('isFavorite')?.toString();
@@ -158,12 +165,10 @@ export async function POST(req: Request) {
       const specs = formData.get('specifications')?.toString();
       specifications = specs ? JSON.parse(specs) : [];
 
-      const docs = formData.get('documents')?.toString();
-      documents = docs ? JSON.parse(docs) : [];
-
       primaryImageFile = formData.get('primaryImage');
       galleryImageFiles = formData.getAll('galleryImages');
       imagePaths = await saveUploadedImages(formData.getAll('images'));
+      documents = await parseProductDocumentsFromFormData(formData);
     } else {
       const body = await req.json();
 
@@ -213,10 +218,14 @@ export async function POST(req: Request) {
     const parsedPrice = sanitizeNumber(price) ?? 0;
     const parsedStock = sanitizeNumber(stock) ?? 0;
 
+    if (multipartFormData) {
+      packSizes = parsePackSizeFromFormData(multipartFormData, parsedPrice);
+    }
+
     const sanitizedSpecifications = sanitizeSpecifications(specifications);
-    const sanitizedDocuments = sanitizeDocuments(documents).filter(
-      (doc) => doc.name && doc.fileUrl
-    );
+    const sanitizedDocuments = contentType.includes('multipart/form-data')
+      ? documents
+      : sanitizeDocuments(documents).filter((doc) => doc.name && doc.fileUrl);
 
     const slug = await generateUniqueSlug(name.trim());
 
@@ -233,6 +242,7 @@ export async function POST(req: Request) {
         stock: parsedStock,
         subCategoryId: parsedCategoryId,
         isInStock: parseBoolean(isInStock, true),
+        isArGrade: parseBoolean(isArGrade, false),
         isBestSeller: parseBoolean(isBestSeller, false),
         isFeatured: parseBoolean(isFeatured, false),
         isFavorite: parseBoolean(isFavorite, false),
@@ -241,6 +251,9 @@ export async function POST(req: Request) {
           : undefined,
         documents: sanitizedDocuments.length
           ? { create: sanitizedDocuments }
+          : undefined,
+        packSizes: packSizes.length
+          ? { create: packSizes }
           : undefined,
         images: imagePaths.length
           ? {
@@ -338,8 +351,7 @@ export async function PUT(req: Request) {
       const specs = formData.get('specifications')?.toString();
       specifications = specs ? JSON.parse(specs) : [];
 
-      const docs = formData.get('documents')?.toString();
-      documents = docs ? JSON.parse(docs) : [];
+      documents = await parseProductDocumentsFromFormData(formData);
 
       imagePaths = await saveUploadedImages(formData.getAll('images'));
     } else {
@@ -416,7 +428,9 @@ export async function PUT(req: Request) {
       );
     }
 
-    const sanitizedDocuments = sanitizeDocuments(documents);
+    const sanitizedDocuments = contentType.includes('multipart/form-data')
+      ? documents
+      : sanitizeDocuments(documents);
 
     if (sanitizedDocuments.some((doc) => !doc.name || !doc.fileUrl)) {
       return NextResponse.json(
@@ -551,6 +565,8 @@ export async function DELETE(req: Request) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
+
+export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {

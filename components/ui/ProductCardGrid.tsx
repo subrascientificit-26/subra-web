@@ -6,7 +6,7 @@ import type { FormattedProduct } from "@/lib/products";
 interface ProductCardGridProps {
   products: FormattedProduct[];
   viewMode?: "grid" | "list";
-  onFavoriteToggle?: () => void | Promise<void>;
+  onFavoriteToggle?: (productId: string, isFavorite: boolean) => void | Promise<void>;
   className?: string;
 }
 
@@ -28,7 +28,9 @@ export default function ProductCardGrid({
         <ProductCard
           key={product.id}
           {...product}
-          onFavoriteToggle={onFavoriteToggle}
+          onFavoriteToggle={(isFavorite) =>
+            onFavoriteToggle?.(product.id, isFavorite)
+          }
         />
       ))}
     </div>

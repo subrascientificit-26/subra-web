@@ -1,7 +1,7 @@
 export { default as SearchInput } from "./SearchInput";
 export { default as Select } from "./Select";
 export { default as Pagination } from "./Pagination";
-export { default as ViewToggle } from "./ViewToggle";
+// export { default as ViewToggle } from "./ViewToggle";
 export { default as PageHero } from "./PageHero";
 export { default as CategorySidebar } from "./CategorySidebar";
 export type { CategoryGroup } from "./CategorySidebar";

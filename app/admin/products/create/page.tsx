@@ -18,6 +18,7 @@ import {
   getGalleryImagesFromList,
   getPrimaryImageFromList,
 } from "@/lib/productImageUtils";
+import { normalizeDocumentType } from "@/lib/productDocumentTypes";
 import {
   ADMIN_FORM_CARD_CLASS,
   ADMIN_FORM_INPUT_CLASS,
@@ -176,10 +177,11 @@ export default function ProductFormPage() {
             }))
           );
           setDocuments(
-            (product.documents || []).map((doc: { name?: string; label?: string; fileUrl?: string }) => ({
+            (product.documents || []).map((doc: { name?: string; label?: string; fileUrl?: string; type?: string }) => ({
               label: doc.name || doc.label || "",
               name: doc.name || doc.label || "Document",
               fileUrl: doc.fileUrl,
+              type: normalizeDocumentType(doc.type, doc.name || doc.label || ""),
             }))
           );
 
@@ -197,10 +199,25 @@ export default function ProductFormPage() {
           setSingleImageFile(null);
 
           const firstPackSize = product.packSizes?.[0];
-          setPackSize(firstPackSize?.size || "");
+          if (firstPackSize?.size) {
+            const knownUnits = ["mg", "g", "kg", "ml", "L"];
+            const parts = firstPackSize.size.trim().split(/\s+/);
+            const lastPart = parts[parts.length - 1];
+
+            if (knownUnits.includes(lastPart)) {
+              setUnits(lastPart);
+              setPackSize(parts.slice(0, -1).join(" "));
+            } else {
+              setPackSize(firstPackSize.size);
+              setUnits("");
+            }
+          } else {
+            setPackSize("");
+            setUnits("");
+          }
+
           setQuantity(firstPackSize ? String(firstPackSize.stock ?? "") : "");
-          setUnits("");
-          setArGrade(false);
+          setArGrade(Boolean(product.isArGrade));
           setInStock(product.isInStock !== false);
           setBestSeller(product.isBestSeller || false);
         }
@@ -301,6 +318,19 @@ export default function ProductFormPage() {
         )
       );
 
+      formData.append(
+        "documents",
+        JSON.stringify(
+          documents.map((doc) => ({
+            name: doc.label || doc.name || "Document",
+            fileUrl: doc.fileUrl || "",
+            type:
+              doc.type ||
+              normalizeDocumentType(undefined, doc.label || doc.name || ""),
+          }))
+        )
+      );
+
       if (singleImageFile) {
         formData.append("primaryImage", singleImageFile);
       }
@@ -358,9 +388,15 @@ export default function ProductFormPage() {
       showError("Please pick a documentation file asset layout.");
       return;
     }
+    const label = newDocLabel.trim();
     setDocuments([
       ...documents,
-      { label: newDocLabel.trim(), file: newDocFile, name: newDocFile.name },
+      {
+        label,
+        file: newDocFile,
+        name: newDocFile.name,
+        type: normalizeDocumentType(undefined, label),
+      },
     ]);
     setNewDocLabel("");
     setNewDocFile(null);
@@ -468,7 +504,7 @@ export default function ProductFormPage() {
                 ? "Processing..."
                 : isCreate
                   ? "Create Product"
-                  : "Commit Changes"}
+                  : "Update Product"}
             </button>
           )}
         </div>
@@ -548,6 +584,42 @@ export default function ProductFormPage() {
                     onChange={(e) => setDescription(e.target.value)}
                     className={textareaClass}
                     placeholder="Enter Product Description"
+                  />
+                </div>
+
+                <div>
+                  <label className={labelClass}>Short Description</label>
+                  <textarea
+                    disabled={disabled}
+                    rows={2}
+                    value={shortDescription}
+                    onChange={(e) => setShortDescription(e.target.value)}
+                    className={textareaClass}
+                    placeholder="Brief summary shown on the product page"
+                  />
+                </div>
+
+                <div>
+                  <label className={labelClass}>Applications</label>
+                  <textarea
+                    disabled={disabled}
+                    rows={4}
+                    value={applications}
+                    onChange={(e) => setApplications(e.target.value)}
+                    className={textareaClass}
+                    placeholder="Describe product applications"
+                  />
+                </div>
+
+                <div>
+                  <label className={labelClass}>Safety Information</label>
+                  <textarea
+                    disabled={disabled}
+                    rows={4}
+                    value={safetyInfo}
+                    onChange={(e) => setSafetyInfo(e.target.value)}
+                    className={textareaClass}
+                    placeholder="Enter safety handling and storage information"
                   />
                 </div>
               </div>

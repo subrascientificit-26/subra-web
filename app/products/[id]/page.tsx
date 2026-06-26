@@ -134,6 +134,9 @@ export default async function ProductDetailPage({
     subCategory:
       product.subCategory?.name ?? "",
 
+    isArGrade: Boolean(product.isArGrade),
+    isInStock: Boolean(product.isInStock),
+    isBestSeller: Boolean(product.isBestSeller),
     isFavorite: Boolean(product.isFavorite),
 
     gallery: product.images.map(

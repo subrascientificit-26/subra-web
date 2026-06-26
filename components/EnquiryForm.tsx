@@ -1,34 +1,85 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { Mail, FileUp, Send, RotateCcw } from 'lucide-react';
 import { RequiredMark } from '@/components/ui/FieldLabel';
+import LoadingState from '@/components/ui/LoadingState';
 import { ROUTES } from '@/lib/routes';
-
+import {
+  getEnquiryFormDefaults,
+  hasEnquiryProductPrefill,
+  parseEnquiryPrefillFromSearchParams,
+} from '@/lib/enquiry';
 interface ProductOption {
   id: number;
   name: string;
 }
 
 export default function EnquiryForm() {
+  return (
+    <Suspense fallback={<LoadingState message="Loading enquiry form..." />}>
+      <EnquiryFormContent />
+    </Suspense>
+  );
+}
+
+function EnquiryFormContent() {
+  const searchParams = useSearchParams();
   const productFieldRef = useRef<HTMLDivElement>(null);
+  const appliedPrefillKeyRef = useRef<string | null>(null);
   const [products, setProducts] = useState<ProductOption[]>([]);
   const [showProductResults, setShowProductResults] = useState(false);
-  const [formData, setFormData] = useState({
-    fullName: '',
-    companyName: '',
-    email: '',
-    phoneNumber: '',
-    subject: '',
-    productCategory: '',
-    message: '',
-  });
+  const [formData, setFormData] = useState(() =>
+    getEnquiryFormDefaults(searchParams)
+  );
 
   const [fileName, setFileName] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
+
+  const applyProductPrefill = (prev: typeof formData) => {
+    const prefill = parseEnquiryPrefillFromSearchParams(searchParams);
+    if (!hasEnquiryProductPrefill(prefill)) return prev;
+
+    return {
+      ...prev,
+      subject: prefill.subject || prev.subject || 'product-inquiry',
+      productCategory: prefill.productName || prev.productCategory,
+    };
+  };
+
+  useLayoutEffect(() => {
+    const prefillKey = searchParams.toString();
+    if (prefillKey === appliedPrefillKeyRef.current) return;
+    appliedPrefillKeyRef.current = prefillKey;
+
+    setFormData((prev) => applyProductPrefill(prev));
+  }, [searchParams]);
+
+  useEffect(() => {
+    fetch('/api/auth/me', { credentials: 'include' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data?.user) return;
+
+        setFormData((prev) => ({
+          ...prev,
+          fullName: prev.fullName || data.user.name || '',
+          email: prev.email || data.user.email || '',
+        }));
+      })
+      .catch(() => {});
+  }, []);
 
   useEffect(() => {
     fetch('/api/products')
@@ -92,6 +143,12 @@ export default function EnquiryForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    const trimmedMessage = formData.message.trim();
+    if (!trimmedMessage) {
+      setErrorMessage('Please enter your message / requirements.');
+      return;
+    }
+
     try {
       setIsSubmitting(true);
 
@@ -106,7 +163,10 @@ export default function EnquiryForm() {
           'Content-Type': 'application/json',
         },
 
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          message: trimmedMessage,
+        }),
       });
 
       const data = await response.json();
@@ -121,15 +181,17 @@ export default function EnquiryForm() {
 
       setSuccessMessage(data.message);
 
-      setFormData({
-        fullName: '',
-        companyName: '',
-        email: '',
-        phoneNumber: '',
-        subject: '',
-        productCategory: '',
-        message: '',
-      });
+      setFormData((prev) =>
+        applyProductPrefill({
+          fullName: '',
+          companyName: '',
+          email: '',
+          phoneNumber: '',
+          subject: '',
+          productCategory: '',
+          message: '',
+        })
+      );
 
       setFileName(null);
     } catch (error) {
@@ -142,21 +204,23 @@ export default function EnquiryForm() {
   };
 
   const handleReset = () => {
-    setFormData({
-      fullName: '',
-      companyName: '',
-      email: '',
-      phoneNumber: '',
-      subject: '',
-      productCategory: '',
-      message: '',
-    });
+    setFormData((prev) =>
+      applyProductPrefill({
+        fullName: '',
+        companyName: '',
+        email: '',
+        phoneNumber: '',
+        subject: '',
+        productCategory: '',
+        message: '',
+      })
+    );
 
     setFileName(null);
 
     setSuccessMessage('');
 
-    setErrorMessage('');
+    setErrorMessage('');  
   };
 
   const inputClass =
@@ -295,7 +359,7 @@ export default function EnquiryForm() {
               name="subject"
               value={formData.subject}
               onChange={handleInputChange}
-              required
+              // required
               className={inputClass}
             >
               <option value="">
@@ -329,7 +393,7 @@ export default function EnquiryForm() {
           {/* Product */}
           <div ref={productFieldRef} className="relative">
             <label className={labelClass}>
-              Product / Category
+              Product
             </label>
 
             <input

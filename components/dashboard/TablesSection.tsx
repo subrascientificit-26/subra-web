@@ -58,7 +58,7 @@ export default function TablesSection() {
 
   return (
     <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 mt-4">
-      <div className="bg-surface border border-border rounded-xl p-4 xl:col-span-2">
+      <div className="bg-surface border border-border rounded-xl p-4">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-semibold text-foreground">Recent Enquiries</h2>
           <Link href={ROUTES.admin.enquiry} className="text-xs text-primary hover:underline">
@@ -76,9 +76,9 @@ export default function TablesSection() {
                 className="rounded-xl border border-border bg-surface-elevated px-4 py-3 transition hover:border-primary/40"
               >
                 <div className="flex gap-3">
-                  <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border border-primary/20 bg-primary/10">
+                  {/* <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border border-primary/20 bg-primary/10">
                     <MessageSquareText size={18} className="text-primary" />
-                  </div>
+                  </div> */}
 
                   <div className="min-w-0 flex-1">
                     <div className="mb-1 flex items-start justify-between gap-2">
@@ -106,7 +106,7 @@ export default function TablesSection() {
         )}
       </div>
 
-      <div className="bg-surface border border-border rounded-xl p-4 xl:col-span-2">
+      <div className="bg-surface border border-border rounded-xl p-4">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-semibold text-foreground">Product Details</h2>
           <Link href={ROUTES.admin.products} className="text-xs text-primary hover:underline">
@@ -121,7 +121,7 @@ export default function TablesSection() {
             {productRows.map((row) => (
               <div
                 key={row.label}
-                className="flex flex-col items-center justify-center rounded-lg bg-surface-elevated px-4 py-3 text-center"
+className="flex flex-col items-center justify-center rounded-lg border border-border bg-surface-elevated px-4 py-3 text-center shadow-sm transition hover:border-primary/40"
               >
                 <span className="text-sm text-muted">{row.label}</span>
                 <span className="text-lg font-bold text-foreground">{row.value}</span>

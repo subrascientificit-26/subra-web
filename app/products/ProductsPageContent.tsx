@@ -49,7 +49,7 @@ export default function ProductsPageContent() {
   const [categoryMap, setCategoryMap] = useState<Record<string, string>>({});
   const [subCategoryRecords, setSubCategoryRecords] = useState<SubCategoryRecord[]>([]);
   const [loading, setLoading] = useState(true);
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  // const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [sortBy, setSortBy] = useState<SortOption>('relevance');
   const [currentPage, setCurrentPage] = useState(1);
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -61,7 +61,7 @@ export default function ProductsPageContent() {
     if (showLoader) setLoading(true);
 
     try {
-      const res = await fetch('/api/products');
+      const res = await fetch('/api/products', { cache: 'no-store' });
       const data = await res.json();
 
       if (!res.ok) {
@@ -91,7 +91,7 @@ export default function ProductsPageContent() {
         });
         setCategoryMap(map);
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   useEffect(() => {
@@ -101,7 +101,7 @@ export default function ProductsPageContent() {
         if (!Array.isArray(data)) return;
         setSubCategoryRecords(data);
       })
-      .catch(() => {});
+      .catch(() => { });
   }, []);
 
   useEffect(() => {
@@ -193,7 +193,7 @@ export default function ProductsPageContent() {
             </div>
 
             <div
-              className={`${sidebarOpen ? 'block' : 'hidden'} lg:block`}
+              className={`${sidebarOpen ? 'block' : 'hidden'} lg:block lg:sticky lg:top-24 lg:self-start`}
             >
               <CategorySidebar
                 categoryGroups={categoryGroups}
@@ -214,21 +214,32 @@ export default function ProductsPageContent() {
                 ]}
               />
 
-              <SearchInput
-                value={searchTerm}
-                onChange={setSearchTerm}
-                placeholder="Search by product name or CAS No..."
-                className="mb-5"
-              />
+              <div className="mb-5 flex items-center gap-4">
+                {/* Showing */}
+                <p className="shrink-0 text-sm text-gray-400">
+                  Showing {sortedProducts.length} result
+                  {sortedProducts.length !== 1 ? "s" : ""}
+                </p>
 
-              <ListingToolbar
-                sortBy={sortBy}
-                onSortChange={(value) => setSortBy(value as SortOption)}
-                sortOptions={SORT_OPTIONS}
-                viewMode={viewMode}
-                onViewModeChange={setViewMode}
-                resultCount={sortedProducts.length}
-              />
+                {/* Search */}
+                <div className="flex-1">
+                  <SearchInput
+                    value={searchTerm}
+                    onChange={setSearchTerm}
+                    placeholder="Search by product name or CAS No..."
+                  />
+                </div>
+
+                {/* Relevance */}
+                <ListingToolbar
+                  sortBy={sortBy}
+                  onSortChange={(value) => setSortBy(value as SortOption)}
+                  sortOptions={SORT_OPTIONS}
+                  resultCount={undefined}
+                  viewMode="grid"
+                  onViewModeChange={() => { }}
+                />
+              </div>
 
               {paginatedProducts.length === 0 ? (
                 <EmptyState
@@ -238,9 +249,15 @@ export default function ProductsPageContent() {
               ) : (
                 <ProductCardGrid
                   products={paginatedProducts}
-                  viewMode={viewMode}
-                  onFavoriteToggle={async () => {
-                    await loadProducts();
+                  viewMode="grid"
+                  onFavoriteToggle={(productId, isFavorite) => {
+                    setProducts((current) =>
+                      current.map((product) =>
+                        product.id === productId
+                          ? { ...product, isFavorite }
+                          : product
+                      )
+                    );
                   }}
                 />
               )}

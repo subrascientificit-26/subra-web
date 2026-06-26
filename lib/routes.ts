@@ -88,3 +88,47 @@ export function buildSearchUrl(query: string, scope = "all") {
   const qs = params.toString();
   return qs ? `${ROUTES.search}?${qs}` : ROUTES.search;
 }
+
+export interface EnquiryUrlParams {
+  productId?: string | number;
+  productName?: string;
+  casNo?: string;
+  molecularFormula?: string;
+  molecularWeight?: string | number;
+  category?: string;
+  subCategory?: string;
+  quantity?: string | number;
+  packSize?: string;
+  price?: string | number;
+  subject?: string;
+}
+
+export function buildEnquiryUrl(params?: EnquiryUrlParams) {
+  if (!params) return ROUTES.enquiry;
+
+  const search = new URLSearchParams();
+
+  const entries: Array<[keyof EnquiryUrlParams, string | number | undefined]> = [
+    ["productId", params.productId],
+    ["productName", params.productName],
+    ["casNo", params.casNo],
+    ["molecularFormula", params.molecularFormula],
+    ["molecularWeight", params.molecularWeight],
+    ["category", params.category],
+    ["subCategory", params.subCategory],
+    ["quantity", params.quantity],
+    ["packSize", params.packSize],
+    ["price", params.price],
+    ["subject", params.subject],
+  ];
+
+  for (const [key, value] of entries) {
+    const text = value === undefined || value === null ? "" : String(value).trim();
+    if (text) {
+      search.set(key, text);
+    }
+  }
+
+  const qs = search.toString();
+  return qs ? `${ROUTES.enquiry}?${qs}` : ROUTES.enquiry;
+}

@@ -1,14 +1,16 @@
 'use client';
 
 import { Suspense, useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
 import ApplicationSidebar from '@/components/ApplicationSidebar';
 import ApplicationCard from '@/components/ApplicationCard';
-import { LoadingState, PageHero } from '@/components/ui';
+import {
+  LoadingState,
+  PageHero,
+  Pagination,
+} from '@/components/ui';
 import { ROUTES } from '@/lib/routes';
 
 import {
@@ -31,6 +33,8 @@ interface Category {
   image: string | null;
 }
 
+const ITEMS_PER_PAGE = 12;
+
 const icons = [
   Beaker,
   FlaskConical,
@@ -47,6 +51,7 @@ const icons = [
 function ApplicationsContent() {
   const [applications, setApplications] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
     fetch('/api/category')
@@ -57,6 +62,26 @@ function ApplicationsContent() {
       })
       .catch(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [applications]);
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(applications.length / ITEMS_PER_PAGE)
+  );
+
+  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+
+  const paginatedApplications = useMemo(
+    () =>
+      applications.slice(
+        startIndex,
+        startIndex + ITEMS_PER_PAGE
+      ),
+    [applications, startIndex]
+  );
 
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
@@ -88,21 +113,35 @@ function ApplicationsContent() {
                   No application categories found.
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 2xl:grid-cols-6 gap-4">
-                  {applications.map((app, index) => {
-                    const IconComponent = icons[index % icons.length];
-                    return (
-                      <ApplicationCard
-                        key={app.id}
-                        icon={IconComponent}
-                        title={app.name}
-                        description={app.description}
-                        image={app.image || '/noimage.jpg'}
-                        link={ROUTES.productsByCategory(app.id)}
-                      />
-                    );
-                  })}
-                </div>
+                <>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 2xl:grid-cols-6 gap-4">
+                    {paginatedApplications.map((app, index) => {
+                      const globalIndex = startIndex + index;
+                      const IconComponent =
+                        icons[globalIndex % icons.length];
+
+                      return (
+                        <ApplicationCard
+                          key={app.id}
+                          icon={IconComponent}
+                          title={app.name}
+                          description={app.description}
+                          image={app.image || '/noimage.jpg'}
+                          link={ROUTES.productsByCategory(app.id)}
+                        />
+                      );
+                    })}
+                  </div>
+
+                  <Pagination
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    totalItems={applications.length}
+                    itemsPerPage={ITEMS_PER_PAGE}
+                    onPageChange={setCurrentPage}
+                    className="mt-8 mb-8"
+                  />
+                </>
               )}
             </div>
           </div>
@@ -116,7 +155,9 @@ function ApplicationsContent() {
 
 export default function ApplicationsPage() {
   return (
-    <Suspense fallback={<LoadingState message="Loading..." fullScreen />}>
+    <Suspense
+      fallback={<LoadingState message="Loading..." fullScreen />}
+    >
       <ApplicationsContent />
     </Suspense>
   );

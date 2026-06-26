@@ -16,7 +16,8 @@ interface ProductCardProps {
   image: string;
   category?: string;
   subCategory?: string;
-  onFavoriteToggle?: () => void;
+  isFavorite?: boolean;
+  onFavoriteToggle?: () => void | Promise<void>;
 }
 
 export default function ProductCard({
@@ -30,12 +31,20 @@ export default function ProductCard({
   image,
   category,
   subCategory,
+  isFavorite: isFavoriteProp = false,
+  onFavoriteToggle,
 }: ProductCardProps) {
   const [imageSrc, setImageSrc] = useState(image || DEFAULT_PRODUCT_IMAGE);
+  const [isFavorite, setIsFavorite] = useState(isFavoriteProp);
+  const [favoriteLoading, setFavoriteLoading] = useState(false);
 
   useEffect(() => {
     setImageSrc(image || DEFAULT_PRODUCT_IMAGE);
   }, [image]);
+
+  useEffect(() => {
+    setIsFavorite(isFavoriteProp);
+  }, [isFavoriteProp]);
 
   const handleImageError = () => {
     setImageSrc((current) =>
