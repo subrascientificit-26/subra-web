@@ -113,13 +113,13 @@ export default function Navbar() {
             <ThemeToggle />
             <ProfileDropdown />
 
-            <Link
+            {/* <Link
               href={ROUTES.orders}
               className="flex flex-col items-center hover:text-blue-400 transition"
             >
               <ShoppingCart size={18} />
               <span className="text-[10px] lg:text-xs">My Orders</span>
-            </Link>
+            </Link> */}
           </div>
 
           <div className="md:hidden flex items-center gap-3">

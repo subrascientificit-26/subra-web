@@ -26,9 +26,13 @@ export default function ApplicationSidebar({
 }: ApplicationSidebarProps) {
   const [activeCategoryId, setActiveCategoryId] = useState<number | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [categories, setCategories] = useState<Category[]>(externalCategories ?? []);
+  const [categories, setCategories] = useState<Category[]>(
+    externalCategories ?? [],
+  );
   const [subCategories, setSubCategories] = useState<SubCategory[]>([]);
-  const [expandedCategories, setExpandedCategories] = useState<Set<number>>(new Set());
+  const [expandedCategories, setExpandedCategories] = useState<Set<number>>(
+    new Set(),
+  );
 
   useEffect(() => {
     if (externalCategories) {
@@ -72,7 +76,9 @@ export default function ApplicationSidebar({
   };
 
   return (
-    <aside className={`w-full flex-shrink-0 md:w-64 lg:w-72 ${STICKY_SIDEBAR_CLASS}`}>
+    <aside
+      className={`w-full flex-shrink-0 md:w-64 lg:w-72 ${STICKY_SIDEBAR_CLASS}`}
+    >
       <div className="overflow-hidden rounded-xl border border-border bg-surface">
         <div className="border-b border-border px-4 py-4">
           <h3 className="text-sm font-bold uppercase text-primary lg:text-base">
@@ -83,7 +89,9 @@ export default function ApplicationSidebar({
         {isAdmin && (
           <>
             <div className="border-b border-border px-4 py-3">
-              <h3 className="text-xs font-bold uppercase text-danger">Admin Panel</h3>
+              <h3 className="text-xs font-bold uppercase text-danger">
+                Admin Panel
+              </h3>
             </div>
             <Link
               href={ROUTES.admin.categories}
@@ -94,7 +102,7 @@ export default function ApplicationSidebar({
           </>
         )}
 
-        <div className="max-h-[50vh] overflow-y-auto lg:max-h-none lg:overflow-visible">
+        <div className="max-h-[450px] overflow-y-auto custom-scrollbar">
           <Link
             href={ROUTES.applications}
             onClick={() => setActiveCategoryId(null)}
@@ -109,7 +117,9 @@ export default function ApplicationSidebar({
 
           {categories.map((category) => {
             const isActive = activeCategoryId === category.id;
-            const subs = subCategories.filter((sub) => sub.categoryId === category.id);
+            const subs = subCategories.filter(
+              (sub) => sub.categoryId === category.id,
+            );
             const isExpanded = expandedCategories.has(category.id);
 
             return (
@@ -122,7 +132,11 @@ export default function ApplicationSidebar({
                       className="flex-shrink-0 p-3 text-muted transition hover:text-foreground"
                       aria-label={isExpanded ? "Collapse" : "Expand"}
                     >
-                      {isExpanded ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+                      {isExpanded ? (
+                        <ChevronDown size={16} />
+                      ) : (
+                        <ChevronRight size={16} />
+                      )}
                     </button>
                   ) : (
                     <span className="w-10 flex-shrink-0" />
