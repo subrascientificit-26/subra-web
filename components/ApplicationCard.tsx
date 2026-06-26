@@ -19,7 +19,7 @@ export default function ApplicationCard({
 }: ApplicationCardProps) {
   return (
     <div className="group relative overflow-hidden rounded-xl border border-border bg-surface transition-all duration-300 hover:border-primary/50 hover:shadow-lg">
-      <div className="relative h-40 overflow-hidden bg-surface-elevated sm:h-40">
+      <div className="relative h-40 overflow-hidden bg-surface-elevated sm:h-30">
         <Image
           src={image}
           alt={title}
@@ -29,8 +29,8 @@ export default function ApplicationCard({
 
         <div className="absolute inset-0 bg-black/40 transition-colors duration-300 group-hover:bg-black/30" />
 
-        <div className="absolute bottom-0 left-4 flex h-12 w-12 items-center justify-center rounded-full border border-primary/30 bg-primary/80 backdrop-blur-sm sm:h-14 sm:w-14">
-          <Icon size={24} className="text-white" />
+        <div className="absolute bottom-0 left-2 bottom-2 flex h-6 w-6 items-center justify-center rounded-full border border-primary/30 bg-primary/80 backdrop-blur-sm sm:h-7 sm:w-7">
+          <Icon size={16} className="text-white" />
         </div>
       </div>
 
@@ -39,9 +39,9 @@ export default function ApplicationCard({
           {title}
         </h3>
 
-        <p className="mb-1 line-clamp-2 h-10 text-xs leading-5 text-muted sm:text-sm">
+        {/* <p className="mb-1 line-clamp-2 h-10 text-xs leading-5 text-muted sm:text-sm">
           {description}
-        </p>
+        </p> */}
 
         <Link
           href={link}

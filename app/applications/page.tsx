@@ -64,8 +64,8 @@ function ApplicationsContent() {
 
       <div className="flex-grow">
         <div className="max-w-[1650px] mx-auto px-3 sm:px-5 lg:px-6 py-4">
-          <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6 items-start">
-            <div>
+          <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6">
+            <div className="sticky top-24 self-start">
               <ApplicationSidebar categories={applications} />
             </div>
 
@@ -88,7 +88,7 @@ function ApplicationsContent() {
                   No application categories found.
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 2xl:grid-cols-6 gap-4">
                   {applications.map((app, index) => {
                     const IconComponent = icons[index % icons.length];
                     return (

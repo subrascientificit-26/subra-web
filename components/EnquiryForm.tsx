@@ -160,8 +160,7 @@ export default function EnquiryForm() {
   };
 
   const inputClass =
-    'w-full px-4 py-2.5 rounded-xl bg-surface-elevated border border-border text-foreground placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition';
-
+  'w-full px-4 py-2.5 rounded-xl bg-surface-elevated border border-border text-foreground placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition invalid:border-border';
   const labelClass = 'block text-sm font-medium text-foreground mb-2';
 
   return (

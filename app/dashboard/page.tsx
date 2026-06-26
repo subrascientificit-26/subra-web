@@ -167,7 +167,7 @@ export default function UserDashboard() {
             </div>
           </div>
 
-          <div className="bg-slate-700 rounded-lg p-6 border-l-4 border-green-600">
+          {/* <div className="bg-slate-700 rounded-lg p-6 border-l-4 border-green-600">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-slate-300 text-sm">Pending Orders</p>
@@ -177,7 +177,7 @@ export default function UserDashboard() {
               </div>
               <FaClock className="w-10 h-10 text-green-400" />
             </div>
-          </div>
+          </div> */}
 
           <div className="bg-slate-700 rounded-lg p-6 border-l-4 border-purple-600">
             <div className="flex items-center justify-between">
@@ -195,7 +195,7 @@ export default function UserDashboard() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="bg-slate-700 rounded-lg p-6">
             <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
               <FaBox className="text-blue-400" /> My Orders
@@ -207,7 +207,7 @@ export default function UserDashboard() {
             >
               View Orders
             </Link>
-          </div>
+          </div> */}
 
           <div className="bg-slate-700 rounded-lg p-6">
             <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">

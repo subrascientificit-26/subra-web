@@ -45,7 +45,7 @@ export default function Footer() {
 
           <div>
             <h4 className="font-semibold text-foreground mb-3 text-sm">Customer Service</h4>
-            <ul className="grid grid-cols-2 gap-x-3 gap-y-2 text-xs sm:text-sm">
+            <ul className="flex flex-col gap-y-2 text-xs sm:text-sm">
               {serviceLinks.length > 0 ? (
                 serviceLinks.map((link) => (
                   <li key={link.id}>

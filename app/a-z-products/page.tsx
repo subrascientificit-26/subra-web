@@ -1,13 +1,13 @@
-'use client';
+"use client";
 
-import { Suspense, useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
-import { Package, Mail } from 'lucide-react';
+import { Suspense, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { Package, Mail } from "lucide-react";
 
-import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
-import { LoadingState, PageHero, SearchInput } from '@/components/ui';
-import { NAV_LINKS, ROUTES } from '@/lib/routes';
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { LoadingState, PageHero, SearchInput } from "@/components/ui";
+import { NAV_LINKS, ROUTES } from "@/lib/routes";
 
 interface Product {
   id: number;
@@ -17,17 +17,49 @@ interface Product {
 
 function AZProductsContent() {
   const [products, setProducts] = useState<Product[]>([]);
-  const [selectedLetter, setSelectedLetter] = useState<string | null>('A');
-  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedLetter, setSelectedLetter] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
   const [loading, setLoading] = useState(true);
 
+  const availableLetters = useMemo(() => {
+  return new Set(
+    products.map((product) =>
+      (product.name ?? "").charAt(0).toUpperCase()
+    )
+  );
+}, [products]);
   const alphabet = [
-    'All', 'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K', 'L',
-    'M', 'N', 'O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X', 'Y', 'Z',
+    "All",
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+    "J",
+    "K",
+    "L",
+    "M",
+    "N",
+    "O",
+    "P",
+    "Q",
+    "R",
+    "S",
+    "T",
+    "U",
+    "V",
+    "W",
+    "X",
+    "Y",
+    "Z",
   ];
 
   useEffect(() => {
-    fetch('/api/products')
+    fetch("/api/products")
       .then((res) => res.json())
       .then((data) => setProducts(Array.isArray(data) ? data : []))
       .catch(() => setProducts([]))
@@ -39,14 +71,14 @@ function AZProductsContent() {
 
     if (term) {
       return products.filter((product) =>
-        (product.name ?? '').toLowerCase().includes(term)
+        (product.name ?? "").toLowerCase().includes(term),
       );
     }
 
-    if (selectedLetter && selectedLetter !== 'All') {
+    if (selectedLetter && selectedLetter !== "All") {
       return products.filter(
         (product) =>
-          (product.name ?? '').charAt(0).toUpperCase() === selectedLetter
+          (product.name ?? "").charAt(0).toUpperCase() === selectedLetter,
       );
     }
 
@@ -57,7 +89,7 @@ function AZProductsContent() {
     const groups: Record<string, Product[]> = {};
 
     filteredProducts.forEach((product) => {
-      const letter = product.name?.charAt(0).toUpperCase() || '#';
+      const letter = product.name?.charAt(0).toUpperCase() || "#";
       if (!groups[letter]) groups[letter] = [];
       groups[letter].push(product);
     });
@@ -71,6 +103,33 @@ function AZProductsContent() {
     return <LoadingState message="Loading products..." fullScreen />;
   }
 
+  {alphabet.map((letter) => {
+  const isAll = letter === "All";
+  const hasProducts = isAll || availableLetters.has(letter);
+
+  return (
+    <button
+      key={letter}
+      type="button"
+      disabled={!hasProducts}
+      onClick={() => {
+        if (!hasProducts) return;
+
+        setSearchTerm("");
+        setSelectedLetter(isAll ? null : letter);
+      }}
+      className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition ${
+        (isAll && !selectedLetter) || selectedLetter === letter
+          ? "bg-primary text-white shadow"
+          : hasProducts
+            ? "text-muted hover:bg-surface hover:text-foreground"
+            : "cursor-not-allowed opacity-40 text-muted"
+      }`}
+    >
+      {letter}
+    </button>
+  );
+})}
   return (
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <Navbar />
@@ -81,37 +140,49 @@ function AZProductsContent() {
             title="A-Z Products"
             description="Browse our complete range of chemicals alphabetically."
             breadcrumbs={[
-              { label: 'Home', href: ROUTES.home },
-              { label: 'A-Z Products' },
+              { label: "Home", href: ROUTES.home },
+              { label: "A-Z Products" },
             ]}
           />
 
           <div className="mb-6 overflow-x-auto">
             <div className="flex min-w-max gap-2 rounded-xl border border-border bg-surface-elevated p-2">
-              {alphabet.map((letter) => (
-                <button
-                  key={letter}
-                  type="button"
-                  onClick={() => {
-                    setSearchTerm('');
-                    setSelectedLetter(letter === 'All' ? null : letter);
-                  }}
-                  className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition ${
-                    (letter === 'All' && !selectedLetter) || selectedLetter === letter
-                      ? 'bg-primary text-white shadow'
-                      : 'text-muted hover:bg-surface hover:text-foreground'
-                  }`}
-                >
-                  {letter}
-                </button>
-              ))}
+              {alphabet.map((letter) => {
+  const isAll = letter === "All";
+  const hasProducts = isAll || availableLetters.has(letter);
+
+  return (
+    <button
+      key={letter}
+      type="button"
+      disabled={!hasProducts}
+      onClick={() => {
+        if (!hasProducts) return;
+
+        setSearchTerm("");
+        setSelectedLetter(isAll ? null : letter);
+      }}
+      className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition ${
+        (isAll && !selectedLetter) || selectedLetter === letter
+          ? "bg-primary text-white shadow"
+          : hasProducts
+            ? "text-muted hover:bg-surface hover:text-foreground"
+            : "cursor-not-allowed opacity-40 text-muted"
+      }`}
+    >
+      {letter}
+    </button>
+  );
+})}
             </div>
           </div>
 
           <div className="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-center">
             <p className="text-sm text-muted">
-              Showing{' '}
-              <span className="font-semibold text-foreground">{filteredProducts.length}</span>{' '}
+              Showing{" "}
+              <span className="font-semibold text-foreground">
+                {filteredProducts.length}
+              </span>{" "}
               products
             </p>
 
@@ -140,7 +211,9 @@ function AZProductsContent() {
                     className="overflow-hidden rounded-xl border border-border bg-surface"
                   >
                     <div className="border-b border-border bg-surface-elevated px-5 py-3">
-                      <h2 className="text-xl font-bold text-primary">{letter}</h2>
+                      <h2 className="text-xl font-bold text-primary">
+                        {letter}
+                      </h2>
                     </div>
 
                     <div className="grid gap-3 p-5 md:grid-cols-3">
@@ -153,7 +226,9 @@ function AZProductsContent() {
                           <span className="text-sm text-foreground group-hover:text-primary">
                             {product.name}
                           </span>
-                          <span className="text-muted group-hover:text-primary">→</span>
+                          <span className="text-muted group-hover:text-primary">
+                            →
+                          </span>
                         </Link>
                       ))}
                     </div>
@@ -162,14 +237,16 @@ function AZProductsContent() {
               )}
             </div>
 
-            <div className="space-y-4 rounded-xl border border-border bg-surface p-5">
-              <h3 className="text-lg font-semibold text-foreground">Quick Links</h3>
+            <div className="self-start h-fit space-y-4 rounded-xl border border-border bg-surface p-5">
+              <h3 className="text-lg font-semibold text-foreground">
+                Quick Links
+              </h3>
               <div className="space-y-2">
                 {NAV_LINKS.azSidebar.map((item) => {
                   const Icon =
-                    item.title === 'All Products'
+                    item.title === "All Products"
                       ? Package
-                      : item.title === 'Request Quote'
+                      : item.title === "Request Quote"
                         ? Mail
                         : Package;
 
@@ -187,7 +264,9 @@ function AZProductsContent() {
                           {item.title}
                         </p>
                       </div>
-                      <span className="text-muted group-hover:text-primary">→</span>
+                      <span className="text-muted group-hover:text-primary">
+                        →
+                      </span>
                     </Link>
                   );
                 })}

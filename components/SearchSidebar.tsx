@@ -59,9 +59,9 @@ export default function SearchSidebar() {
           <Users className="text-blue-400" size={24} />
           <h3 className="font-bold">Need Bulk Quantity?</h3>
         </div>
-        <p className="text-sm text-gray-400 mb-4">
+        {/* <p className="text-sm text-gray-400 mb-4">
           Get special pricing for bulk orders.
-        </p>
+        </p> */}
         <button className="w-full bg-slate-800 hover:bg-slate-700 text-white font-semibold py-2 rounded-lg transition border border-gray-700">
           Contact Sales
         </button>

@@ -40,7 +40,7 @@ export default function CustomProductFeatures() {
 
       <div className="mx-auto max-w-[1650px]">
 
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-4 mb-5">
 
           {features.map((feature, index) => {
             const Icon = feature.icon;

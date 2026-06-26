@@ -43,8 +43,7 @@ export default function Hero() {
             <p className="text-sm sm:text-base lg:text-lg text-muted leading-6 sm:leading-7 mb-5">
               Your trusted partner for high-quality specialty
               chemicals, laboratory reagents, instruments and lab
-              consumables. Explore our extensive range of products
-              and place your orders with confidence.
+              consumables.
             </p>
 
             <Link

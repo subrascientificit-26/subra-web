@@ -12,7 +12,7 @@ export const ROUTES = {
   customProducts: "/custom-products",
   azProducts: "/a-z-products",
   enquiry: "/enquiry",
-  orders: "/orders",
+  // orders: "/orders",
 
   login: "/login",
   register: "/register",
@@ -59,8 +59,8 @@ export const NAV_LINKS = {
     ],
     customerService: [
       { label: "My Profile", href: ROUTES.dashboard },
-      { label: "My Orders", href: ROUTES.orders },
-      { label: "Track Order", href: ROUTES.orders },
+      // { label: "My Orders", href: ROUTES.orders },
+      // { label: "Track Order", href: ROUTES.orders },
       { label: "Help & Support", href: ROUTES.enquiry },
       { label: "Terms & Conditions", href: ROUTES.enquiry },
       { label: "Privacy Policy", href: ROUTES.enquiry },
@@ -72,7 +72,7 @@ export const NAV_LINKS = {
     { title: "Custom Products", href: ROUTES.customProducts },
     { title: "A-Z Products", href: ROUTES.azProducts },
     { title: "Enquiry", href: ROUTES.enquiry },
-    { title: "My Orders", href: ROUTES.orders },
+    // { title: "My Orders", href: ROUTES.orders },
   ],
   azSidebar: [
     { title: "All Products", href: ROUTES.products },
