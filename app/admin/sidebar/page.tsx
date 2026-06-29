@@ -241,7 +241,7 @@ export default function AdminSidebarPage() {
       <div className="h-[calc(100vh-145px)] min-h-0 flex flex-col">
         <AdminCrudLayout
           title="Sidebar Management"
-          description="Create navigation links stored in the database and shown on the website."
+          // description="Create navigation links stored in the database and shown on the website."
           compact
           fitViewport
           form={

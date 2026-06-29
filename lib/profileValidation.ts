@@ -8,6 +8,8 @@ import {
   type WidgetCard,
 } from "@/lib/widgetCards";
 import {
+  isCustomSocialIcon,
+  normalizeSocialIcon,
   parseSocialLinks,
   resolveSocialLinks,
   serializeSocialLinks,
@@ -240,6 +242,20 @@ function isValidOptionalUrl(value: string): boolean {
   }
 }
 
+function isValidSocialLinkUrl(value: string): boolean {
+  const trimmed = value.trim();
+  if (!trimmed) return false;
+  if (isValidOptionalUrl(trimmed)) return true;
+  if (/^tel:\+?[\d\s().-]+$/i.test(trimmed)) return true;
+
+  const digits = trimmed.replace(/\D/g, "");
+  if (digits.length >= 7 && digits.length <= 15 && /^\+?[\d\s().-]+$/.test(trimmed)) {
+    return true;
+  }
+
+  return false;
+}
+
 export function validateSocialSettings(
   settings: Record<string, string>
 ): { valid: boolean; errors: FieldErrors } {
@@ -252,12 +268,17 @@ export function validateSocialSettings(
 
     if (!linkValue) {
       errors[`${SETTING_KEYS.socialLinks}.${index}.link`] = `${label} URL is required`;
-    } else if (!isValidOptionalUrl(linkValue)) {
+    } else if (!isValidSocialLinkUrl(linkValue)) {
       errors[`${SETTING_KEYS.socialLinks}.${index}.link`] = `Enter a valid URL for ${label}`;
     }
 
-    const iconValue = link.icon.trim();
-    if (iconValue && !isValidOptionalUrl(iconValue) && !iconValue.startsWith("/")) {
+    const iconValue = normalizeSocialIcon(link.icon);
+    if (
+      iconValue &&
+      isCustomSocialIcon(iconValue) &&
+      !isValidOptionalUrl(iconValue) &&
+      !iconValue.startsWith("/")
+    ) {
       errors[`${SETTING_KEYS.socialLinks}.${index}.icon`] =
         `Enter a valid icon URL for ${label}`;
     }

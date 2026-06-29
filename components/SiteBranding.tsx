@@ -9,6 +9,7 @@ interface SiteBrandingProps {
   taglineClassName?: string;
   logoClassName?: string;
   showLogo?: boolean;
+  showTagline?: boolean;
 }
 
 export default function SiteBranding({
@@ -17,6 +18,7 @@ export default function SiteBranding({
   taglineClassName = "text-[10px] sm:text-xs md:text-sm tracking-wide text-muted",
   logoClassName = "h-10 w-10 object-contain",
   showLogo = true,
+  showTagline = false,
 }: SiteBrandingProps) {
   const { settings } = useSiteSettings();
 
@@ -36,7 +38,7 @@ export default function SiteBranding({
         >
           {settings.siteName}
         </div>
-        {settings.siteTagline ? (
+        {showTagline && settings.siteTagline ? (
           <span className={taglineClassName}>{settings.siteTagline}</span>
         ) : null}
       </div>

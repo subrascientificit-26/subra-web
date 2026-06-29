@@ -61,11 +61,7 @@ export function ToastContainer({ toasts, onClose }: any) {
     <div className="fixed top-6 right-6 z-[9999] space-y-3 pointer-events-none">
       {toasts.map((toast: any) => (
         <div key={toast.id} className="pointer-events-auto">
-          <Toast
-            key={toast.id}
-            {...toast}
-            onClose={onClose}
-          />
+          <Toast {...toast} onClose={onClose} />
         </div>
       ))}
     </div>

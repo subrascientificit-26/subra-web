@@ -16,7 +16,7 @@ function getHeroGridClass(count: number) {
 
 export default function Hero() {
   const { settings } = useSiteSettings();
-  const siteTitle = [settings.siteName, settings.siteTagline].filter(Boolean).join(" ") || "Welcome";
+  const siteTitle = settings.siteName || "Welcome";
   const heroCards = settings.heroCards;
 
   return (

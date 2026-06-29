@@ -34,12 +34,6 @@ export default function AuthPageBranding() {
         </h1>
       ) : null}
 
-      {settings.siteTagline ? (
-        <p className="mt-1 text-[13px] font-semibold tracking-[0.35em] text-white sm:text-[15px] lg:text-[17px]">
-          {settings.siteTagline}
-        </p>
-      ) : null}
-
       {settings.contactEmail ? (
         <p className="mt-2 text-sm tracking-widest text-gray-300">
           {settings.contactEmail}

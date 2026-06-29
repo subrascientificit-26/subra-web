@@ -6,14 +6,12 @@ import type { FormattedProduct } from "@/lib/products";
 interface ProductCardGridProps {
   products: FormattedProduct[];
   viewMode?: "grid" | "list";
-  onFavoriteToggle?: (productId: string, isFavorite: boolean) => void | Promise<void>;
   className?: string;
 }
 
 export default function ProductCardGrid({
   products,
   viewMode = "grid",
-  onFavoriteToggle,
   className = "mb-8",
 }: ProductCardGridProps) {
   return (
@@ -25,13 +23,7 @@ export default function ProductCardGrid({
       } ${className}`}
     >
       {products.map((product) => (
-        <ProductCard
-          key={product.id}
-          {...product}
-          onFavoriteToggle={(isFavorite) =>
-            onFavoriteToggle?.(product.id, isFavorite)
-          }
-        />
+        <ProductCard key={product.id} {...product} />
       ))}
     </div>
   );

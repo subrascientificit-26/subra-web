@@ -1,4 +1,7 @@
 import { ImageIcon } from "lucide-react";
+import { useState } from "react";
+import { DEFAULT_PRODUCT_IMAGE } from "@/lib/products";
+import { resolveProductImageUrl } from "@/lib/productImageUrl";
 
 export function RowIndexCell({ index }: { index: number }) {
   return (
@@ -22,16 +25,33 @@ export function ImageCell({
   size?: "sm" | "md";
 }) {
   const dimensions = size === "sm" ? "h-9 w-9" : "h-10 w-10";
+  const [failed, setFailed] = useState(false);
+  const hasSource = Boolean(src?.trim());
+
+  if (!hasSource) {
+    return (
+      <div
+        className={`relative ${dimensions} overflow-hidden rounded-xl border border-border bg-surface flex items-center justify-center`}
+      >
+        <ImageIcon className="text-muted" size={14} />
+      </div>
+    );
+  }
+
+  const resolvedSrc = failed
+    ? DEFAULT_PRODUCT_IMAGE
+    : resolveProductImageUrl(src);
 
   return (
     <div
       className={`relative ${dimensions} overflow-hidden rounded-xl border border-border bg-surface flex items-center justify-center`}
     >
-      {src ? (
-        <img src={src} alt={alt} className="h-full w-full object-cover" />
-      ) : (
-        <ImageIcon className="text-muted" size={14} />
-      )}
+      <img
+        src={resolvedSrc}
+        alt={alt}
+        className="h-full w-full object-cover"
+        onError={() => setFailed(true)}
+      />
     </div>
   );
 }

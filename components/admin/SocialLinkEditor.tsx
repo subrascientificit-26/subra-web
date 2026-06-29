@@ -2,10 +2,13 @@
 
 import { useState } from "react";
 import { ChevronDown, ChevronUp, Plus, Trash2 } from "lucide-react";
-import { AdminInput } from "@/components/admin/AdminFields";
+import { AdminInput, AdminSelect } from "@/components/admin/AdminFields";
 import SocialLinkIcon from "@/components/SocialLinkIcon";
 import {
   createSocialLinkId,
+  getSocialIconSelectValue,
+  isCustomSocialIcon,
+  SOCIAL_ICON_OPTIONS,
   type SocialLink,
 } from "@/lib/socialLinks";
 import type { FieldErrors } from "@/lib/profileValidation";
@@ -206,19 +209,44 @@ export default function SocialLinkEditor({
                         placeholder="https://linkedin.com/company/your-page"
                       />
                       <div className="md:col-span-2">
-                        <AdminInput
-                          label="Icon URL (optional)"
-                          type="url"
-                          value={link.icon}
+                        <AdminSelect
+                          label="Icon"
+                          value={getSocialIconSelectValue(link.icon)}
                           error={errors[`${errorPrefix}.${index}.icon`]}
-                          onChange={(event) =>
-                            updateLink(index, { icon: event.target.value })
-                          }
-                          placeholder="https://example.com/icons/linkedin.png"
+                          placeholder="Select an icon"
+                          options={SOCIAL_ICON_OPTIONS.map((option) => ({
+                            value: option.value,
+                            label: option.label,
+                          }))}
+                          onChange={(event) => {
+                            const value = event.target.value;
+                            if (value === "custom") {
+                              updateLink(index, {
+                                icon: isCustomSocialIcon(link.icon) ? link.icon : "",
+                              });
+                              return;
+                            }
+                            updateLink(index, { icon: value.toLowerCase() });
+                          }}
                         />
-                        <p className="mt-1 text-xs text-muted">
-                          Leave empty to use a default icon when the label matches a known platform.
-                        </p>
+                        {getSocialIconSelectValue(link.icon) === "custom" ? (
+                          <div className="mt-4">
+                            <AdminInput
+                              label="Custom icon URL"
+                              type="url"
+                              value={link.icon}
+                              error={errors[`${errorPrefix}.${index}.icon`]}
+                              onChange={(event) =>
+                                updateLink(index, { icon: event.target.value })
+                              }
+                              placeholder="https://example.com/icons/linkedin.png"
+                            />
+                          </div>
+                        ) : (
+                          <p className="mt-1 text-xs text-muted">
+                            Choose a platform icon or select custom to use your own image URL.
+                          </p>
+                        )}
                       </div>
                     </div>
                   </div>

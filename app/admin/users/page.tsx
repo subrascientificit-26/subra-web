@@ -412,7 +412,7 @@ export default function AdminUsersPage() {
 
         title="User Management"
 
-        description="View and manage registered users, roles, and account status."
+        // description="View and manage registered users, roles, and account status."
 
         form={
 

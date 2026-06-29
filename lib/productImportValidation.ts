@@ -71,6 +71,7 @@ export function validateImportRow(input: {
   description: string;
   casNumber?: string;
   imageUrls: string[];
+  failedImageUrls?: string[];
   documentUrls: string[];
   isNewProduct: boolean;
 }): ImportRowError | null {
@@ -101,7 +102,15 @@ export function validateImportRow(input: {
     }
   }
 
+  for (const imageUrl of input.failedImageUrls ?? []) {
+    errors.push(`Could not store image: ${imageUrl}`);
+  }
+
   for (const imageUrl of input.imageUrls) {
+    if (/^https?:\/\//i.test(imageUrl)) {
+      continue;
+    }
+
     if (!localFileExists(imageUrl)) {
       errors.push(`Image file not found: ${imageUrl}`);
     }

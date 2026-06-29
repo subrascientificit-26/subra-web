@@ -131,8 +131,12 @@ export default async function ProductDetailPage({
     category:
       product.subCategory?.category?.name || "N/A",
 
+    categoryId: product.subCategory?.category?.id,
+
     subCategory:
       product.subCategory?.name ?? "",
+
+    subCategoryId: product.subCategory?.id,
 
     isArGrade: Boolean(product.isArGrade),
     isInStock: Boolean(product.isInStock),

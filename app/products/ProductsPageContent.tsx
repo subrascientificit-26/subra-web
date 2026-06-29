@@ -216,7 +216,7 @@ export default function ProductsPageContent() {
 
               <div className="mb-5 flex items-center gap-4">
                 {/* Showing */}
-                <p className="shrink-0 text-sm text-gray-400">
+                <p className="shrink-0 text-sm text-muted">
                   Showing {sortedProducts.length} result
                   {sortedProducts.length !== 1 ? "s" : ""}
                 </p>
@@ -250,15 +250,6 @@ export default function ProductsPageContent() {
                 <ProductCardGrid
                   products={paginatedProducts}
                   viewMode="grid"
-                  onFavoriteToggle={(productId, isFavorite) => {
-                    setProducts((current) =>
-                      current.map((product) =>
-                        product.id === productId
-                          ? { ...product, isFavorite }
-                          : product
-                      )
-                    );
-                  }}
                 />
               )}
 

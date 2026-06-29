@@ -23,16 +23,16 @@ export default function SearchInput({
 
   return (
     <div
-      className={`flex items-center gap-2 rounded-lg border border-gray-700 bg-gray-900/50 px-4 py-3 ${className}`}
+      className={`flex items-center gap-2 rounded-lg border border-border bg-surface-elevated px-4 py-3 ${className}`}
     >
-      <Search size={16} className="flex-shrink-0 text-gray-400" />
+      <Search size={16} className="flex-shrink-0 text-muted" />
       <input
         type="text"
         value={value}
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={handleKeyDown}
         placeholder={placeholder}
-        className="flex-1 bg-transparent text-sm text-white placeholder-gray-400 outline-none"
+        className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted outline-none"
       />
     </div>
   );

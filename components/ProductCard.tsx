@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Heart } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ROUTES } from "@/lib/routes";
 import { DEFAULT_PRODUCT_IMAGE } from "@/lib/products";
+import { resolveProductImageUrl } from "@/lib/productImageUrl";
 
 interface ProductCardProps {
   id: string;
@@ -16,8 +16,6 @@ interface ProductCardProps {
   image: string;
   category?: string;
   subCategory?: string;
-  isFavorite?: boolean;
-  onFavoriteToggle?: () => void | Promise<void>;
 }
 
 export default function ProductCard({
@@ -31,20 +29,14 @@ export default function ProductCard({
   image,
   category,
   subCategory,
-  isFavorite: isFavoriteProp = false,
-  onFavoriteToggle,
 }: ProductCardProps) {
-  const [imageSrc, setImageSrc] = useState(image || DEFAULT_PRODUCT_IMAGE);
-  const [isFavorite, setIsFavorite] = useState(isFavoriteProp);
-  const [favoriteLoading, setFavoriteLoading] = useState(false);
+  const [imageSrc, setImageSrc] = useState(
+    resolveProductImageUrl(image || DEFAULT_PRODUCT_IMAGE)
+  );
 
   useEffect(() => {
-    setImageSrc(image || DEFAULT_PRODUCT_IMAGE);
+    setImageSrc(resolveProductImageUrl(image || DEFAULT_PRODUCT_IMAGE));
   }, [image]);
-
-  useEffect(() => {
-    setIsFavorite(isFavoriteProp);
-  }, [isFavoriteProp]);
 
   const handleImageError = () => {
     setImageSrc((current) =>
@@ -54,31 +46,18 @@ export default function ProductCard({
 
   return (
     <div className="group relative flex h-full min-h-[300px] flex-col overflow-hidden rounded-lg border border-border bg-surface transition-all duration-300 hover:border-primary/50 hover:shadow-lg">
-      <div className="absolute right-1 top-1 z-10">
-        <button
-          type="button"
-          aria-label={`Add ${name} to favorites`}
-          className="rounded-full bg-black/30 p-1 text-white backdrop-blur-sm transition hover:bg-black/50"
-          onClick={(event) => {
-            event.preventDefault();
-            event.stopPropagation();
-          }}
-        >
-          <Heart size={14} className="fill-none stroke-white" />
-        </button>
-      </div>
-
       <Link href={ROUTES.productDetail(id)} className="flex h-full flex-col">
         <div className="relative h-32 flex-shrink-0 overflow-hidden bg-surface-elevated">
           <Image
             src={imageSrc}
             alt={name || "Product image"}
             fill
+            unoptimized
             className="object-cover transition-transform duration-300 group-hover:scale-105"
             onError={handleImageError}
           />
 
-          <div className="absolute inset-0 bg-black/30 transition-all duration-300 group-hover:bg-black/20" />
+          <div className="absolute inset-0 bg-black/10 transition-all duration-300 theme-dark:bg-black/30 group-hover:bg-black/5 theme-dark:group-hover:bg-black/20" />
         </div>
 
         <div className="flex flex-1 flex-col p-2.5">

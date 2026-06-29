@@ -313,11 +313,11 @@ export default function SubCategoryPage() {
 
               <div>
                 <label className={ADMIN_LABEL_CLASS}>Subcategory Summary</label>
-                <textarea rows={3} value={description} placeholder="Describe the subcategory..." onChange={(e) => setDescription(e.target.value)} className={withFieldError(ADMIN_TEXTAREA_CLASS, Boolean(formErrors.description))} />
+                <textarea rows={2} value={description} placeholder="Describe the subcategory..." onChange={(e) => setDescription(e.target.value)} className={withFieldError(ADMIN_TEXTAREA_CLASS, Boolean(formErrors.description))} />
                 {formErrors.description && <p className="text-[11px] text-red-400 mt-1">{formErrors.description}</p>}
               </div>
 
-              <div className="flex gap-2 pt-2">
+              <div className="flex gap-2">
                 <button onClick={handleSave} disabled={loading} className="flex-1 h-11 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-sm disabled:opacity-40 transition-all shadow-lg shadow-blue-600/10">
                   {loading ? "Processing..." : editingId ? "Update Subcategory" : "Create Subcategory"}
                 </button>

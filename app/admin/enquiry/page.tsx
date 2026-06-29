@@ -8,6 +8,7 @@ import AdminTableSection from "@/components/admin/AdminTableSection";
 import AdminCrudLayout from "@/components/admin/AdminCrudLayout";
 import { ToastContainer } from "@/components/Toast";
 import { useToast } from "@/lib/useToast";
+import { createdAtColumn } from "@/lib/admin/dateColumns";
 import { ROUTES } from "@/lib/routes";
 
 interface Enquiry {
@@ -21,6 +22,7 @@ interface Enquiry {
   title: string;
   message: string;
   date: string;
+  createdAt: string;
 }
 
 export default function AdminEnquiryPage() {
@@ -100,11 +102,8 @@ export default function AdminEnquiryPage() {
         },
       },
       {
-        name: "Date",
-        width: "120px",
-        selector: (row) => row.date,
-        cell: (row) =>
-          row.date ? new Date(row.date).toLocaleDateString() : "—",
+        ...createdAtColumn<Enquiry>("140px"),
+        name: "Created Date",
       },
     ],
     []

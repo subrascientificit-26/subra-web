@@ -103,11 +103,10 @@ function AdminThemeToggle({
         <button
           type="button"
           onClick={() => onChange("light")}
-          className={`flex h-9 items-center gap-2 rounded-lg px-4 text-sm font-medium transition ${
-            !isDark
+          className={`flex h-9 items-center gap-2 rounded-lg px-4 text-sm font-medium transition ${!isDark
               ? "bg-primary text-white"
               : "text-muted hover:text-foreground"
-          }`}
+            }`}
         >
           <Sun size={16} />
           Light
@@ -115,11 +114,10 @@ function AdminThemeToggle({
         <button
           type="button"
           onClick={() => onChange("dark")}
-          className={`flex h-9 items-center gap-2 rounded-lg px-4 text-sm font-medium transition ${
-            isDark
+          className={`flex h-9 items-center gap-2 rounded-lg px-4 text-sm font-medium transition ${isDark
               ? "bg-primary text-white"
               : "text-muted hover:text-foreground"
-          }`}
+            }`}
         >
           <Moon size={16} />
           Dark
@@ -158,9 +156,8 @@ function AdminColorInput({
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder="#0b5cff"
-          className={`flex-1 rounded-xl border border-border bg-surface-elevated px-3 py-2.5 text-sm text-foreground outline-none transition focus:border-primary ${
-            error ? "border-red-500/50 focus:border-red-500" : ""
-          }`}
+          className={`flex-1 rounded-xl border border-border bg-surface-elevated px-3 py-2.5 text-sm text-foreground outline-none transition focus:border-primary ${error ? "border-red-500/50 focus:border-red-500" : ""
+            }`}
         />
       </div>
       {error ? <p className="mt-1.5 text-[11px] font-medium text-red-400">{error}</p> : null}
@@ -198,6 +195,44 @@ export default function AdminSettingsPage() {
   const [socialErrors, setSocialErrors] = useState<FieldErrors>({});
   const [generalErrors, setGeneralErrors] = useState<FieldErrors>({});
   const { toasts, removeToast, showError, showSuccess } = useToast();
+
+  const DAYS = [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+  ];
+
+  const [businessHours, setBusinessHours] = useState(
+    DAYS.map(day => ({
+      day,
+      open: "",
+      close: "",
+    }))
+  );
+
+  const updateBusinessHour = (
+    index: number,
+    field: "open" | "close",
+    value: string
+  ) => {
+    const updated = [...businessHours];
+
+    updated[index] = {
+      ...updated[index],
+      [field]: value,
+    };
+
+    setBusinessHours(updated);
+
+    updateGeneral(
+      SETTING_KEYS.businessHours,
+      JSON.stringify(updated)
+    );
+  };
 
   useEffect(() => {
     const tab = new URLSearchParams(window.location.search).get("tab");
@@ -722,11 +757,10 @@ export default function AdminSettingsPage() {
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
-                  className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition ${
-                    active
+                  className={`flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium transition ${active
                       ? "bg-primary text-white"
                       : "text-muted hover:bg-surface-elevated hover:text-foreground"
-                  }`}
+                    }`}
                 >
                   <Icon size={16} />
                   {tab.label}
@@ -828,6 +862,31 @@ export default function AdminSettingsPage() {
                   }
                   placeholder="Company address"
                 />
+              </div>
+
+              <div className="space-y-4 mt-6">
+                <h3 className="text-sm font-semibold text-foreground">
+                  Business Hours
+                </h3>
+
+                {businessHours.map((item, index) => (
+                  <div
+                    key={item.day}
+                    className="grid grid-cols-3 gap-4 items-center"
+                  >
+                    <p className="text-sm font-medium">{item.day}</p>
+
+                    <AdminInput
+                      type="time"
+                      value={item.open}
+                      onChange={(e) => updateBusinessHour(index, "open", e.target.value)} label={""} />
+
+                    <AdminInput
+                      type="time"
+                      value={item.close}
+                      onChange={(e) => updateBusinessHour(index, "close", e.target.value)} label={""} />
+                  </div>
+                ))}
               </div>
 
               <div className="space-y-4">
@@ -1045,53 +1104,6 @@ export default function AdminSettingsPage() {
             </form>
           ) : activeTab === "widget" ? (
             <form onSubmit={saveWidget} className="space-y-4 max-w-4xl">
-              <div>
-                <h2 className="text-lg font-semibold text-foreground">Widget</h2>
-                <p className="mt-1 text-sm text-muted">
-                  Control which sections appear on the home page.
-                </p>
-              </div>
-
-              <AdminCheckbox
-                label="Show hero banner"
-                checked={widget[SETTING_KEYS.widgetShowHero] === "true"}
-                onChange={(checked) =>
-                  setWidget({
-                    ...widget,
-                    [SETTING_KEYS.widgetShowHero]: checked ? "true" : "false",
-                  })
-                }
-              />
-              <AdminCheckbox
-                label="Show product categories"
-                checked={widget[SETTING_KEYS.widgetShowCategories] === "true"}
-                onChange={(checked) =>
-                  setWidget({
-                    ...widget,
-                    [SETTING_KEYS.widgetShowCategories]: checked ? "true" : "false",
-                  })
-                }
-              />
-              <AdminCheckbox
-                label="Show services section"
-                checked={widget[SETTING_KEYS.widgetShowServices] === "true"}
-                onChange={(checked) =>
-                  setWidget({
-                    ...widget,
-                    [SETTING_KEYS.widgetShowServices]: checked ? "true" : "false",
-                  })
-                }
-              />
-              <AdminCheckbox
-                label="Show enquiry widget"
-                checked={widget[SETTING_KEYS.widgetShowEnquiry] === "true"}
-                onChange={(checked) =>
-                  setWidget({
-                    ...widget,
-                    [SETTING_KEYS.widgetShowEnquiry]: checked ? "true" : "false",
-                  })
-                }
-              />
 
               <WidgetCardEditor
                 label="Hero feature cards"

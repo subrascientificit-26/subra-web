@@ -34,7 +34,7 @@ export default function ListingToolbar({
       {leftActions}
 
       {resultCount !== undefined && (
-        <p className="text-sm text-gray-400">
+        <p className="text-sm text-muted">
           {resultCount === 0
             ? "Showing 0 results"
             : `Showing ${resultCount} result${resultCount === 1 ? "" : "s"}`}

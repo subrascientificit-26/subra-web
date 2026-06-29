@@ -12,6 +12,10 @@ export const ROUTES = {
   customProducts: "/custom-products",
   azProducts: "/a-z-products",
   enquiry: "/enquiry",
+  aboutUs: "/about-us",
+  privacyPolicy: "/privacy-policy",
+  termsAndConditions: "/terms-and-conditions",
+  helpSupport: "/help-support",
   // orders: "/orders",
 
   login: "/login",
@@ -41,6 +45,7 @@ export const NAV_LINKS = {
   public: [
     { label: "Applications", href: ROUTES.applications },
     { label: "Products", href: ROUTES.products },
+    { label: "About Us", href: ROUTES.aboutUs },
     { label: "Enquiry", href: ROUTES.enquiry },
   ],
   productDropdown: [
@@ -54,16 +59,16 @@ export const NAV_LINKS = {
       { label: "Products", href: ROUTES.products },
       { label: "Custom Products", href: ROUTES.customProducts },
       { label: "A-Z Products", href: ROUTES.azProducts },
+      { label: "About Us", href: ROUTES.aboutUs },
       { label: "Enquiry", href: ROUTES.enquiry },
-      { label: "Contact Us", href: ROUTES.enquiry },
     ],
     customerService: [
       { label: "My Profile", href: ROUTES.dashboard },
       // { label: "My Orders", href: ROUTES.orders },
       // { label: "Track Order", href: ROUTES.orders },
-      { label: "Help & Support", href: ROUTES.enquiry },
-      { label: "Terms & Conditions", href: ROUTES.enquiry },
-      { label: "Privacy Policy", href: ROUTES.enquiry },
+      { label: "Help & Support", href: ROUTES.helpSupport },
+      { label: "Terms & Conditions", href: ROUTES.termsAndConditions },
+      { label: "Privacy Policy", href: ROUTES.privacyPolicy },
     ],
   },
   homeCategories: [

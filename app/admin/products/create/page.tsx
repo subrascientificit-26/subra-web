@@ -18,6 +18,7 @@ import {
   getGalleryImagesFromList,
   getPrimaryImageFromList,
 } from "@/lib/productImageUtils";
+import { resolveProductImageUrl } from "@/lib/productImageUrl";
 import { normalizeDocumentType } from "@/lib/productDocumentTypes";
 import {
   ADMIN_FORM_CARD_CLASS,
@@ -188,12 +189,24 @@ export default function ProductFormPage() {
           const primaryImage = getPrimaryImageFromList(product.images || []);
           const galleryImages = getGalleryImagesFromList(product.images || []);
 
-          setSingleImagePreview(primaryImage?.imageUrl || "");
+          setSingleImagePreview(
+            primaryImage?.imageUrl
+              ? resolveProductImageUrl(primaryImage.imageUrl)
+              : ""
+          );
           setExistingGalleryUrls(
-            galleryImages.map((img) => img.imageUrl || "").filter(Boolean)
+            galleryImages
+              .map((img) =>
+                img.imageUrl ? resolveProductImageUrl(img.imageUrl) : ""
+              )
+              .filter(Boolean)
           );
           setImagePreviews(
-            galleryImages.map((img) => img.imageUrl || "").filter(Boolean)
+            galleryImages
+              .map((img) =>
+                img.imageUrl ? resolveProductImageUrl(img.imageUrl) : ""
+              )
+              .filter(Boolean)
           );
           setImagesFiles([]);
           setSingleImageFile(null);

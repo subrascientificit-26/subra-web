@@ -7,7 +7,5 @@ export function getPrimaryImageFromList(
 export function getGalleryImagesFromList(
   images: Array<{ id?: number; imageUrl?: string; isPrimary?: boolean }> = []
 ) {
-  const primary = getPrimaryImageFromList(images);
-  if (!primary) return images;
-  return images.filter((img) => img.id !== primary.id);
+  return images.filter((img) => !img.isPrimary);
 }

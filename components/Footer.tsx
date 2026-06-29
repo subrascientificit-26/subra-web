@@ -7,10 +7,14 @@ import { useSiteSettings } from "@/lib/hooks/useSiteSettings";
 import { PAGE_CONTAINER_CLASS } from "@/lib/layout";
 import SiteBranding from "@/components/SiteBranding";
 import SocialLinkIcon from "@/components/SocialLinkIcon";
+import { NAV_LINKS } from "@/lib/routes";
 
 export default function Footer() {
-  const { items: quickLinks } = useSidebarItems("footer", []);
-  const { items: serviceLinks } = useSidebarItems("footer_service", []);
+  const { items: quickLinks } = useSidebarItems("footer", NAV_LINKS.footer.quickLinks);
+  const { items: serviceLinks } = useSidebarItems(
+    "footer_service",
+    NAV_LINKS.footer.customerService
+  );
   const { settings } = useSiteSettings();
 
   return (
@@ -20,6 +24,7 @@ export default function Footer() {
           <div>
             <SiteBranding
               href=""
+              showTagline
               titleClassName="text-red-500 font-bold text-2xl"
               taglineClassName="text-xs font-bold text-muted"
               logoClassName="h-10 w-10 object-contain mb-2"
@@ -31,7 +36,7 @@ export default function Footer() {
             <ul className="grid grid-cols-2 gap-y-2 text-xs sm:text-sm">
               {quickLinks.length > 0 ? (
                 quickLinks.map((link) => (
-                  <li key={link.id}>
+                  <li key={link.id ?? link.href}>
                     <Link href={link.href} className="hover:text-blue-400 transition">
                       {link.label}
                     </Link>
@@ -48,7 +53,7 @@ export default function Footer() {
             <ul className="flex flex-col gap-y-2 text-xs sm:text-sm">
               {serviceLinks.length > 0 ? (
                 serviceLinks.map((link) => (
-                  <li key={link.id}>
+                  <li key={link.id ?? link.href}>
                     <Link href={link.href} className="hover:text-blue-400 transition">
                       {link.label}
                     </Link>

@@ -23,14 +23,14 @@ export default function Select({
   return (
     <div className={className}>
       {label && (
-        <label className="mb-1 block text-xs font-medium text-gray-400">
+        <label className="mb-1 block text-xs font-medium text-muted">
           {label}
         </label>
       )}
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="rounded-lg border border-gray-700 bg-gray-900/50 px-3 py-2 text-sm text-gray-300 outline-none transition hover:border-blue-500/50 focus:border-blue-500"
+        className="rounded-lg border border-border bg-surface-elevated px-3 py-2 text-sm text-foreground outline-none transition hover:border-primary/50 focus:border-primary"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>

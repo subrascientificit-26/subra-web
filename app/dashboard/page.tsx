@@ -237,7 +237,6 @@ export default function UserDashboard() {
               Submit Enquiry
             </Link>
           </div>
-        </div>
       </main>
 
       <Footer />

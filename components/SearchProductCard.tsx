@@ -27,9 +27,8 @@ export default function SearchProductCard({
 }: SearchProductCardProps) {
   if (viewMode === 'list') {
     return (
-      <div className="border border-gray-700 rounded-lg p-4 hover:border-blue-500/50 transition bg-slate-900/50">
+      <div className="border border-border rounded-lg p-4 hover:border-primary/50 transition bg-surface">
         <div className="flex gap-4">
-          {/* Image */}
           <div className="relative w-24 h-24 flex-shrink-0">
             <Image
               src={product.image || '/Lab-test.jpg'}
@@ -39,15 +38,14 @@ export default function SearchProductCard({
             />
           </div>
 
-          {/* Content */}
           <div className="flex-1">
-            <h3 className="font-semibold text-blue-400 hover:text-blue-300 mb-1">
+            <h3 className="font-semibold text-primary hover:text-primary-hover mb-1">
               {product.name}
             </h3>
-            <p className="text-sm text-gray-400 mb-2">
+            <p className="text-sm text-muted mb-2">
               CAS No.: {product.casNo}
             </p>
-            <div className="flex flex-wrap gap-4 text-sm text-gray-400 mb-3">
+            <div className="flex flex-wrap gap-4 text-sm text-muted mb-3">
               <span>Purity: {product.purity}</span>
               <span>Pack Size: {product.packSize}</span>
               <span>Brand: {product.brand}</span>
@@ -56,18 +54,18 @@ export default function SearchProductCard({
               <div>
                 <p
                   className={`text-sm font-semibold ${
-                    product.inStock ? 'text-green-400' : 'text-red-400'
+                    product.inStock ? 'text-green-600 theme-dark:text-green-400' : 'text-red-600 theme-dark:text-red-400'
                   }`}
                 >
                   {product.inStock ? 'In Stock' : 'Out of Stock'}
                 </p>
-                <p className="text-lg font-bold text-white">₹ {product.price}</p>
+                <p className="text-lg font-bold text-foreground">₹ {product.price}</p>
               </div>
               <div className="flex gap-2">
-                <button className="p-2 bg-blue-600 hover:bg-blue-700 rounded-lg transition">
+                <button className="p-2 bg-primary hover:bg-primary-hover rounded-lg transition text-white">
                   <ShoppingCart size={18} />
                 </button>
-                <button className="p-2 bg-slate-800 hover:bg-slate-700 rounded-lg transition">
+                <button className="p-2 bg-surface-elevated hover:bg-border rounded-lg transition text-foreground">
                   <Heart size={18} />
                 </button>
               </div>
@@ -78,11 +76,9 @@ export default function SearchProductCard({
     );
   }
 
-  // Grid view
   return (
-    <div className="border border-gray-700 rounded-lg overflow-hidden hover:border-blue-500/50 transition bg-slate-900/50 group">
-      {/* Image Container */}
-      <div className="relative h-40 bg-slate-800 overflow-hidden">
+    <div className="border border-border rounded-lg overflow-hidden hover:border-primary/50 transition bg-surface group">
+      <div className="relative h-40 bg-surface-elevated overflow-hidden">
         <Image
           src={product.image || '/Lab-test.jpg'}
           alt={product.name}
@@ -90,56 +86,50 @@ export default function SearchProductCard({
           className="object-cover group-hover:scale-105 transition duration-300"
         />
 
-        {/* Badge */}
         {product.badge && (
           <div
             className={`absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-semibold ${
               product.badge === 'Best Seller'
                 ? 'bg-green-600 text-white'
-                : 'bg-blue-600 text-white'
+                : 'bg-primary text-white'
             }`}
           >
             {product.badge}
           </div>
         )}
 
-        {/* Wishlist Button */}
         <button className="absolute top-3 right-3 p-1.5 bg-black/30 hover:bg-black/50 rounded-full transition backdrop-blur-sm">
           <Heart size={16} className="text-white" />
         </button>
       </div>
 
-      {/* Content */}
       <div className="p-4">
-        <h3 className="font-semibold text-blue-400 hover:text-blue-300 mb-2 line-clamp-2">
+        <h3 className="font-semibold text-primary hover:text-primary-hover mb-2 line-clamp-2">
           {product.name}
         </h3>
 
-        <div className="text-sm text-gray-400 space-y-1 mb-4">
+        <div className="text-sm text-muted space-y-1 mb-4">
           <p>CAS No.: {product.casNo}</p>
           <p>Purity: {product.purity}</p>
           <p>Pack Size: {product.packSize}</p>
           <p>Brand: {product.brand}</p>
         </div>
 
-        {/* Stock Status */}
         <p
           className={`text-xs font-semibold mb-3 ${
-            product.inStock ? 'text-green-400' : 'text-red-400'
+            product.inStock ? 'text-green-600 theme-dark:text-green-400' : 'text-red-600 theme-dark:text-red-400'
           }`}
         >
           {product.inStock ? 'In Stock' : 'Out of Stock'}
         </p>
 
-        {/* Price */}
-        <p className="text-xl font-bold text-white mb-4">₹ {product.price.toFixed(2)}</p>
+        <p className="text-xl font-bold text-foreground mb-4">₹ {product.price.toFixed(2)}</p>
 
-        {/* Buttons */}
         <div className="flex gap-2">
-          <button className="flex-1 bg-slate-800 hover:bg-slate-700 text-blue-400 font-semibold py-2 rounded-lg transition border border-blue-500/50">
+          <button className="flex-1 bg-surface-elevated hover:bg-border text-primary font-semibold py-2 rounded-lg transition border border-primary/50">
             View Details
           </button>
-          <button className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded-lg transition flex items-center justify-center gap-2">
+          <button className="flex-1 bg-primary hover:bg-primary-hover text-white font-semibold py-2 rounded-lg transition flex items-center justify-center gap-2">
             <ShoppingCart size={16} />
             Add
           </button>

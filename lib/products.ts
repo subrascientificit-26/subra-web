@@ -1,3 +1,5 @@
+import { resolveProductImageUrl } from "@/lib/productImageUrl";
+
 export const DEFAULT_PRODUCT_IMAGE = "/noimage.jpg";
 
 /** Number of product cards shown per listing page. */
@@ -19,11 +21,12 @@ export interface FormattedProduct {
 }
 
 export function formatProduct(product: Record<string, unknown>): FormattedProduct {
-  const images = product.images as Array<{ imageUrl?: string }> | undefined;
-  const imageUrl =
-    typeof images?.[0]?.imageUrl === "string" && images[0].imageUrl.trim().length > 0
-      ? images[0].imageUrl
-      : DEFAULT_PRODUCT_IMAGE;
+  const images = product.images as
+    | Array<{ imageUrl?: string; isPrimary?: boolean }>
+    | undefined;
+  const primaryImage =
+    images?.find((image) => image.isPrimary) ?? images?.[0];
+  const imageUrl = resolveProductImageUrl(primaryImage?.imageUrl);
 
   const price = Number(product.price);
   const specifications = product.specifications as

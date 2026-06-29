@@ -196,7 +196,14 @@ export default function ProductsPage() {
       name: "Image",
       width: "80px",
       cell: (row) => (
-        <ImageCell src={row.images?.[0]?.imageUrl} alt={row.name} size="sm" />
+        <ImageCell
+          src={
+            row.images?.find((img: { isPrimary?: boolean }) => img.isPrimary)
+              ?.imageUrl ?? row.images?.[0]?.imageUrl
+          }
+          alt={row.name}
+          size="sm"
+        />
       ),
     },
     {

@@ -14,6 +14,7 @@ import {
   PackageCheck,
   Headset,
 } from 'lucide-react';
+import { resolveProductImageUrl } from '@/lib/productImageUrl';
 
 interface Product {
   id: number;
@@ -26,6 +27,8 @@ interface Product {
   gallery: string[];
   category?: string;
   subCategory?: string;
+  categoryId?: number;
+  subCategoryId?: number;
   isArGrade?: boolean;
   isInStock?: boolean;
   isBestSeller?: boolean;
@@ -76,10 +79,12 @@ export default function ProductDetailClient({
   const [isFavorite, setIsFavorite] = useState(Boolean(product.isFavorite));
   const [favoriteLoading, setFavoriteLoading] = useState(false);
   const [galleryImages, setGalleryImages] = useState<string[]>(
-    product.gallery?.length ? product.gallery : ['/noimage.jpg']
+    product.gallery?.length
+      ? product.gallery.map((image) => resolveProductImageUrl(image))
+      : [resolveProductImageUrl(null)]
   );
 
-  const DEFAULT_IMAGE = '/noimage.jpg';
+  const DEFAULT_IMAGE = resolveProductImageUrl(null);
   const hasMultipleImages = galleryImages.length > 1;
   const hasSpecifications =
     Array.isArray(product.specifications) && product.specifications.length > 0;
@@ -168,29 +173,44 @@ export default function ProductDetailClient({
       <div className="max-w-[1600px] mx-auto px-4 lg:px-7 py-4">
 
         {/* Breadcrumb */}
-        <div className="flex items-center gap-2 text-xs text-blue-400 mb-5">
-          <span className="hover:text-white cursor-pointer">
+        <nav className="mb-5 flex flex-wrap items-center gap-2 text-xs text-primary">
+          <Link href={ROUTES.home} className="hover:text-foreground">
             Home
-          </span>
+          </Link>
 
-          <span>›</span>
+          <span className="text-muted">›</span>
 
-          <span className="hover:text-white cursor-pointer">
+          <Link href={ROUTES.products} className="hover:text-foreground">
             Products
-          </span>
+          </Link>
 
-          <span>›</span>
+          {product.category && product.category !== 'N/A' ? (
+            <>
+              <span className="text-muted">›</span>
+              {product.categoryId ? (
+                <Link
+                  href={ROUTES.productsByCategory(product.categoryId)}
+                  className="hover:text-foreground"
+                >
+                  {product.category}
+                </Link>
+              ) : (
+                <span className="hover:text-foreground">{product.category}</span>
+              )}
+            </>
+          ) : null}
 
-          <span className="hover:text-white cursor-pointer">
-            Laboratory Chemicals
-          </span>
+          {product.subCategory ? (
+            <>
+              <span className="text-muted">›</span>
+              <span className="hover:text-foreground">{product.subCategory}</span>
+            </>
+          ) : null}
 
-          <span>›</span>
+          <span className="text-muted">›</span>
 
-          <span className="text-white">
-            {product.name}
-          </span>
-        </div>
+          <span className="text-foreground">{product.name}</span>
+        </nav>
 
         {/* MAIN GRID */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 md:gap-6 items-start">
@@ -199,14 +219,14 @@ export default function ProductDetailClient({
           <div className="md:col-span-1 lg:col-span-4">
 
             {/* MAIN IMAGE */}
-            <div className="relative border border-[#1e293b] rounded-xl overflow-hidden bg-[#07101f]">
+            <div className="relative overflow-hidden rounded-xl border border-border bg-surface">
 
               {/* Favorite */}
               <button
                 type="button"
                 onClick={handleFavoriteToggle}
                 disabled={favoriteLoading}
-                className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-[#0f172a] border border-[#334155] flex items-center justify-center transition hover:border-rose-500 disabled:opacity-60"
+                className="absolute top-3 right-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface-elevated transition hover:border-rose-500 disabled:opacity-60"
                 aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
                 aria-pressed={isFavorite}
               >
@@ -215,7 +235,7 @@ export default function ProductDetailClient({
                   className={
                     isFavorite
                       ? 'fill-red-500 text-red-500'
-                      : 'text-gray-300 hover:text-red-400'
+                      : 'text-muted hover:text-red-400'
                   }
                 />
               </button>
@@ -255,9 +275,9 @@ export default function ProductDetailClient({
                   <button
                     key={index}
                     onClick={() => setSelectedImage(index)}
-                    className={`min-w-[75px] h-[75px] rounded-lg overflow-hidden border transition ${selectedImage === index
-                      ? 'border-blue-500'
-                      : 'border-[#334155]'
+                    className={`h-[75px] min-w-[75px] overflow-hidden rounded-lg border transition ${selectedImage === index
+                      ? 'border-primary'
+                      : 'border-border'
                       }`}
                   >
                     <img
@@ -289,27 +309,27 @@ export default function ProductDetailClient({
               {product.name}
             </h1>
 
-            <div className="flex flex-wrap items-center gap-2 mt-2 mb-3 text-xs md:text-sm">
-              <span className="bg-slate-800 text-slate-300 px-2 py-1 rounded">{product.category || 'N/A'}</span>
+            <div className="mb-3 mt-2 flex flex-wrap items-center gap-2 text-xs md:text-sm">
+              <span className="rounded border border-primary/40 bg-primary/10 px-2 py-1 text-primary">{product.category || 'N/A'}</span>
               {product.subCategory && (
-                <span className="bg-slate-800 text-slate-300 px-2 py-1 rounded">{product.subCategory}</span>
+                <span className="rounded border border-border bg-surface-elevated px-2 py-1 text-muted">{product.subCategory}</span>
               )}
             </div>
 
             {/* PRODUCT META */}
-            <div className="flex flex-wrap items-center gap-2 md:gap-3 text-xs md:text-sm text-gray-400 mb-3">
+            <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-muted md:gap-3 md:text-sm">
 
               <span>
                 CAS No.: {formatMetaValue(product.casNo)}
               </span>
 
-              <span className="text-gray-600">|</span>
+              <span className="text-border">|</span>
 
               <span>
                 Molecular Formula: {formatMetaValue(product.molecularFormula)}
               </span>
 
-              <span className="text-gray-600">|</span>
+              <span className="text-border">|</span>
 
               <span>
                 Molecular Weight: {formatMetaValue(product.molecularWeight)}
@@ -320,26 +340,26 @@ export default function ProductDetailClient({
             <div className="flex flex-wrap gap-2 mb-3">
 
               {product.isArGrade && (
-                <span className="px-3 py-1 rounded bg-blue-600/200 border border-blue-500 text-blue-300 text-xs font-semibold">
+                <span className="rounded border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
                   AR Grade
                 </span>
               )}
 
               {product.isInStock ? (
-                <span className="px-3 py-1 rounded bg-green-600/200 border border-green-500 text-green-300 text-xs font-semibold">
+                <span className="rounded bg-green-600 px-3 py-1 text-xs font-semibold text-white">
                   In Stock
                 </span>
               ) : (
-                <span className="px-3 py-1 rounded bg-amber-600/200 border border-amber-500 text-amber-300 text-xs font-semibold">
+                <span className="rounded bg-amber-700 px-3 py-1 text-xs font-semibold text-white">
                   Out of Stock
                 </span>
               )}
 
               {product.isBestSeller && (
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded bg-indigo-600/200 border border-indigo-500 text-indigo-300 text-xs font-semibold">
+                <span className="inline-flex items-center gap-1 rounded border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
                   <Star
                     size={12}
-                    className="text-blue-400"
+                    className="text-primary"
                   />
                   Best Seller
                 </span>
@@ -347,7 +367,7 @@ export default function ProductDetailClient({
             </div>
 
             {/* DESCRIPTION */}
-            <p className="text-gray-300 leading-5 text-sm border-b border-[#1e293b] pb-2 mb-2">
+            <p className="mb-2 border-b border-border pb-2 text-sm leading-5 text-muted">
               {product.description}
             </p>
 
@@ -357,18 +377,18 @@ export default function ProductDetailClient({
                   Specifications
                 </h2>
 
-                <div className="border border-[#1e293b] rounded-xl overflow-hidden">
-                  <table className="w-full text-sm border-collapse">
+                <div className="overflow-hidden rounded-xl border border-border">
+                  <table className="w-full border-collapse text-sm">
                     <tbody>
                       {product.specifications.map((spec, index) => (
                         <tr
                           key={index}
-                          className="border-b border-[#1e293b] hover:bg-[#0f172a] transition last:border-b-0"
+                          className="border-b border-border transition last:border-b-0 hover:bg-surface-elevated"
                         >
-                          <td className="w-1/2 px-4 py-1.5 text-gray-400 border-r border-[#1e293b]">
+                          <td className="w-1/2 border-r border-border px-4 py-1.5 text-muted">
                             {spec.parameter}
                           </td>
-                          <td className="w-1/2 px-4 py-1.5 text-gray-200">
+                          <td className="w-1/2 px-4 py-1.5 text-foreground">
                             {spec.specification}
                           </td>
                         </tr>
@@ -387,7 +407,7 @@ export default function ProductDetailClient({
                     href={coaDocument.fileUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center gap-2 border border-blue-500 text-blue-400 hover:bg-blue-600 hover:text-white transition px-2 py-2 rounded-lg text-xs font-medium"
+                    className="flex items-center gap-2 rounded-lg border border-primary px-2 py-2 text-xs font-medium text-primary transition hover:bg-primary hover:text-white"
                   >
                     <Download size={14} />
                     Download COA
@@ -399,7 +419,7 @@ export default function ProductDetailClient({
                     href={sdsDocument.fileUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="flex items-center gap-2 border border-blue-500 text-blue-400 hover:bg-blue-600 hover:text-white transition px-2 py-2 rounded-lg text-xs font-medium"
+                    className="flex items-center gap-2 rounded-lg border border-primary px-2 py-2 text-xs font-medium text-primary transition hover:bg-primary hover:text-white"
                   >
                     <Download size={14} />
                     Download SDS
@@ -412,12 +432,12 @@ export default function ProductDetailClient({
           {/* RIGHT SIDEBAR */}
           <div className="md:col-span-2 lg:col-span-3">
 
-            <div className="border border-[#1e293b] rounded-xl bg-[#07101f] p-5">
+            <div className="rounded-xl border border-border bg-surface p-5">
 
               {/* PACK SIZE */}
               <div className="mb-3">
 
-                <label className="block text-sm text-gray-400 mb-2">
+                <label className="mb-2 block text-sm text-muted">
                   Pack Size
                 </label>
 
@@ -426,7 +446,7 @@ export default function ProductDetailClient({
                   onChange={(e) =>
                     setSelectedPackIndex(Number.parseInt(e.target.value, 10) || 0)
                   }
-                  className="w-full h-10 rounded-lg bg-[#0f172a] border border-[#334155] px-3 text-sm focus:outline-none focus:border-blue-500"
+                  className="h-10 w-full rounded-lg border border-border bg-surface-elevated px-3 text-sm text-foreground focus:border-primary focus:outline-none"
                 >
                   {product.packSizes && product.packSizes.length > 0 ? (
                     product.packSizes.map((p, idx) => (
@@ -443,7 +463,7 @@ export default function ProductDetailClient({
               {/* QUANTITY */}
               <div className="mb-4">
 
-                <label className="block text-sm text-gray-400 mb-2">
+                <label className="mb-2 block text-sm text-muted">
                   Quantity
                 </label>
 
@@ -460,10 +480,10 @@ export default function ProductDetailClient({
                         )
                       )
                     }
-                    className="w-full h-10 rounded-lg border border-[#334155] bg-[#0f172a] px-3 text-sm focus:outline-none focus:border-blue-500 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                    className="h-10 w-full rounded-lg border border-border bg-surface-elevated px-3 text-sm text-foreground focus:border-primary focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                   />
 
-                  <span className="text-sm text-gray-400 shrink-0">
+                  <span className="shrink-0 text-sm text-muted">
                     Units
                   </span>
                 </div>
@@ -472,17 +492,17 @@ export default function ProductDetailClient({
               {/* PRICE */}
               <div className="mb-3">
 
-                <p className="text-sm text-white mb-1">
+                <p className="mb-1 text-sm text-foreground">
                   Price
                 </p>
 
                 <div className="flex items-end gap-2">
 
-                  <h2 className="text-2xl md:text-3xl font-bold text-blue-400">
+                  <h2 className="text-2xl font-bold text-primary md:text-3xl">
                     {formatPrice(selectedPrice)}
                   </h2>
 
-                  <span className="text-xs text-gray-500 mb-3">
+                  <span className="mb-3 text-xs text-muted">
                     (Incl. of all taxes)
                   </span>
                 </div>
@@ -490,7 +510,7 @@ export default function ProductDetailClient({
 
               <Link
                 href={enquiryUrl}
-                className="flex w-full h-10 items-center justify-center rounded-lg border border-blue-500 text-blue-400 hover:bg-blue-600 hover:text-white transition font-semibold mb-2"
+                className="mb-2 flex h-10 w-full items-center justify-center rounded-lg border border-primary font-semibold text-primary transition hover:bg-primary hover:text-white"
               >
                 Request for Enquiry
               </Link>
@@ -500,16 +520,16 @@ export default function ProductDetailClient({
 
                 <div className="flex gap-3">
                   <Truck
-                    className="text-blue-400 mt-1"
+                    className="mt-1 text-primary"
                     size={18}
                   />
 
                   <div>
-                    <p className="font-semibold text-sm">
+                    <p className="text-sm font-semibold text-foreground">
                       Fast & Secure Delivery
                     </p>
 
-                    <p className="text-xs text-gray-400">
+                    <p className="text-xs text-muted">
                       Quick dispatch across India
                     </p>
                   </div>
@@ -517,16 +537,16 @@ export default function ProductDetailClient({
 
                 <div className="flex gap-3">
                   <ShieldCheck
-                    className="text-blue-400 mt-1"
+                    className="mt-1 text-primary"
                     size={18}
                   />
 
                   <div>
-                    <p className="font-semibold text-sm">
+                    <p className="text-sm font-semibold text-foreground">
                       100% Quality Assurance
                     </p>
 
-                    <p className="text-xs text-gray-400">
+                    <p className="text-xs text-muted">
                       Premium quality products
                     </p>
                   </div>
@@ -534,16 +554,16 @@ export default function ProductDetailClient({
 
                 <div className="flex gap-3">
                   <PackageCheck
-                    className="text-blue-400 mt-1"
+                    className="mt-1 text-primary"
                     size={18}
                   />
 
                   <div>
-                    <p className="font-semibold text-sm">
+                    <p className="text-sm font-semibold text-foreground">
                       Safe Packaging
                     </p>
 
-                    <p className="text-xs text-gray-400">
+                    <p className="text-xs text-muted">
                       Leak-proof and damage-resistant
                     </p>
                   </div>
@@ -551,16 +571,16 @@ export default function ProductDetailClient({
 
                 <div className="flex gap-3">
                   <Headset
-                    className="text-blue-400 mt-1"
+                    className="mt-1 text-primary"
                     size={18}
                   />
 
                   <div>
-                    <p className="font-semibold text-sm">
+                    <p className="text-sm font-semibold text-foreground">
                       Dedicated Support
                     </p>
 
-                    <p className="text-xs text-gray-400">
+                    <p className="text-xs text-muted">
                       We're here to help you
                     </p>
                   </div>
@@ -574,10 +594,10 @@ export default function ProductDetailClient({
 <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 lg:gap-6 mt-2">
 
   {/* LEFT + CENTER CONTENT */}
-  <div className="lg:col-span-9 border-t border-[#1e293b] overflow-hidden">
+  <div className="overflow-hidden border-t border-border lg:col-span-9">
 
     {/* TAB HEADER */}
-    <div className="flex overflow-x-auto scrollbar-hide border-b border-[#1e293b]">
+    <div className="scrollbar-hide flex overflow-x-auto border-b border-border">
 
       {[
         'Description',
@@ -589,17 +609,17 @@ export default function ProductDetailClient({
         <button
           key={index}
           onClick={() => setActiveTab(index)}
-          className={`relative whitespace-nowrap px-4 sm:px-5 py-3 text-xs sm:text-sm font-medium transition flex-shrink-0 ${
+          className={`relative flex-shrink-0 whitespace-nowrap px-4 py-3 text-xs font-medium transition sm:px-5 sm:text-sm ${
             activeTab === index
-              ? 'text-white'
-              : 'text-gray-400 hover:text-white'
+              ? 'text-foreground'
+              : 'text-muted hover:text-foreground'
           }`}
         >
           {tab}
 
           {/* ACTIVE TAB LINE */}
           {activeTab === index && (
-            <span className="absolute left-0 bottom-0 w-full h-[2px] bg-blue-500"></span>
+            <span className="absolute bottom-0 left-0 h-[2px] w-full bg-primary"></span>
           )}
         </button>
       ))}
@@ -609,19 +629,19 @@ export default function ProductDetailClient({
     <div className="pt-4 sm:pt-5 pr-0 lg:pr-8">
 
       {activeTab === 0 && (
-        <p className="text-sm sm:text-base leading-7 sm:leading-8 text-gray-300 whitespace-pre-wrap">
+        <p className="whitespace-pre-wrap text-sm leading-7 text-muted sm:text-base sm:leading-8">
           {product.longDescription || 'No description available.'}
         </p>
       )}
 
       {activeTab === 1 && (
-        <div className="text-sm text-gray-300 whitespace-pre-wrap">
+        <div className="whitespace-pre-wrap text-sm text-muted">
           {product.applications || 'No applications specified.'}
         </div>
       )}
 
       {activeTab === 2 && (
-        <div className="text-sm text-gray-300 whitespace-pre-wrap">
+        <div className="whitespace-pre-wrap text-sm text-muted">
           {product.safetyInfo || 'No safety information provided.'}
         </div>
       )}
@@ -635,7 +655,7 @@ export default function ProductDetailClient({
                 href={d.fileUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-center gap-2 text-blue-400 hover:underline"
+                className="flex items-center gap-2 text-primary hover:underline"
               >
                 <Download size={14} />
                 <span>
@@ -644,13 +664,13 @@ export default function ProductDetailClient({
               </a>
             ))
           ) : (
-            <div className="text-sm text-gray-400">No documents available.</div>
+            <div className="text-sm text-muted">No documents available.</div>
           )}
         </div>
       )}
 
       {activeTab === 4 && (
-        <div className="text-sm text-gray-300">Reviews not implemented yet.</div>
+        <div className="text-sm text-muted">Reviews not implemented yet.</div>
       )}
 
     </div>

@@ -1,3 +1,55 @@
+export const SOCIAL_ICON_OPTIONS = [
+  { value: "linkedin", label: "LinkedIn" },
+  { value: "facebook", label: "Facebook" },
+  { value: "twitter", label: "Twitter / X" },
+  { value: "youtube", label: "YouTube" },
+  { value: "instagram", label: "Instagram" },
+  { value: "whatsapp", label: "WhatsApp" },
+  { value: "custom", label: "Custom icon URL" },
+] as const;
+
+export const SOCIAL_PLATFORM_ICONS = SOCIAL_ICON_OPTIONS
+  .filter((option) => option.value !== "custom")
+  .map((option) => option.value);
+
+export function isSocialPlatformIcon(icon: string): boolean {
+  const value = icon.trim().toLowerCase();
+  if (!value) return false;
+  return SOCIAL_PLATFORM_ICONS.includes(value as (typeof SOCIAL_PLATFORM_ICONS)[number]);
+}
+
+export function normalizeSocialIcon(icon: string): string {
+  const value = icon.trim();
+  if (!value) return "";
+  if (isSocialPlatformIcon(value)) {
+    return value.toLowerCase();
+  }
+  return value;
+}
+
+export function isCustomSocialIcon(icon: string): boolean {
+  const value = icon.trim();
+  if (!value) return false;
+  if (isSocialPlatformIcon(value)) return false;
+  if (
+    value.startsWith("http://") ||
+    value.startsWith("https://") ||
+    value.startsWith("/")
+  ) {
+    return true;
+  }
+  return true;
+}
+
+export function getSocialIconSelectValue(icon: string): string {
+  const value = icon.trim().toLowerCase();
+  if (!value) return "";
+  if (SOCIAL_PLATFORM_ICONS.includes(value as (typeof SOCIAL_PLATFORM_ICONS)[number])) {
+    return value;
+  }
+  return "custom";
+}
+
 const SOCIAL_LINKS_KEY = "social.links";
 
 export type SocialLink = {
@@ -11,6 +63,27 @@ export function createSocialLinkId(): string {
   return `social-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
+export function normalizeSocialLinkUrl(link: string): string {
+  const trimmed = link.trim();
+  if (!trimmed) return "";
+
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol === "http:" || url.protocol === "https:" || url.protocol === "tel:") {
+      return trimmed;
+    }
+  } catch {
+    // Fall through to phone-number normalization.
+  }
+
+  const digits = trimmed.replace(/\D/g, "");
+  if (digits.length >= 7 && digits.length <= 15 && /^\+?[\d\s().-]+$/.test(trimmed)) {
+    return `https://wa.me/${digits}`;
+  }
+
+  return trimmed;
+}
+
 export function parseSocialLinks(raw: string | undefined | null): SocialLink[] {
   if (!raw?.trim()) return [];
 
@@ -22,8 +95,8 @@ export function parseSocialLinks(raw: string | undefined | null): SocialLink[] {
       .map((item) => {
         if (!item || typeof item !== "object") return null;
         const entry = item as Partial<SocialLink>;
-        const link = entry.link?.trim() ?? "";
-        const icon = entry.icon?.trim() ?? "";
+        const link = normalizeSocialLinkUrl(entry.link?.trim() ?? "");
+        const icon = normalizeSocialIcon(entry.icon?.trim() ?? "");
         const label = entry.label?.trim() ?? "";
         const id = entry.id?.trim() ?? createSocialLinkId();
 
@@ -43,8 +116,8 @@ export function serializeSocialLinks(links: SocialLink[]): string {
       .map((link) => ({
         id: link.id,
         label: link.label.trim(),
-        link: link.link.trim(),
-        icon: link.icon.trim(),
+        link: normalizeSocialLinkUrl(link.link),
+        icon: normalizeSocialIcon(link.icon),
       }))
       .filter((link) => link.link)
   );

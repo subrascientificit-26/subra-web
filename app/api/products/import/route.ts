@@ -9,6 +9,8 @@ import {
   type ImportRowError,
   validateImportRow,
 } from '@/lib/productImportValidation';
+import { resolveImportImageUrls, saveImageBuffers } from '@/lib/productImages';
+import { extractRowImagesFromWorkbook } from '@/lib/excelWorkbookImages';
 
 type DocumentType = 'COA' | 'SDS' | 'OTHER';
 
@@ -156,7 +158,7 @@ function parseCollectionValue(value: unknown) {
   }
 
   return text
-    .split(/[|\n]+/)
+    .split(/[|,\n]+/)
     .map((item) => item.trim())
     .filter(Boolean);
 }
@@ -371,6 +373,44 @@ function parseSpecifications(value: unknown) {
     .filter((item) => item.parameter && item.value);
 }
 
+function resolveWorksheetHyperlinks(worksheet: XLSX.WorkSheet) {
+  for (const address of Object.keys(worksheet)) {
+    if (address.startsWith('!')) continue;
+
+    const cell = worksheet[address];
+    const target = cell?.l?.Target;
+
+    if (target) {
+      cell.v = target;
+      cell.t = 's';
+    }
+  }
+}
+
+const IMAGE_COLUMN_KEYS = [
+  'images',
+  'image',
+  'image url',
+  'image_url',
+  'imageurl',
+  'image link',
+  'image_link',
+  'imagelink',
+  'photo',
+  'photos',
+  'picture',
+  'pictures',
+  'main image',
+  'main_image',
+];
+
+function mapImportedImages(imageUrls: string[]) {
+  return imageUrls.map((imageUrl, index) => ({
+    imageUrl,
+    isPrimary: index === 0,
+  }));
+}
+
 function hasColumn(headers: Set<string>, keys: string[]) {
   return keys.some((key) => headers.has(key.toLowerCase()));
 }
@@ -417,6 +457,8 @@ export async function POST(req: Request) {
 
     const arrayBuffer = await file.arrayBuffer();
 
+    const rowImageMap = await extractRowImagesFromWorkbook(arrayBuffer);
+
     const workbook = XLSX.read(arrayBuffer, {
       type: 'array',
     });
@@ -424,6 +466,7 @@ export async function POST(req: Request) {
     const [sheetName] = workbook.SheetNames;
 
     const worksheet = workbook.Sheets[sheetName];
+    resolveWorksheetHyperlinks(worksheet);
 
     const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(
       worksheet,
@@ -492,15 +535,23 @@ export async function POST(req: Request) {
           ''
       );
 
-      const hasImagesColumn = hasColumn(availableHeaders, ['images', 'image']);
+      const hasImagesColumn = hasColumn(availableHeaders, IMAGE_COLUMN_KEYS);
       const hasDocumentsColumn = hasColumn(availableHeaders, [
         'documents',
         'document',
       ]);
 
-      const imageUrls = hasImagesColumn
-        ? parseImageUrls(getHeaderValue(normalizedRow, ['images', 'image']))
+      const rawImageUrls = hasImagesColumn
+        ? parseImageUrls(getHeaderValue(normalizedRow, IMAGE_COLUMN_KEYS))
         : [];
+      const embeddedRowImages = rowImageMap.get(rowNumber) ?? [];
+      const embeddedImageUrls = embeddedRowImages.length
+        ? await saveImageBuffers(embeddedRowImages)
+        : [];
+      const { saved: urlImageUrls, failed: failedImageUrls } = rawImageUrls.length
+        ? await resolveImportImageUrls(rawImageUrls)
+        : { saved: [], failed: [] };
+      const imageUrls = [...embeddedImageUrls, ...urlImageUrls];
       const documents = hasDocumentsColumn
         ? parseDocuments(getHeaderValue(normalizedRow, ['documents', 'document']))
         : [];
@@ -522,6 +573,7 @@ export async function POST(req: Request) {
         description,
         casNumber,
         imageUrls,
+        failedImageUrls,
         documentUrls,
         isNewProduct: !existingProduct,
       });
@@ -656,13 +708,13 @@ export async function POST(req: Request) {
           updateData.isFavorite = parseBoolean(isFavorite);
         }
 
-        if (hasImagesColumn) {
-          await prisma.productImage.deleteMany({
-            where: { productId: existingProduct.id },
-          });
-          if (imageUrls.length) {
+        if (hasImagesColumn || embeddedRowImages.length > 0) {
+          if (imageUrls.length > 0) {
+            await prisma.productImage.deleteMany({
+              where: { productId: existingProduct.id },
+            });
             updateData.images = {
-              create: imageUrls.map((imageUrl) => ({ imageUrl })),
+              create: mapImportedImages(imageUrls),
             };
           }
         }
@@ -788,7 +840,7 @@ export async function POST(req: Request) {
                 ? parseBoolean(getHeaderValue(normalizedRow, ['isfavorite']))
                 : false,
             images: imageUrls.length
-              ? { create: imageUrls.map((imageUrl) => ({ imageUrl })) }
+              ? { create: mapImportedImages(imageUrls) }
               : undefined,
             specifications: specifications.length
               ? { create: specifications }

@@ -4,7 +4,7 @@ export function useToast() {
   const [toasts, setToasts] = useState<any[]>([]);
 
   const addToast = (message: string, type: "success" | "error" | "info" = "info", duration = 3000) => {
-    const id = Date.now().toString();
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
     const toast = { id, message, type, duration };
     setToasts((prev) => [...prev, toast]);
   };

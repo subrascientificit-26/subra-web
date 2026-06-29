@@ -73,18 +73,18 @@ export default function SearchFilters({
     <div className="space-y-6 sticky top-4">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h3 className="text-xl font-bold">Filters</h3>
+        <h3 className="text-xl font-bold text-foreground">Filters</h3>
         <button
           onClick={handleClearAll}
-          className="text-sm text-blue-400 hover:text-blue-300 transition"
+          className="text-sm text-primary hover:text-primary-hover transition"
         >
           Clear All
         </button>
       </div>
 
       {/* Category Filter */}
-      <div className="border border-gray-700 rounded-lg p-4">
-        <h4 className="font-semibold mb-4">Category</h4>
+      <div className="border border-border rounded-lg p-4 bg-surface">
+        <h4 className="font-semibold mb-4 text-foreground">Category</h4>
         <div className="space-y-3">
           {categories.map((category) => (
             <label key={category.name} className="flex items-center gap-3 cursor-pointer group">
@@ -92,12 +92,12 @@ export default function SearchFilters({
                 type="checkbox"
                 checked={filters.categories.includes(category.name)}
                 onChange={() => toggleFilter('categories', category.name)}
-                className="w-4 h-4 bg-slate-800 border border-gray-700 rounded cursor-pointer"
+                className="w-4 h-4 bg-surface-elevated border border-border rounded cursor-pointer accent-primary"
               />
-              <span className="text-sm text-gray-300 group-hover:text-white transition">
+              <span className="text-sm text-muted group-hover:text-foreground transition">
                 {category.name}
               </span>
-              <span className="text-xs text-gray-500 ml-auto">
+              <span className="text-xs text-muted/70 ml-auto">
                 ({category.count})
               </span>
             </label>
@@ -106,12 +106,12 @@ export default function SearchFilters({
       </div>
 
       {/* Brand Filter */}
-      <div className="border border-gray-700 rounded-lg p-4">
-        <h4 className="font-semibold mb-4">Brand</h4>
+      <div className="border border-border rounded-lg p-4 bg-surface">
+        <h4 className="font-semibold mb-4 text-foreground">Brand</h4>
         <input
           type="text"
           placeholder="Search brand"
-          className="w-full px-3 py-2 bg-slate-800 border border-gray-700 rounded-lg text-sm text-white placeholder:text-gray-500 focus:outline-none focus:border-blue-500 mb-4"
+          className="w-full px-3 py-2 bg-surface-elevated border border-border rounded-lg text-sm text-foreground placeholder:text-muted focus:outline-none focus:border-primary mb-4"
         />
         <div className="space-y-3">
           {brands.map((brand) => (
@@ -120,12 +120,12 @@ export default function SearchFilters({
                 type="checkbox"
                 checked={filters.brands.includes(brand.name)}
                 onChange={() => toggleFilter('brands', brand.name)}
-                className="w-4 h-4 bg-slate-800 border border-gray-700 rounded cursor-pointer"
+                className="w-4 h-4 bg-surface-elevated border border-border rounded cursor-pointer accent-primary"
               />
-              <span className="text-sm text-gray-300 group-hover:text-white transition">
+              <span className="text-sm text-muted group-hover:text-foreground transition">
                 {brand.name}
               </span>
-              <span className="text-xs text-gray-500 ml-auto">
+              <span className="text-xs text-muted/70 ml-auto">
                 ({brand.count})
               </span>
             </label>
@@ -134,8 +134,8 @@ export default function SearchFilters({
       </div>
 
       {/* Pack Size Filter */}
-      <div className="border border-gray-700 rounded-lg p-4">
-        <h4 className="font-semibold mb-4">Pack Size</h4>
+      <div className="border border-border rounded-lg p-4 bg-surface">
+        <h4 className="font-semibold mb-4 text-foreground">Pack Size</h4>
         <div className="space-y-3">
           {packSizes.map((size) => (
             <label key={size.name} className="flex items-center gap-3 cursor-pointer group">
@@ -143,25 +143,25 @@ export default function SearchFilters({
                 type="checkbox"
                 checked={filters.packSizes.includes(size.name)}
                 onChange={() => toggleFilter('packSizes', size.name)}
-                className="w-4 h-4 bg-slate-800 border border-gray-700 rounded cursor-pointer"
+                className="w-4 h-4 bg-surface-elevated border border-border rounded cursor-pointer accent-primary"
               />
-              <span className="text-sm text-gray-300 group-hover:text-white transition">
+              <span className="text-sm text-muted group-hover:text-foreground transition">
                 {size.name}
               </span>
-              <span className="text-xs text-gray-500 ml-auto">
+              <span className="text-xs text-muted/70 ml-auto">
                 ({size.count})
               </span>
             </label>
           ))}
-          <button className="text-sm text-blue-400 hover:text-blue-300 transition mt-2">
+          <button className="text-sm text-primary hover:text-primary-hover transition mt-2">
             + Show more
           </button>
         </div>
       </div>
 
       {/* Purity/Grade Filter */}
-      <div className="border border-gray-700 rounded-lg p-4">
-        <h4 className="font-semibold mb-4">Purity / Grade</h4>
+      <div className="border border-border rounded-lg p-4 bg-surface">
+        <h4 className="font-semibold mb-4 text-foreground">Purity / Grade</h4>
         <div className="space-y-3">
           {purities.map((purity) => (
             <label key={purity.name} className="flex items-center gap-3 cursor-pointer group">
@@ -169,12 +169,12 @@ export default function SearchFilters({
                 type="checkbox"
                 checked={filters.purities.includes(purity.name)}
                 onChange={() => toggleFilter('purities', purity.name)}
-                className="w-4 h-4 bg-slate-800 border border-gray-700 rounded cursor-pointer"
+                className="w-4 h-4 bg-surface-elevated border border-border rounded cursor-pointer accent-primary"
               />
-              <span className="text-sm text-gray-300 group-hover:text-white transition">
+              <span className="text-sm text-muted group-hover:text-foreground transition">
                 {purity.name}
               </span>
-              <span className="text-xs text-gray-500 ml-auto">
+              <span className="text-xs text-muted/70 ml-auto">
                 ({purity.count})
               </span>
             </label>
@@ -184,10 +184,10 @@ export default function SearchFilters({
 
       {/* Apply Filters Button */}
       <div className="flex gap-2">
-        <button className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded-lg transition">
+        <button className="flex-1 bg-primary hover:bg-primary-hover text-white font-semibold py-2 rounded-lg transition">
           Apply Filters
         </button>
-        <button className="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-semibold py-2 rounded-lg transition border border-gray-700">
+        <button className="flex-1 bg-surface-elevated hover:bg-border text-foreground font-semibold py-2 rounded-lg transition border border-border">
           Reset
         </button>
       </div>

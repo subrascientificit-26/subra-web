@@ -2,8 +2,10 @@ import Image from "next/image";
 import { Link2 } from "lucide-react";
 import {
   FaFacebook,
+  FaInstagram,
   FaLinkedin,
   FaTwitter,
+  FaWhatsapp,
   FaYoutube,
 } from "react-icons/fa";
 
@@ -12,6 +14,8 @@ const BRAND_ICONS: Record<string, typeof FaLinkedin> = {
   facebook: FaFacebook,
   twitter: FaTwitter,
   youtube: FaYoutube,
+  instagram: FaInstagram,
+  whatsapp: FaWhatsapp,
 };
 
 function isImageIcon(icon: string): boolean {
