@@ -19,6 +19,27 @@ import { ToastContainer } from "@/components/Toast";
 import { useToast } from "@/lib/useToast";
 import AuthPageBranding from "@/components/AuthPageBranding";
 import { ROUTES } from "@/lib/routes";
+import ThemeToggle from "@/components/ThemeToggle";
+import {
+  AUTH_ACCENT_LINE_CLASS,
+  AUTH_CARD_ACCENT_LINE_CLASS,
+  AUTH_CARD_CLASS,
+  AUTH_CARD_ICON_WRAPPER_CLASS,
+  AUTH_CARD_SUBTITLE_CLASS,
+  AUTH_CARD_TITLE_CLASS,
+  AUTH_FEATURE_ICON_CLASS,
+  AUTH_FEATURE_ICON_WRAPPER_CLASS,
+  AUTH_FEATURE_LABEL_CLASS,
+  AUTH_FOOTER_TEXT_CLASS,
+  AUTH_INPUT_CLASS,
+  AUTH_INPUT_ICON_CLASS,
+  AUTH_INPUT_WRAPPER_CLASS,
+  AUTH_LEFT_PANEL_CLASS,
+  AUTH_LINK_CLASS,
+  AUTH_OVERLAY_CLASS,
+  AUTH_SUBMIT_BTN_CLASS,
+  AUTH_SUBTITLE_CLASS,
+} from "@/lib/authPageStyles";
 
 
 const inter = Inter({
@@ -138,14 +159,18 @@ export default function RegisterPage() {
         backgroundImage: "url('/Lab-test.jpg')",
       }}
     >
-      <div className="absolute inset-0 bg-[#021126]/85" />
+      <div className={AUTH_OVERLAY_CLASS} />
+
+      <div className="absolute right-4 top-4 z-20">
+        <ThemeToggle />
+      </div>
 
       <div className="relative z-10 flex min-h-screen flex-col">
         <div className="flex flex-1 flex-col lg:flex-row">
 
           {/* LEFT SIDE (UNCHANGED) */}
           <div className="flex w-full items-center justify-start px-4 py-6 sm:px-6 md:px-10 lg:w-1/2 lg:px-0 lg:pl-16 lg:pr-[15%]">
-            <div className="w-full max-w-[650px] text-center text-white lg:text-left">
+            <div className={AUTH_LEFT_PANEL_CLASS}>
 
               <AuthPageBranding />
 
@@ -153,9 +178,9 @@ export default function RegisterPage() {
                 Your Trusted Partner in Scientific Solutions
               </h2>
 
-              <div className="mx-auto mt-4 h-[3px] w-14 bg-[#1d8fff] lg:mx-0" />
+              <div className={AUTH_ACCENT_LINE_CLASS} />
 
-              <p className="mt-5 max-w-[550px] text-sm leading-7 text-gray-300 lg:text-[15px]">
+              <p className={AUTH_SUBTITLE_CLASS}>
                 Explore our extensive range of high-quality specialty chemicals, laboratory reagents, instruments and lab consumables.
               </p>
 
@@ -163,24 +188,24 @@ export default function RegisterPage() {
               <div className="mt-8 flex flex-col gap-6 sm:grid sm:grid-cols-3 sm:gap-5">
 
                 <div className="flex flex-col items-center text-center">
-                  <div className="mb-3 flex h-[72px] w-[72px] items-center justify-center rounded-full border border-[#1d8fff]/30 bg-[#0a1d36]/60">
-                    <FaShieldAlt className="text-[28px] text-[#1d8fff]" />
+                  <div className={AUTH_FEATURE_ICON_WRAPPER_CLASS}>
+                    <FaShieldAlt className={AUTH_FEATURE_ICON_CLASS} />
                   </div>
-                  <p className="text-[13px] font-medium text-white">Quality Assured</p>
+                  <p className={AUTH_FEATURE_LABEL_CLASS}>Quality Assured</p>
                 </div>
 
                 <div className="flex flex-col items-center text-center">
-                  <div className="mb-3 flex h-[72px] w-[72px] items-center justify-center rounded-full border border-[#1d8fff]/30 bg-[#0a1d36]/60">
-                    <FaFlask className="text-[28px] text-[#1d8fff]" />
+                  <div className={AUTH_FEATURE_ICON_WRAPPER_CLASS}>
+                    <FaFlask className={AUTH_FEATURE_ICON_CLASS} />
                   </div>
-                  <p className="text-[13px] font-medium text-white">Wide Range</p>
+                  <p className={AUTH_FEATURE_LABEL_CLASS}>Wide Range</p>
                 </div>
 
                 <div className="flex flex-col items-center text-center">
-                  <div className="mb-3 flex h-[72px] w-[72px] items-center justify-center rounded-full border border-[#1d8fff]/30 bg-[#0a1d36]/60">
-                    <FaHeadset className="text-[28px] text-[#1d8fff]" />
+                  <div className={AUTH_FEATURE_ICON_WRAPPER_CLASS}>
+                    <FaHeadset className={AUTH_FEATURE_ICON_CLASS} />
                   </div>
-                  <p className="text-[13px] font-medium text-white">Reliable Support</p>
+                  <p className={AUTH_FEATURE_LABEL_CLASS}>Reliable Support</p>
                 </div>
 
               </div>
@@ -189,66 +214,66 @@ export default function RegisterPage() {
 
           {/* RIGHT SIDE */}
           <div className="flex w-full items-center justify-center px-4 py-6 lg:w-1/2 lg:px-8">
-            <div className="w-full max-w-[440px] rounded-[24px] border border-white/15 bg-white/5 p-5 backdrop-blur-2xl sm:p-6">
+            <div className={AUTH_CARD_CLASS}>
 
               <div className="mb-4 flex justify-center">
-                <div className="flex h-16 w-16 items-center justify-center rounded-full border border-white/10 bg-[#0f2646]">
-                  <FaUser className="text-2xl text-[#2d8cff]" />
+                <div className={AUTH_CARD_ICON_WRAPPER_CLASS}>
+                  <FaUser className="text-2xl text-primary" />
                 </div>
               </div>
 
-              <h2 className="text-center text-2xl font-medium text-white">
+              <h2 className={AUTH_CARD_TITLE_CLASS}>
                 Create Account
               </h2>
 
-              <p className="mt-2 text-center text-sm text-gray-300">
+              <p className={AUTH_CARD_SUBTITLE_CLASS}>
                 Register to get started
               </p>
 
-              <div className="mx-auto mt-4 h-[3px] w-10 bg-[#1d8fff]" />
+              <div className={AUTH_CARD_ACCENT_LINE_CLASS} />
 
               <ToastContainer toasts={toasts} onClose={removeToast} />
 
               <div className="mt-5 space-y-3">
 
                 {/* EMAIL */}
-                <div className="flex h-11 items-center rounded-xl border border-white/15 px-4">
-                  <FaUser className="mr-3 text-gray-400" />
+                <div className={AUTH_INPUT_WRAPPER_CLASS}>
+                  <FaUser className={AUTH_INPUT_ICON_CLASS} />
                   <input
                     type="email"
                     placeholder="Email Address"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full bg-transparent text-sm text-white outline-none"
+                    className={AUTH_INPUT_CLASS}
                   />
                 </div>
 
                 {/* PASSWORD */}
-                <div className="flex h-11 items-center rounded-xl border border-white/15 px-4">
-                  <FaLock className="mr-3 text-gray-400" />
+                <div className={AUTH_INPUT_WRAPPER_CLASS}>
+                  <FaLock className={AUTH_INPUT_ICON_CLASS} />
                   <input
                     type={showPassword ? "text" : "password"}
                     placeholder="Password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="w-full bg-transparent text-sm text-white outline-none"
+                    className={AUTH_INPUT_CLASS}
                   />
 
                   {showPassword ? (
                     <FaEyeSlash
                       onClick={() => setShowPassword(false)}
-                      className="cursor-pointer text-gray-400"
+                      className={`cursor-pointer ${AUTH_INPUT_ICON_CLASS} mr-0`}
                     />
                   ) : (
                     <FaEye
                       onClick={() => setShowPassword(true)}
-                      className="cursor-pointer text-gray-400"
+                      className={`cursor-pointer ${AUTH_INPUT_ICON_CLASS} mr-0`}
                     />
                   )}
                 </div>
 
                 {/* PASSWORD RULES UI */}
-                <div className="text-xs text-gray-400 pl-1">
+                <div className="text-xs text-muted pl-1">
                   {[
                     "8+ chars",
                     "Uppercase",
@@ -272,25 +297,25 @@ export default function RegisterPage() {
                 </div>
 
                 {/* CONFIRM PASSWORD */}
-                <div className="flex h-11 items-center rounded-xl border border-white/15 px-4">
-                  <FaLock className="mr-3 text-gray-400" />
+                <div className={AUTH_INPUT_WRAPPER_CLASS}>
+                  <FaLock className={AUTH_INPUT_ICON_CLASS} />
                   <input
                     type={showConfirmPassword ? "text" : "password"}
                     placeholder="Confirm Password"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full bg-transparent text-sm text-white outline-none"
+                    className={AUTH_INPUT_CLASS}
                   />
 
                   {showConfirmPassword ? (
                     <FaEyeSlash
                       onClick={() => setShowConfirmPassword(false)}
-                      className="cursor-pointer text-gray-400"
+                      className={`cursor-pointer ${AUTH_INPUT_ICON_CLASS} mr-0`}
                     />
                   ) : (
                     <FaEye
                       onClick={() => setShowConfirmPassword(true)}
-                      className="cursor-pointer text-gray-400"
+                      className={`cursor-pointer ${AUTH_INPUT_ICON_CLASS} mr-0`}
                     />
                   )}
                 </div>
@@ -301,14 +326,14 @@ export default function RegisterPage() {
               <button
                 onClick={handleRegister}
                 disabled={loading || !isPasswordValid}
-                className="mt-5 h-11 w-full cursor-pointer rounded-xl bg-gradient-to-b from-[#1f8dff] to-[#005fe0] text-sm font-semibold text-white transition-all duration-300 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                className={`${AUTH_SUBMIT_BTN_CLASS} mt-5`}
               >
                 {loading ? "REGISTERING..." : "REGISTER"}
               </button>
 
-              <p className="mt-5 text-center text-sm text-gray-400">
+              <p className={AUTH_FOOTER_TEXT_CLASS}>
                 Already have an account?{" "}
-                <Link href="/login" className="text-[#2d8cff] hover:underline">
+                <Link href="/login" className={AUTH_LINK_CLASS}>
                   Login
                 </Link>
               </p>

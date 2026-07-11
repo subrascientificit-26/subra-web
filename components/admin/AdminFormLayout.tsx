@@ -30,7 +30,7 @@ export default function AdminFormLayout({
   const router = useRouter();
 
   return (
-    <div className="min-h-screen bg-[#020817] p-3">
+    <div className="min-h-screen bg-background text-foreground p-3">
       <div className="max-w-7xl mx-auto w-full">
         {/* HEADER */}
         <div className="flex items-center gap-3 mb-6">
@@ -39,9 +39,9 @@ export default function AdminFormLayout({
               onClick={() => router.back()}
               className="
                 p-2 rounded-lg
-                bg-[#0f172a] hover:bg-[#1e293b]
-                border border-[#1e293b]
-                text-[#94a3b8] hover:text-white
+                bg-surface-elevated hover:bg-surface
+                border border-border
+                text-muted hover:text-foreground
                 transition-all duration-200
                 cursor-pointer
               "
@@ -50,11 +50,11 @@ export default function AdminFormLayout({
             </button>
           )}
           <div>
-            <h1 className="text-2xl lg:text-3xl font-bold text-white">
+            <h1 className="text-2xl lg:text-3xl font-bold text-foreground">
               {title}
             </h1>
             {description && (
-              <p className="text-[#94a3b8] mt-1 text-sm">
+              <p className="text-muted mt-1 text-sm">
                 {description}
               </p>
             )}
@@ -77,8 +77,8 @@ export default function AdminFormLayout({
         <form
           onSubmit={onSubmit}
           className="
-            bg-[#0f172a]
-            border border-[#1e293b]
+            bg-surface
+            border border-border
             rounded-xl
             p-6 md:p-8
             space-y-6
@@ -94,8 +94,8 @@ export default function AdminFormLayout({
               className="
                 px-6 py-2
                 rounded-lg
-                bg-[#2563eb] hover:bg-[#1d4ed8]
-                disabled:bg-[#1e293b] disabled:cursor-not-allowed
+                bg-primary hover:bg-primary-hover
+                disabled:bg-surface-elevated disabled:cursor-not-allowed
                 text-white text-sm
                 font-medium
                 transition-all duration-200
@@ -110,9 +110,9 @@ export default function AdminFormLayout({
               className="
                 px-6 py-2
                 rounded-lg
-                bg-[#0f172a] hover:bg-[#1e293b]
-                border border-[#1e293b]
-                text-[#94a3b8] hover:text-white
+                bg-surface-elevated hover:bg-surface
+                border border-border
+                text-muted hover:text-foreground
                 text-sm
                 font-medium
                 transition-all duration-200

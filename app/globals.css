@@ -186,26 +186,24 @@ select:invalid:not(:placeholder-shown) {
 
 /* Custom Scrollbar */
 .custom-scrollbar::-webkit-scrollbar {
-  width: 8px; /* Increase width */
+  width: 8px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: var(--surface-elevated);
   border-radius: 10px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #94a3b8;
+  background: var(--muted);
   border-radius: 10px;
-  /* border: 2px solid #f1f5f9; */
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #64748b;
+  background: var(--foreground);
 }
 
-/* Firefox */
 .custom-scrollbar {
   scrollbar-width: auto;
-  /* scrollbar-color: #94a3b8 #f1f5f9; */
+  scrollbar-color: var(--muted) var(--surface-elevated);
 }

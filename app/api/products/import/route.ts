@@ -4,15 +4,22 @@ import { requireAdmin } from '@/lib/auth';
 import * as XLSX from 'xlsx';
 import {
   formatImportErrors,
+  formatImportAssetWarnings,
+  formatImportRowMessage,
   getMissingImportColumns,
+  hasImportUpdateChanges,
   isImportRowEmpty,
+  isValidImportAssetUrl,
   type ImportRowError,
+  type ImportRowResult,
   validateImportRow,
 } from '@/lib/productImportValidation';
-import { resolveImportImageUrls, saveImageBuffers } from '@/lib/productImages';
-import { extractRowImagesFromWorkbook } from '@/lib/excelWorkbookImages';
-
-type DocumentType = 'COA' | 'SDS' | 'OTHER';
+import { saveImageBuffers, saveImagesFromUrls } from '@/lib/productImages';
+import {
+  parseImportDocuments,
+  resolveImportDocuments,
+} from '@/lib/productDocuments';
+import { extractRowImagesFromWorkbook } from '@/lib/excelWorkbookImages'; 
 
 function normalizeText(value: unknown) {
   if (value === undefined || value === null) {
@@ -20,6 +27,51 @@ function normalizeText(value: unknown) {
   }
 
   return String(value).trim();
+}
+
+function parsePackSizeEntry(entry: unknown) {
+  if (!entry) {
+    return null;
+  }
+
+  if (typeof entry === 'object') {
+    const item = entry as Record<string, unknown>;
+
+    const size = normalizeText(item.size);
+    const price = parseNumber(item.price);
+    const stock = parseNumber(item.stock);
+
+    if (!size) {
+      return null;
+    }
+
+    return {
+      size,
+      price: price ?? 0,
+      stock: stock ?? 0,
+    };
+  }
+
+  const text = normalizeText(entry);
+
+  if (!text) {
+    return null;
+  }
+
+  const parts = text
+    .split('|')
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  if (parts.length >= 2) {
+    return {
+      size: parts[0],
+      price: parseNumber(parts[1]) ?? 0,
+      stock: parseNumber(parts[2]) ?? 0,
+    };
+  }
+
+  return null;
 }
 
 function normalizeRow(row: Record<string, unknown>) {
@@ -169,140 +221,6 @@ function parseImageUrls(value: unknown) {
     .filter(Boolean);
 }
 
-function normalizeDocumentType(type: unknown): DocumentType {
-  const normalized = normalizeText(type).toUpperCase();
-
-  if (normalized === 'COA' || normalized === 'SDS') {
-    return normalized;
-  }
-
-  return 'OTHER';
-}
-
-function parseDocumentEntry(entry: unknown) {
-  if (!entry) {
-    return null;
-  }
-
-  if (typeof entry === 'object') {
-    const document = entry as Record<string, unknown>;
-
-    const name = normalizeText(document.name);
-    const fileUrl = normalizeText(
-      document.fileUrl || document.url || document.link
-    );
-
-    if (!name || !fileUrl) {
-      return null;
-    }
-
-    return {
-      name,
-      fileUrl,
-      type: normalizeDocumentType(document.type),
-    };
-  }
-
-  const text = normalizeText(entry);
-
-  if (!text) {
-    return null;
-  }
-
-  const parts = text
-    .split('|')
-    .map((part) => part.trim())
-    .filter(Boolean);
-
-  if (parts.length >= 2) {
-    return {
-      name: parts[0],
-      fileUrl: parts[1],
-      type: normalizeDocumentType(parts[2]),
-    };
-  }
-
-  return null;
-}
-
-function parseDocuments(value: unknown) {
-  if (!value) {
-    return [];
-  }
-
-  if (Array.isArray(value)) {
-    return value
-      .map((item) => parseDocumentEntry(item))
-      .filter(Boolean) as Array<{
-      name: string;
-      fileUrl: string;
-      type: DocumentType;
-    }>;
-  }
-
-  const text = normalizeText(value);
-
-  if (!text) {
-    return [];
-  }
-
-  return text
-    .split('\n')
-    .map((item) => item.trim())
-    .filter(Boolean)
-    .map((item) => parseDocumentEntry(item))
-    .filter(Boolean) as Array<{
-    name: string;
-    fileUrl: string;
-    type: DocumentType;
-  }>;
-}
-
-function parsePackSizeEntry(entry: unknown) {
-  if (!entry) {
-    return null;
-  }
-
-  if (typeof entry === 'object') {
-    const item = entry as Record<string, unknown>;
-
-    const size = normalizeText(item.size);
-    const price = parseNumber(item.price);
-    const stock = parseNumber(item.stock);
-
-    if (!size) {
-      return null;
-    }
-
-    return {
-      size,
-      price: price ?? 0,
-      stock: stock ?? 0,
-    };
-  }
-
-  const text = normalizeText(entry);
-
-  if (!text) {
-    return null;
-  }
-
-  const parts = text
-    .split('|')
-    .map((part) => part.trim())
-    .filter(Boolean);
-
-  if (parts.length >= 2) {
-    return {
-      size: parts[0],
-      price: parseNumber(parts[1]) ?? 0,
-      stock: parseNumber(parts[2]) ?? 0,
-    };
-  }
-
-  return null;
-}
-
 function parsePackSizes(value: unknown) {
   if (!value) {
     return [];
@@ -380,7 +298,7 @@ function resolveWorksheetHyperlinks(worksheet: XLSX.WorkSheet) {
     const cell = worksheet[address];
     const target = cell?.l?.Target;
 
-    if (target) {
+    if (target && isValidImportAssetUrl(String(target))) {
       cell.v = target;
       cell.t = 's';
     }
@@ -402,7 +320,47 @@ const IMAGE_COLUMN_KEYS = [
   'pictures',
   'main image',
   'main_image',
+  'main image url',
+  'main_image_url',
 ];
+
+const GALLERY_IMAGE_COLUMN_KEYS = [
+  'gallery image urls',
+  'gallery_image_urls',
+  'gallery images',
+  'gallery_images',
+  'gallery image url',
+  'gallery_image_url',
+];
+
+const CAS_COLUMN_KEYS = ['casnumber', 'cas no', 'cas number', 'cas_no'];
+
+const SAFETY_INFO_COLUMN_KEYS = ['safetyinfo', 'safety info', 'safety information'];
+
+const AR_GRADE_COLUMN_KEYS = [
+  'argrade',
+  'ar grade',
+  'ar_grade',
+  'ar grade (true/false)',
+];
+
+const IN_STOCK_COLUMN_KEYS = [
+  'isinstock',
+  'in stock',
+  'in_stock',
+  'in stock (true/false)',
+];
+
+const BEST_SELLER_COLUMN_KEYS = [
+  'isbestseller',
+  'best seller',
+  'best_seller',
+  'best seller (true/false)',
+];
+
+const PACK_SIZE_COLUMN_KEYS = ['packsize', 'pack size', 'pack_size'];
+const PACK_QUANTITY_COLUMN_KEYS = ['quantity', 'pack quantity', 'pack_quantity'];
+const PACK_UNIT_COLUMN_KEYS = ['unit', 'pack unit', 'pack_unit'];
 
 function mapImportedImages(imageUrls: string[]) {
   return imageUrls.map((imageUrl, index) => ({
@@ -437,6 +395,89 @@ function getOptionalValue(
   }
 
   return getHeaderValue(row, keys);
+}
+
+function parsePackSizeFromColumns(
+  row: Record<string, unknown>,
+  headers: Set<string>,
+  price: number
+) {
+  const packSize = normalizeText(
+    getOptionalValue(row, headers, PACK_SIZE_COLUMN_KEYS) ?? ''
+  );
+  const unit = normalizeText(
+    getOptionalValue(row, headers, PACK_UNIT_COLUMN_KEYS) ?? ''
+  );
+  const quantityRaw = getOptionalValue(row, headers, PACK_QUANTITY_COLUMN_KEYS);
+
+  if (!packSize && !unit) {
+    return [];
+  }
+
+  const size = [packSize, unit].filter(Boolean).join(' ').trim();
+  if (!size) {
+    return [];
+  }
+
+  const stock = parseNumber(quantityRaw) ?? 0;
+
+  return [
+    {
+      size,
+      price,
+      stock,
+    },
+  ];
+}
+
+async function findExistingProductForImport(name: string, casNumber: string) {
+  const normalizedCas = normalizeText(casNumber);
+  const include = {
+    images: true,
+    specifications: true,
+    documents: true,
+    packSizes: true,
+    subCategory: true,
+  } as const;
+
+  if (normalizedCas) {
+    const byCas = await prisma.product.findFirst({
+      where: {
+        casNumber: normalizedCas,
+        isDeleted: false,
+      },
+      include,
+    });
+
+    if (byCas) {
+      return byCas;
+    }
+  }
+
+  if (!name) {
+    return null;
+  }
+
+  const byName = await prisma.product.findFirst({
+    where: {
+      name,
+      isDeleted: false,
+    },
+    include,
+  });
+
+  if (!byName) {
+    return null;
+  }
+
+  const existingCas = normalizeText(byName.casNumber ?? '');
+
+  // Same product name but a different CAS number should create a new product.
+  if (existingCas && normalizedCas && existingCas !== normalizedCas) {
+    return null;
+  }
+
+  return byName;
 }
 
 export async function POST(req: Request) {
@@ -498,7 +539,9 @@ export async function POST(req: Request) {
     let imported = 0;
     let updated = 0;
     let created = 0;
+    let unchanged = 0;
     const rowErrors: ImportRowError[] = [];
+    const rowResults: ImportRowResult[] = [];
 
     for (let index = 0; index < rows.length; index++) {
       const row = rows[index];
@@ -531,39 +574,54 @@ export async function POST(req: Request) {
         getHeaderValue(normalizedRow, ['description'])
       );
       const casNumber = normalizeText(
-        getOptionalValue(normalizedRow, availableHeaders, ['casnumber', 'cas no']) ??
-          ''
+        getHeaderValue(normalizedRow, CAS_COLUMN_KEYS) ?? ''
       );
 
-      const hasImagesColumn = hasColumn(availableHeaders, IMAGE_COLUMN_KEYS);
+      const hasMainImageColumn = hasColumn(availableHeaders, IMAGE_COLUMN_KEYS);
+      const hasGalleryImageColumn = hasColumn(availableHeaders, GALLERY_IMAGE_COLUMN_KEYS);
+      const hasLegacyImagesColumn =
+        hasMainImageColumn &&
+        !hasGalleryImageColumn &&
+        hasColumn(availableHeaders, ['images', 'image', 'image url', 'image_url']);
+
+      const mainImageUrls = hasMainImageColumn
+        ? parseImageUrls(getHeaderValue(normalizedRow, IMAGE_COLUMN_KEYS))
+        : [];
+      const galleryImageUrls = hasGalleryImageColumn
+        ? parseImageUrls(getHeaderValue(normalizedRow, GALLERY_IMAGE_COLUMN_KEYS))
+        : [];
+      const rawImageUrls = hasLegacyImagesColumn
+        ? mainImageUrls
+        : [...mainImageUrls, ...galleryImageUrls];
+
       const hasDocumentsColumn = hasColumn(availableHeaders, [
         'documents',
         'document',
       ]);
 
-      const rawImageUrls = hasImagesColumn
-        ? parseImageUrls(getHeaderValue(normalizedRow, IMAGE_COLUMN_KEYS))
-        : [];
       const embeddedRowImages = rowImageMap.get(rowNumber) ?? [];
       const embeddedImageUrls = embeddedRowImages.length
         ? await saveImageBuffers(embeddedRowImages)
         : [];
       const { saved: urlImageUrls, failed: failedImageUrls } = rawImageUrls.length
-        ? await resolveImportImageUrls(rawImageUrls)
+        ? await saveImagesFromUrls(rawImageUrls)
         : { saved: [], failed: [] };
       const imageUrls = [...embeddedImageUrls, ...urlImageUrls];
-      const documents = hasDocumentsColumn
-        ? parseDocuments(getHeaderValue(normalizedRow, ['documents', 'document']))
+      const parsedDocuments = hasDocumentsColumn
+        ? parseImportDocuments(
+            getHeaderValue(normalizedRow, ['documents', 'document'])
+          )
         : [];
+      const { documents, failed: failedDocumentUrls } = parsedDocuments.length
+        ? await resolveImportDocuments(parsedDocuments)
+        : { documents: [], failed: [] };
       const documentUrls = documents.map((document) => document.fileUrl);
-
-      const existingProduct = await prisma.product.findFirst({
-        where: {
-          name: {
-            equals: name,
-          },
-        },
+      const assetWarnings = formatImportAssetWarnings({
+        failedImageUrls,
+        failedDocumentUrls,
       });
+
+      const existingProduct = await findExistingProductForImport(name, casNumber);
 
       const validationError = validateImportRow({
         rowNumber,
@@ -573,18 +631,28 @@ export async function POST(req: Request) {
         description,
         casNumber,
         imageUrls,
-        failedImageUrls,
         documentUrls,
         isNewProduct: !existingProduct,
       });
 
       if (validationError) {
         rowErrors.push(validationError);
+        rowResults.push({
+          row: rowNumber,
+          name: name || `Row ${rowNumber}`,
+          status: 'failed',
+          message: formatImportRowMessage(
+            validationError.action,
+            'failure',
+            validationError.errors.join('; ')
+          ),
+        });
         continue;
       }
 
       const priceValue = getOptionalValue(normalizedRow, availableHeaders, ['price']);
       const stockValue = getOptionalValue(normalizedRow, availableHeaders, ['stock']);
+      const parsedPrice = priceValue !== undefined ? parseNumber(priceValue) ?? 0 : 0;
 
       const category = await ensureCategory(categoryName);
       const subCategory = await ensureSubCategory(
@@ -599,7 +667,11 @@ export async function POST(req: Request) {
         'packsizes',
         'pack sizes',
         'packsize',
+        ...PACK_SIZE_COLUMN_KEYS,
       ]);
+      const hasSeparatePackColumns =
+        hasColumn(availableHeaders, PACK_SIZE_COLUMN_KEYS) ||
+        hasColumn(availableHeaders, PACK_UNIT_COLUMN_KEYS);
 
       const specifications = hasSpecsColumn
         ? parseSpecifications(
@@ -607,10 +679,27 @@ export async function POST(req: Request) {
           )
         : [];
       const packSizes = hasPackSizesColumn
-        ? parsePackSizes(
-            getHeaderValue(normalizedRow, ['packsizes', 'pack sizes', 'packsize'])
-          )
-        : [];
+        ? hasSeparatePackColumns && !hasColumn(availableHeaders, ['packsizes', 'pack sizes'])
+          ? parsePackSizeFromColumns(normalizedRow, availableHeaders, parsedPrice)
+          : parsePackSizes(
+              getHeaderValue(normalizedRow, ['packsizes', 'pack sizes', 'packsize'])
+            )
+        : hasSeparatePackColumns
+          ? parsePackSizeFromColumns(normalizedRow, availableHeaders, parsedPrice)
+          : [];
+
+      const hasImagesColumn =
+        hasMainImageColumn || hasGalleryImageColumn || embeddedRowImages.length > 0;
+      const shouldReplaceImages =
+        hasImagesColumn &&
+        (imageUrls.length > 0 ||
+          (rawImageUrls.length === 0 &&
+            embeddedRowImages.length === 0 &&
+            failedImageUrls.length === 0));
+      const shouldReplaceDocuments =
+        hasDocumentsColumn &&
+        (documents.length > 0 ||
+          (parsedDocuments.length === 0 && failedDocumentUrls.length === 0));
 
       if (existingProduct) {
         const updateData: Record<string, unknown> = {
@@ -644,16 +733,14 @@ export async function POST(req: Request) {
           updateData.description = normalizeText(description) || null;
         }
 
-        const casNumber = getOptionalValue(normalizedRow, availableHeaders, [
-          'casnumber',
-          'cas no',
-        ]);
-        if (casNumber !== undefined) {
-          updateData.casNumber = normalizeText(casNumber) || null;
+        const casNumberValue = getOptionalValue(normalizedRow, availableHeaders, CAS_COLUMN_KEYS);
+        if (casNumberValue !== undefined) {
+          updateData.casNumber = normalizeText(casNumberValue) || null;
         }
 
         const molecularFormula = getOptionalValue(normalizedRow, availableHeaders, [
           'molecularformula',
+          'molecular formula',
         ]);
         if (molecularFormula !== undefined) {
           updateData.molecularFormula = normalizeText(molecularFormula) || null;
@@ -661,6 +748,7 @@ export async function POST(req: Request) {
 
         const molecularWeight = getOptionalValue(normalizedRow, availableHeaders, [
           'molecularweight',
+          'molecular weight',
         ]);
         if (molecularWeight !== undefined) {
           updateData.molecularWeight = parseNumber(molecularWeight);
@@ -673,23 +761,22 @@ export async function POST(req: Request) {
           updateData.applications = normalizeText(applications) || null;
         }
 
-        const safetyInfo = getOptionalValue(normalizedRow, availableHeaders, [
-          'safetyinfo',
-        ]);
+        const safetyInfo = getOptionalValue(normalizedRow, availableHeaders, SAFETY_INFO_COLUMN_KEYS);
         if (safetyInfo !== undefined) {
           updateData.safetyInfo = normalizeText(safetyInfo) || null;
         }
 
-        const isInStock = getOptionalValue(normalizedRow, availableHeaders, [
-          'isinstock',
-        ]);
+        const isInStock = getOptionalValue(normalizedRow, availableHeaders, IN_STOCK_COLUMN_KEYS);
         if (isInStock !== undefined) {
           updateData.isInStock = parseBoolean(isInStock, true);
         }
 
-        const isBestSeller = getOptionalValue(normalizedRow, availableHeaders, [
-          'isbestseller',
-        ]);
+        const isArGrade = getOptionalValue(normalizedRow, availableHeaders, AR_GRADE_COLUMN_KEYS);
+        if (isArGrade !== undefined) {
+          updateData.isArGrade = parseBoolean(isArGrade);
+        }
+
+        const isBestSeller = getOptionalValue(normalizedRow, availableHeaders, BEST_SELLER_COLUMN_KEYS);
         if (isBestSeller !== undefined) {
           updateData.isBestSeller = parseBoolean(isBestSeller);
         }
@@ -708,42 +795,84 @@ export async function POST(req: Request) {
           updateData.isFavorite = parseBoolean(isFavorite);
         }
 
-        if (hasImagesColumn || embeddedRowImages.length > 0) {
+        if (shouldReplaceImages) {
           if (imageUrls.length > 0) {
-            await prisma.productImage.deleteMany({
-              where: { productId: existingProduct.id },
-            });
             updateData.images = {
               create: mapImportedImages(imageUrls),
             };
           }
         }
 
+        if (hasSpecsColumn && specifications.length) {
+          updateData.specifications = { create: specifications };
+        }
+
+        if (shouldReplaceDocuments && documents.length) {
+          updateData.documents = { create: documents };
+        }
+
+        if ((hasPackSizesColumn || hasSeparatePackColumns) && packSizes.length) {
+          updateData.packSizes = { create: packSizes };
+        }
+
+        const hasChanges = hasImportUpdateChanges({
+          existing: existingProduct,
+          updateData,
+          imageUrls: shouldReplaceImages ? imageUrls : [],
+          specifications,
+          documents: shouldReplaceDocuments ? documents : existingProduct.documents,
+          packSizes,
+          hasImagesColumn: shouldReplaceImages,
+          hasSpecsColumn,
+          hasDocumentsColumn: shouldReplaceDocuments,
+          hasPackSizesColumn: hasPackSizesColumn || hasSeparatePackColumns,
+        });
+
+        if (!hasChanges && assetWarnings.length === 0) {
+          unchanged++;
+          rowResults.push({
+            row: rowNumber,
+            name,
+            status: 'unchanged',
+            message: formatImportRowMessage('update', 'unchanged'),
+          });
+          continue;
+        }
+
+        if (!hasChanges && assetWarnings.length > 0) {
+          unchanged++;
+          rowResults.push({
+            row: rowNumber,
+            name,
+            status: 'unchanged',
+            message: formatImportRowMessage('update', 'unchanged', undefined, assetWarnings),
+            warnings: assetWarnings,
+          });
+          continue;
+        }
+
+        if (shouldReplaceImages) {
+          await prisma.productImage.deleteMany({
+            where: { productId: existingProduct.id },
+          });
+        }
+
         if (hasSpecsColumn) {
           await prisma.productSpecification.deleteMany({
             where: { productId: existingProduct.id },
           });
-          if (specifications.length) {
-            updateData.specifications = { create: specifications };
-          }
         }
 
-        if (hasDocumentsColumn) {
+        if (shouldReplaceDocuments) {
           await prisma.productDocument.deleteMany({
             where: { productId: existingProduct.id },
           });
-          if (documents.length) {
-            updateData.documents = { create: documents };
-          }
         }
 
-        if (hasPackSizesColumn) {
+        if (hasPackSizesColumn || hasSeparatePackColumns) {
           await prisma.productPackSize.deleteMany({
             where: { productId: existingProduct.id },
           });
-          if (packSizes.length) {
-            updateData.packSizes = { create: packSizes };
-          }
         }
 
         await prisma.product.update({
@@ -752,6 +881,13 @@ export async function POST(req: Request) {
         });
 
         updated++;
+        rowResults.push({
+          row: rowNumber,
+          name,
+          status: 'updated',
+          message: formatImportRowMessage('update', 'success', undefined, assetWarnings),
+          warnings: assetWarnings.length ? assetWarnings : undefined,
+        });
       } else {
         const slug = await generateUniqueSlug(name);
 
@@ -775,29 +911,29 @@ export async function POST(req: Request) {
                   ) || undefined
                 : undefined,
             description,
-            casNumber:
-              getOptionalValue(normalizedRow, availableHeaders, [
-                'casnumber',
-                'cas no',
-              ]) !== undefined
-                ? normalizeText(
-                    getHeaderValue(normalizedRow, ['casnumber', 'cas no'])
-                  ) || undefined
-                : undefined,
+            casNumber,
             molecularFormula:
               getOptionalValue(normalizedRow, availableHeaders, [
                 'molecularformula',
+                'molecular formula',
               ]) !== undefined
                 ? normalizeText(
-                    getHeaderValue(normalizedRow, ['molecularformula'])
+                    getHeaderValue(normalizedRow, [
+                      'molecularformula',
+                      'molecular formula',
+                    ])
                   ) || undefined
                 : undefined,
             molecularWeight:
               getOptionalValue(normalizedRow, availableHeaders, [
                 'molecularweight',
+                'molecular weight',
               ]) !== undefined
                 ? parseNumber(
-                    getHeaderValue(normalizedRow, ['molecularweight'])
+                    getHeaderValue(normalizedRow, [
+                      'molecularweight',
+                      'molecular weight',
+                    ])
                   ) ?? undefined
                 : undefined,
             applications:
@@ -809,25 +945,29 @@ export async function POST(req: Request) {
                   ) || undefined
                 : undefined,
             safetyInfo:
-              getOptionalValue(normalizedRow, availableHeaders, ['safetyinfo']) !==
+              getOptionalValue(normalizedRow, availableHeaders, SAFETY_INFO_COLUMN_KEYS) !==
               undefined
                 ? normalizeText(
-                    getHeaderValue(normalizedRow, ['safetyinfo'])
+                    getHeaderValue(normalizedRow, SAFETY_INFO_COLUMN_KEYS)
                   ) || undefined
                 : undefined,
             isInStock:
-              getOptionalValue(normalizedRow, availableHeaders, ['isinstock']) !==
+              getOptionalValue(normalizedRow, availableHeaders, IN_STOCK_COLUMN_KEYS) !==
               undefined
                 ? parseBoolean(
-                    getHeaderValue(normalizedRow, ['isinstock']),
+                    getHeaderValue(normalizedRow, IN_STOCK_COLUMN_KEYS),
                     true
                   )
                 : true,
+            isArGrade:
+              getOptionalValue(normalizedRow, availableHeaders, AR_GRADE_COLUMN_KEYS) !==
+              undefined
+                ? parseBoolean(getHeaderValue(normalizedRow, AR_GRADE_COLUMN_KEYS))
+                : false,
             isBestSeller:
-              getOptionalValue(normalizedRow, availableHeaders, [
-                'isbestseller',
-              ]) !== undefined
-                ? parseBoolean(getHeaderValue(normalizedRow, ['isbestseller']))
+              getOptionalValue(normalizedRow, availableHeaders, BEST_SELLER_COLUMN_KEYS) !==
+              undefined
+                ? parseBoolean(getHeaderValue(normalizedRow, BEST_SELLER_COLUMN_KEYS))
                 : false,
             isFeatured:
               getOptionalValue(normalizedRow, availableHeaders, ['isfeatured']) !==
@@ -855,6 +995,13 @@ export async function POST(req: Request) {
         });
 
         created++;
+        rowResults.push({
+          row: rowNumber,
+          name,
+          status: 'created',
+          message: formatImportRowMessage('create', 'success', undefined, assetWarnings),
+          warnings: assetWarnings.length ? assetWarnings : undefined,
+        });
       }
 
       imported++;
@@ -873,22 +1020,45 @@ export async function POST(req: Request) {
       );
     }
 
-    const messageParts = [
-      `Imported ${imported} product(s): ${created} created, ${updated} updated`,
-    ];
+    const messageParts: string[] = [];
+
+    if (created > 0) {
+      messageParts.push(`${created} product(s) created`);
+    }
+
+    if (updated > 0) {
+      messageParts.push(`${updated} product(s) updated`);
+    }
+
+    if (unchanged > 0) {
+      messageParts.push(`${unchanged} product(s) unchanged (no field changes)`);
+    }
 
     if (formattedErrors.length) {
       messageParts.push(`${formattedErrors.length} row(s) failed validation`);
     }
 
+    const warningCount = rowResults.reduce(
+      (count, result) => count + (result.warnings?.length ?? 0),
+      0
+    );
+
+    if (warningCount > 0) {
+      messageParts.push(`${warningCount} asset warning(s) — check row details`);
+    }
+
     return NextResponse.json({
       success: true,
-      message: `${messageParts.join('; ')}.`,
+      message: messageParts.length
+        ? `${messageParts.join('; ')}.`
+        : 'Import completed.',
       imported,
       created,
       updated,
+      unchanged,
       failed: formattedErrors.length,
       errors: formattedErrors,
+      rowResults,
     });
   } catch (error: unknown) {
     console.error(error);

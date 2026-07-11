@@ -1,6 +1,8 @@
 'use client';
 
+import Link from 'next/link';
 import { Headphones, Package } from 'lucide-react';
+import { ROUTES } from '@/lib/routes';
 
 interface ProductSidebarProps {
   categories: string[];
@@ -17,9 +19,9 @@ export default function ProductSidebar({
 
   return (
     <aside className="w-full md:w-56 lg:w-64 flex-shrink-0 space-y-5">
-      <div className="overflow-hidden rounded-2xl border border-gray-700 bg-[#071224]/90 shadow-lg">
-        <div className="border-b border-gray-700 px-4 py-4">
-          <h3 className="text-sm font-bold uppercase tracking-wide text-blue-400 lg:text-base">
+      <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-lg">
+        <div className="border-b border-border px-4 py-4">
+          <h3 className="text-sm font-bold uppercase tracking-wide text-primary lg:text-base">
             Categories
           </h3>
         </div>
@@ -35,8 +37,8 @@ export default function ProductSidebar({
                 onClick={() => onSelectCategory(category)}
                 className={`mb-1 flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm transition-all duration-200 ${
                   isActive
-                    ? 'bg-blue-600 text-white'
-                    : 'text-gray-300 hover:bg-gray-800/70 hover:text-white'
+                    ? 'bg-primary text-white'
+                    : 'text-muted hover:bg-surface-elevated hover:text-foreground'
                 }`}
               >
                 <Package size={18} className="flex-shrink-0" />
@@ -50,25 +52,28 @@ export default function ProductSidebar({
         </div>
       </div>
 
-      <div className="rounded-2xl border border-gray-700 bg-[#071224]/90 p-5 shadow-lg">
+      <div className="rounded-2xl border border-border bg-surface p-5 shadow-lg">
         <div className="mb-4 flex items-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-600/20">
-            <Headphones size={18} className="text-blue-400" />
+          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/20">
+            <Headphones size={18} className="text-primary" />
           </div>
 
           <div>
-            <h4 className="text-sm font-bold text-white">Need Assistance?</h4>
-            <p className="text-xs text-gray-400">We are here to help</p>
+            <h4 className="text-sm font-bold text-foreground">Need Assistance?</h4>
+            <p className="text-xs text-muted">We are here to help</p>
           </div>
         </div>
 
-        <p className="mb-4 text-sm leading-6 text-gray-400">
+        <p className="mb-4 text-sm leading-6 text-muted">
           Contact our support team for product inquiries, quotations and technical help.
         </p>
 
-        <button className="w-full rounded-xl bg-blue-600 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700">
+        <Link
+          href={ROUTES.enquiry}
+          className="block w-full rounded-xl bg-primary py-2.5 text-center text-sm font-medium text-white transition hover:bg-primary-hover"
+        >
           Contact Support
-        </button>
+        </Link>
       </div>
     </aside>
   );

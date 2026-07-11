@@ -3,9 +3,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
+import { toast } from 'sonner';
 
 import Navbar from '@/components/Navbar';
 import Footer from '@/components/Footer';
+import ConfirmDialog from '@/components/ConfirmDialog';
 import {
   CategorySidebar,
   EmptyState,
@@ -56,6 +58,9 @@ export default function ProductsPageContent() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All Categories');
   const [selectedSubCategory, setSelectedSubCategory] = useState<string | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const loadProducts = async (showLoader = false) => {
     if (showLoader) setLoading(true);
@@ -79,6 +84,44 @@ export default function ProductsPageContent() {
   useEffect(() => {
     loadProducts(true);
   }, []);
+
+  useEffect(() => {
+    fetch('/api/auth/me', { credentials: 'include' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => setIsAdmin(data?.user?.role === 'admin'))
+      .catch(() => {});
+  }, []);
+
+  const confirmDeleteProduct = useMemo(
+    () => products.find((product) => product.id === confirmDeleteId) ?? null,
+    [products, confirmDeleteId]
+  );
+
+  const handleConfirmDelete = async () => {
+    if (!confirmDeleteId) return;
+
+    try {
+      setDeleting(true);
+      const res = await fetch(`/api/products?id=${confirmDeleteId}`, {
+        method: 'DELETE',
+      });
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to delete product');
+      }
+
+      setProducts((prev) => prev.filter((item) => item.id !== confirmDeleteId));
+      toast.success('Product deleted successfully');
+      setConfirmDeleteId(null);
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : 'Failed to delete product'
+      );
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   useEffect(() => {
     fetch('/api/category')
@@ -250,6 +293,7 @@ export default function ProductsPageContent() {
                 <ProductCardGrid
                   products={paginatedProducts}
                   viewMode="grid"
+                  onDelete={isAdmin ? setConfirmDeleteId : undefined}
                 />
               )}
 
@@ -267,6 +311,21 @@ export default function ProductsPageContent() {
       </div>
 
       <Footer />
+
+      <ConfirmDialog
+        open={confirmDeleteId !== null}
+        title="Delete product"
+        description={
+          confirmDeleteProduct
+            ? `Are you sure you want to delete "${confirmDeleteProduct.name}"? This will remove it from the listing.`
+            : 'Are you sure you want to delete this product?'
+        }
+        confirmLabel={deleting ? 'Deleting...' : 'Delete'}
+        onConfirm={handleConfirmDelete}
+        onCancel={() => {
+          if (!deleting) setConfirmDeleteId(null);
+        }}
+      />
     </div>
   );
 }

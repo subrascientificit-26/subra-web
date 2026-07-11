@@ -35,7 +35,7 @@ export default function AuthPageBranding() {
       ) : null}
 
       {settings.contactEmail ? (
-        <p className="mt-2 text-sm tracking-widest text-gray-300">
+        <p className="mt-2 text-sm tracking-widest theme-dark:text-gray-300 theme-light:text-muted">
           {settings.contactEmail}
         </p>
       ) : null}

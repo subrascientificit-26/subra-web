@@ -34,7 +34,7 @@ export default function DynamicNav({
             key={item.id}
             href={item.href}
             onClick={onNavigate}
-            className="block rounded-xl px-3 py-3 text-sm text-gray-300 transition hover:bg-gray-800/70 hover:text-white"
+            className="block rounded-xl px-3 py-3 text-sm text-muted transition hover:bg-surface-elevated hover:text-foreground"
           >
             {item.label}
           </Link>
@@ -50,15 +50,15 @@ export default function DynamicNav({
           <div key={item.id} className="relative group">
             <button
               type="button"
-              className="px-2 lg:px-4 py-2 text-xs lg:text-sm hover:text-blue-400 transition flex items-center gap-1 whitespace-nowrap"
+              className="px-2 lg:px-4 py-2 text-xs lg:text-sm hover:text-primary transition flex items-center gap-1 whitespace-nowrap"
             >
               {item.label}
               <ChevronDown size={14} />
             </button>
-            <div className="absolute left-0 top-full w-52 bg-slate-800 rounded shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
+            <div className="absolute left-0 top-full w-52 rounded border border-border bg-surface shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
               {item.children.map((child) => (
                 <Link key={child.id} href={child.href} onClick={onNavigate}>
-                  <div className="px-4 py-3 text-sm hover:bg-blue-600">
+                  <div className="px-4 py-3 text-sm text-foreground hover:bg-primary hover:text-white">
                     {child.label}
                   </div>
                 </Link>
@@ -70,7 +70,7 @@ export default function DynamicNav({
             key={item.id}
             href={item.href}
             onClick={onNavigate}
-            className="px-2 lg:px-4 py-2 text-xs lg:text-sm hover:text-blue-400 transition whitespace-nowrap"
+            className="px-2 lg:px-4 py-2 text-xs lg:text-sm hover:text-primary transition whitespace-nowrap"
           >
             {item.label}
           </Link>

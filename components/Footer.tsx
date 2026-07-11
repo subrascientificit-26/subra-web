@@ -37,13 +37,13 @@ export default function Footer() {
               {quickLinks.length > 0 ? (
                 quickLinks.map((link) => (
                   <li key={link.id ?? link.href}>
-                    <Link href={link.href} className="hover:text-blue-400 transition">
+                    <Link href={link.href} className="hover:text-primary transition">
                       {link.label}
                     </Link>
                   </li>
                 ))
               ) : (
-                <li className="text-gray-500 col-span-2">No links configured</li>
+                <li className="text-muted col-span-2">No links configured</li>
               )}
             </ul>
           </div>
@@ -54,13 +54,13 @@ export default function Footer() {
               {serviceLinks.length > 0 ? (
                 serviceLinks.map((link) => (
                   <li key={link.id ?? link.href}>
-                    <Link href={link.href} className="hover:text-blue-400 transition">
+                    <Link href={link.href} className="hover:text-primary transition">
                       {link.label}
                     </Link>
                   </li>
                 ))
               ) : (
-                <li className="text-gray-500 col-span-2">No links configured</li>
+                <li className="text-muted col-span-2">No links configured</li>
               )}
             </ul>
           </div>

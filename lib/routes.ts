@@ -11,6 +11,7 @@ export const ROUTES = {
     `/products?category=${categoryId}`,
   customProducts: "/custom-products",
   azProducts: "/a-z-products",
+  cart: "/cart",
   enquiry: "/enquiry",
   aboutUs: "/about-us",
   privacyPolicy: "/privacy-policy",
@@ -106,6 +107,7 @@ export interface EnquiryUrlParams {
   packSize?: string;
   price?: string | number;
   subject?: string;
+  message?: string;
 }
 
 export function buildEnquiryUrl(params?: EnquiryUrlParams) {
@@ -125,6 +127,7 @@ export function buildEnquiryUrl(params?: EnquiryUrlParams) {
     ["packSize", params.packSize],
     ["price", params.price],
     ["subject", params.subject],
+    ["message", params.message],
   ];
 
   for (const [key, value] of entries) {

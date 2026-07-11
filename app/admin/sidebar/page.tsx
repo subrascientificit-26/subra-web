@@ -189,13 +189,13 @@ export default function AdminSidebarPage() {
       name: "Label",
       grow: 2,
       selector: (row) => row.label,
-      cell: (row) => <span className="font-semibold text-slate-200">{row.label}</span>,
+      cell: (row) => <span className="font-semibold text-foreground">{row.label}</span>,
     },
     {
       name: "Link",
       grow: 2,
       selector: (row) => row.href,
-      cell: (row) => <span className="text-slate-400">{row.href}</span>,
+      cell: (row) => <span className="text-muted">{row.href}</span>,
     },
     {
       name: "Section",

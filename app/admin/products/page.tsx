@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { Package, Upload } from "lucide-react";
 
 import ConfirmDialog from "@/components/ConfirmDialog";
+import ImportResultsModal, {
+  type ImportResultRow,
+} from "@/components/admin/ImportResultsModal";
 import AdminListLayout from "@/components/admin/AdminListLayout";
 import AdminTableSection from "@/components/admin/AdminTableSection";
 import AdminActionButtons from "@/components/admin/AdminActionButtons";
@@ -31,6 +34,11 @@ export default function ProductsPage() {
   const [stockFilter, setStockFilter] = useState("all");
   const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
   const [importing, setImporting] = useState(false);
+  const [importResult, setImportResult] = useState<{
+    summary: string | null;
+    rows: ImportResultRow[];
+    errors: string[];
+  } | null>(null);
 
   // FETCH CONTROLLER
   const loadProducts = async (showLoader = true) => {
@@ -129,22 +137,55 @@ export default function ProductsPage() {
 
       const data = await res.json();
 
+      const rowResults: ImportResultRow[] = Array.isArray(data.rowResults)
+        ? data.rowResults
+        : [];
+
       if (!res.ok) {
-        const details = Array.isArray(data.errors)
-          ? data.errors.join("\n")
-          : data.error || "Failed to import products";
-        throw new Error(details);
+        // Missing-columns / all-failed responses carry only error strings.
+        const errors = Array.isArray(data.errors)
+          ? data.errors
+          : data.error
+            ? [data.error]
+            : ["Failed to import products"];
+
+        setImportResult({
+          summary: data.error || "Import failed. Please fix the issues below and try again.",
+          rows: rowResults,
+          errors,
+        });
+        showError(data.error || "Failed to import products");
+        return;
       }
 
-      if (Array.isArray(data.errors) && data.errors.length > 0) {
-        showError(data.errors.join("\n"));
-      }
+      const summary =
+        data.message ||
+        (data.imported > 0
+          ? `Imported ${data.imported} product(s) successfully.`
+          : "Import completed.");
+
+      // Validation failures are included inline in rowResults, but also surfaced
+      // as top-level errors only when nothing else was imported.
+      const errors =
+        rowResults.length === 0 && Array.isArray(data.errors)
+          ? data.errors
+          : [];
+
+      setImportResult({
+        summary,
+        rows: rowResults,
+        errors,
+      });
 
       if ((data.imported ?? 0) > 0) {
-        showSuccess(
-          data.message || `Imported ${data.imported} products successfully.`
-        );
+        showSuccess(summary);
         await loadProducts(false);
+      } else if ((data.unchanged ?? 0) > 0) {
+        showSuccess(summary);
+      } else if (rowResults.length === 0 && errors.length === 0) {
+        showError("No products were imported. Please check your Excel file.");
+      } else {
+        showError("Import finished with issues — see the details.");
       }
     } catch (err) {
       showError(err instanceof Error ? err.message : "Could not import Excel file");
@@ -389,6 +430,14 @@ export default function ProductsPage() {
         confirmLabel="Confirm Relocation"
         onConfirm={handleConfirmDelete}
         onCancel={() => setConfirmDeleteId(null)}
+      />
+
+      <ImportResultsModal
+        open={importResult !== null}
+        summary={importResult?.summary}
+        rows={importResult?.rows ?? []}
+        errors={importResult?.errors ?? []}
+        onClose={() => setImportResult(null)}
       />
     </AdminListLayout>
   );

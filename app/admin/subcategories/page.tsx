@@ -206,7 +206,7 @@ export default function SubCategoryPage() {
       selector: (row) => row.name,
       cell: (row) => (
         <div className="py-2">
-          <div className="font-semibold text-slate-200 text-sm">{row.name}</div>
+          <div className="font-semibold text-foreground text-sm">{row.name}</div>
         </div>
       ),
     },

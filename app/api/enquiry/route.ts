@@ -1,11 +1,15 @@
 import { prisma } from '@/lib/prisma';
-import { requireAdmin } from '@/lib/auth';
+import { requireAdmin, getAuthUser } from '@/lib/auth';
 import { NextResponse } from 'next/server';
+import bcrypt from 'bcrypt';
 import {
   createMailTransporter,
   getAdminNotificationEmail,
   getMailFromAddress,
 } from '@/lib/smtp';
+import { generateRandomPassword } from '@/lib/validators';
+import { sendNewAccountCredentialsEmail } from '@/lib/mail';
+import { getUsernameFromEmail } from '@/lib/messages';
 
 function mapPublicEnquiry(enquiry: {
   id: number;
@@ -33,7 +37,8 @@ function mapAdminEnquiry(
     message: string;
     createdAt: Date;
   },
-  productIdByCategory: Map<string, number>
+  productIdByCategory: Map<string, number>,
+  accountEmails: Set<string>
 ) {
   const productCategory = enquiry.productCategory;
   const productId = productCategory
@@ -49,9 +54,11 @@ function mapAdminEnquiry(
     companyName: enquiry.companyName,
     email: enquiry.email,
     phoneNumber: enquiry.phoneNumber,
+    subject: enquiry.subject,
     productCategory,
     productId,
     message: enquiry.message,
+    hasAccount: accountEmails.has(enquiry.email.toLowerCase()),
     createdAt: enquiry.createdAt.toISOString(),
   };
 }
@@ -107,6 +114,39 @@ async function resolveProductIds(categories: (string | null | undefined)[]) {
   return productIdByCategory;
 }
 
+// Auto-create an account for enquirers who are not logged in and do not yet
+// have an account. Emails the generated credentials. Never throws — a failure
+// here must not break the enquiry submission itself.
+async function autoCreateAccountForEnquiry(details: {
+  email: string;
+  fullName?: string;
+}) {
+  const email = details.email?.trim().toLowerCase();
+  if (!email) return;
+
+  try {
+    const existingUser = await prisma.user.findUnique({ where: { email } });
+    if (existingUser) return;
+
+    const password = generateRandomPassword();
+    const hashedPassword = await bcrypt.hash(password, 10);
+    const name = details.fullName?.trim() || getUsernameFromEmail(email);
+
+    await prisma.user.create({
+      data: {
+        email,
+        name,
+        password: hashedPassword,
+        emailVerified: true,
+      },
+    });
+
+    await sendNewAccountCredentialsEmail({ email, name, password });
+  } catch (error) {
+    console.error('Failed to auto-create account for enquiry:', error);
+  }
+}
+
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
@@ -137,8 +177,23 @@ export async function GET(req: Request) {
       enquiries.map((enquiry) => enquiry.productCategory)
     );
 
+    const uniqueEmails = [
+      ...new Set(enquiries.map((enquiry) => enquiry.email.toLowerCase())),
+    ];
+    const usersWithAccounts = uniqueEmails.length
+      ? await prisma.user.findMany({
+          where: { email: { in: uniqueEmails } },
+          select: { email: true },
+        })
+      : [];
+    const accountEmails = new Set(
+      usersWithAccounts.map((user) => user.email.toLowerCase())
+    );
+
     return NextResponse.json(
-      enquiries.map((enquiry) => mapAdminEnquiry(enquiry, productIdByCategory))
+      enquiries.map((enquiry) =>
+        mapAdminEnquiry(enquiry, productIdByCategory, accountEmails)
+      )
     );
   } catch (error) {
     console.error('Failed to fetch enquiries:', error);
@@ -188,6 +243,13 @@ export async function POST(req: Request) {
         message: trimmedMessage,
       },
     });
+
+    // If the enquirer is not logged in, auto-create an account and email the
+    // login credentials so they can track their enquiries.
+    const currentUser = await getAuthUser(req);
+    if (!currentUser && typeof email === 'string' && email.trim()) {
+      await autoCreateAccountForEnquiry({ email, fullName });
+    }
 
     const transporter = await createMailTransporter();
     const from = await getMailFromAddress();

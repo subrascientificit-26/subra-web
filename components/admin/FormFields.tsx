@@ -13,7 +13,7 @@ interface FormFieldProps {
 export function FormField({ label, error, required = false, children }: FormFieldProps) {
   return (
     <div className="mb-6">
-      <label className="block text-sm font-medium text-white mb-2">
+      <label className="block text-sm font-medium text-foreground mb-2">
         {label}
         {required && <RequiredMark />}
       </label>
@@ -40,15 +40,15 @@ export function FormInput({ label, error, required = false, ...props }: FormInpu
         required={required}
         className={`
           w-full
-          bg-[#0f172a]
-          border border-[#1e293b]
+          bg-surface-elevated
+          border border-border
           rounded-lg
           h-11
           px-4
-          text-white
-          placeholder:text-[#64748b]
+          text-foreground
+          placeholder:text-muted
           outline-none
-          focus:border-[#2563eb]
+          focus:border-primary
           transition-colors duration-200
           ${error ? 'border-red-500/50' : ''}
           ${props.className || ''}
@@ -73,14 +73,14 @@ export function FormTextArea({ label, error, required = false, ...props }: FormT
         required={required}
         className={`
           w-full
-          bg-[#0f172a]
-          border border-[#1e293b]
+          bg-surface-elevated
+          border border-border
           rounded-lg
           px-4 py-3
-          text-white
-          placeholder:text-[#64748b]
+          text-foreground
+          placeholder:text-muted
           outline-none
-          focus:border-[#2563eb]
+          focus:border-primary
           transition-colors duration-200
           ${error ? 'border-red-500/50' : ''}
           ${props.className || ''}
@@ -112,14 +112,14 @@ export function FormSelect({
         required={required}
         className={`
           w-full
-          bg-[#0f172a]
-          border border-[#1e293b]
+          bg-surface-elevated
+          border border-border
           rounded-lg
           h-11
           px-4
-          text-white
+          text-foreground
           outline-none
-          focus:border-[#2563eb]
+          focus:border-primary
           transition-colors duration-200
           ${error ? 'border-red-500/50' : ''}
           ${props.className || ''}

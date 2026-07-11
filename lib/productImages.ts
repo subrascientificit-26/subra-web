@@ -1,6 +1,11 @@
 import { prisma } from "@/lib/prisma";
+import { isValidImportAssetUrl } from "@/lib/productImportValidation";
 import { access, mkdir, writeFile } from "fs/promises";
 import path from "path";
+
+const IMPORT_FETCH_HEADERS = {
+  "User-Agent": "SubraProductImport/1.0",
+};
 
 export type SavedImagesResult = {
   saved: string[];
@@ -36,7 +41,7 @@ function normalizeImageSource(url: string) {
   return normalized;
 }
 
-async function localUploadExists(imageUrl: string) {
+export async function localUploadExists(imageUrl: string) {
   const relative = imageUrl.startsWith("/") ? imageUrl.slice(1) : imageUrl;
   try {
     await access(path.join(process.cwd(), "public", relative));
@@ -59,7 +64,11 @@ function getExtensionFromUrl(url: string, fallback = "jpg") {
   return fallback;
 }
 
-export async function saveImageBuffer(buffer: Buffer, extension: string) {
+export async function saveFileBuffer(buffer: Buffer, extension: string) {
+  return saveImageBuffer(buffer, extension);
+}
+
+async function saveImageBuffer(buffer: Buffer, extension: string) {
   const uploadDir = path.join(process.cwd(), "public/uploads");
   await mkdir(uploadDir, { recursive: true });
 
@@ -175,9 +184,9 @@ export async function saveImagesFromUrls(urls: string[]): Promise<SavedImagesRes
       }
 
       if (url.startsWith("http://") || url.startsWith("https://")) {
-        const response = await fetch(url);
+        const response = await fetch(url, { headers: IMPORT_FETCH_HEADERS });
         if (!response.ok) {
-          failed.push(rawUrl);
+          saved.push(url);
           continue;
         }
 
@@ -206,7 +215,11 @@ export async function saveImagesFromUrls(urls: string[]): Promise<SavedImagesRes
         failed.push(rawUrl);
       }
     } catch {
-      failed.push(rawUrl);
+      if (/^https?:\/\//i.test(url)) {
+        saved.push(url);
+      } else {
+        failed.push(rawUrl);
+      }
     }
   }
 

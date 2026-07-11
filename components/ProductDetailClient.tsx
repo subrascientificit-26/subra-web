@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { toast } from 'sonner';
 import { ROUTES, buildEnquiryUrl } from '@/lib/routes';
 import {
   Star,
@@ -13,8 +14,11 @@ import {
   ShieldCheck,
   PackageCheck,
   Headset,
+  ShoppingCart,
 } from 'lucide-react';
-import { resolveProductImageUrl } from '@/lib/productImageUrl';
+import { resolveProductImageUrl, resolveProductDocumentUrl } from '@/lib/productImageUrl';
+import { useCart } from '@/components/CartProvider';
+import { useWishlist } from '@/components/WishlistProvider';
 
 interface Product {
   id: number;
@@ -72,12 +76,13 @@ export default function ProductDetailClient({
 }: {
   product: Product;
 }) {
+  const { addItem } = useCart();
+  const { isFavorite: isWishlisted, toggle: toggleWishlist } = useWishlist();
+  const isFavorite = isWishlisted(product.id);
   const [activeTab, setActiveTab] = useState(0);
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [selectedPackIndex, setSelectedPackIndex] = useState(0);
-  const [isFavorite, setIsFavorite] = useState(Boolean(product.isFavorite));
-  const [favoriteLoading, setFavoriteLoading] = useState(false);
   const [galleryImages, setGalleryImages] = useState<string[]>(
     product.gallery?.length
       ? product.gallery.map((image) => resolveProductImageUrl(image))
@@ -127,6 +132,22 @@ export default function ProductDetailClient({
   const selectedPackSize = selectedPack?.size ?? 'Standard';
   const selectedPrice = selectedPack?.price ?? product.price;
 
+  const enquiryPriceText =
+    selectedPrice > 0
+      ? `${formatPrice(selectedPrice)} each (${formatPrice(
+          selectedPrice * quantity
+        )})`
+      : 'POV';
+  const enquiryCasText = product.casNo ? `, CAS No.: ${product.casNo}` : '';
+  const enquiryMessage = [
+    'I would like to enquire about the following product:',
+    '',
+    `1. ${product.name} — Pack Size: ${selectedPackSize}, Qty: ${quantity}${enquiryCasText} — ${enquiryPriceText}`,
+    '',
+    `Total items: ${quantity}`,
+    `Estimated total: ${formatPrice(selectedPrice * quantity)}`,
+  ].join('\n');
+
   const enquiryUrl = buildEnquiryUrl({
     productId: product.id,
     productName: product.name,
@@ -139,37 +160,36 @@ export default function ProductDetailClient({
     packSize: selectedPackSize,
     price: selectedPrice,
     subject: 'product-inquiry',
+    message: enquiryMessage,
   });
 
-  const handleFavoriteToggle = async () => {
-    if (favoriteLoading) return;
+  const handleAddToCart = () => {
+    addItem({
+      id: product.id,
+      name: product.name,
+      image: galleryImages[0] ?? DEFAULT_IMAGE,
+      packSize: selectedPackSize,
+      price: selectedPrice,
+      quantity,
+      casNo: product.casNo,
+      category: product.category,
+      subCategory: product.subCategory,
+    });
 
-    const nextValue = !isFavorite;
-    setFavoriteLoading(true);
+    toast.success(`${product.name} added to cart`);
+  };
 
-    try {
-      const response = await fetch(`/api/products/${product.id}/favorite`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ isFavorite: nextValue }),
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to update favorite');
-      }
-
-      const data = await response.json();
-      setIsFavorite(Boolean(data.isFavorite));
-    } catch {
-      setIsFavorite(isFavorite);
-    } finally {
-      setFavoriteLoading(false);
-    }
+  const handleFavoriteToggle = () => {
+    toggleWishlist(product.id);
+    toast.success(
+      isFavorite
+        ? `${product.name} removed from favorites`
+        : `${product.name} added to favorites`
+    );
   };
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      {/* <div className="max-w-7xl mx-auto px-4 lg:px-6 py-6"> */}
       <div className="max-w-[1600px] mx-auto px-4 lg:px-7 py-4">
 
         {/* Breadcrumb */}
@@ -225,8 +245,7 @@ export default function ProductDetailClient({
               <button
                 type="button"
                 onClick={handleFavoriteToggle}
-                disabled={favoriteLoading}
-                className="absolute top-3 right-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface-elevated transition hover:border-rose-500 disabled:opacity-60"
+                className="absolute top-3 right-3 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface-elevated transition hover:border-rose-500"
                 aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
                 aria-pressed={isFavorite}
               >
@@ -367,9 +386,11 @@ export default function ProductDetailClient({
             </div>
 
             {/* DESCRIPTION */}
-            <p className="mb-2 border-b border-border pb-2 text-sm leading-5 text-muted">
-              {product.description}
-            </p>
+            {product.description?.trim() ? (
+              <p className="mb-2 border-b border-border pb-2 text-sm font-medium leading-6 text-foreground">
+                {product.description}
+              </p>
+            ) : null}
 
             {hasSpecifications && (
               <div className="mb-3">
@@ -515,6 +536,15 @@ export default function ProductDetailClient({
                 Request for Enquiry
               </Link>
 
+              <button
+                type="button"
+                onClick={handleAddToCart}
+                className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-primary font-semibold text-white transition hover:bg-primary-hover"
+              >
+                <ShoppingCart size={16} />
+                Add to Cart
+              </button>
+
               {/* FEATURES */}
               <div className="space-y-4 pt-5">
 
@@ -629,9 +659,16 @@ export default function ProductDetailClient({
     <div className="pt-4 sm:pt-5 pr-0 lg:pr-8">
 
       {activeTab === 0 && (
-        <p className="whitespace-pre-wrap text-sm leading-7 text-muted sm:text-base sm:leading-8">
-          {product.longDescription || 'No description available.'}
-        </p>
+        <div className="space-y-4">
+          {product.description?.trim() ? (
+            <p className="text-sm font-medium leading-6 text-foreground">
+              {product.description}
+            </p>
+          ) : null}
+          <p className="whitespace-pre-wrap text-sm leading-7 text-muted sm:text-base sm:leading-8">
+            {product.longDescription || 'No description available.'}
+          </p>
+        </div>
       )}
 
       {activeTab === 1 && (
@@ -652,7 +689,7 @@ export default function ProductDetailClient({
             product.documents.map((d, i) => (
               <a
                 key={i}
-                href={d.fileUrl}
+                href={resolveProductDocumentUrl(d.fileUrl)}
                 target="_blank"
                 rel="noreferrer"
                 className="flex items-center gap-2 text-primary hover:underline"

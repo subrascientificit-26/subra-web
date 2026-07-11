@@ -15,6 +15,7 @@ import { useEffect, useState } from "react";
 import { ROUTES, buildSearchUrl } from "@/lib/routes";
 import { PAGE_CONTAINER_CLASS } from "@/lib/layout";
 import { useSidebarItems } from "@/lib/hooks/useSidebarItems";
+import { useCart } from "@/components/CartProvider";
 import ProfileDropdown from "@/components/ProfileDropdown";
 import SiteBranding from "@/components/SiteBranding";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -28,6 +29,7 @@ export default function Navbar() {
   const [searchScope, setSearchScope] = useState("all");
 
   const { items: navItems } = useSidebarItems("navbar", []);
+  const { count: cartCount } = useCart();
 
   useEffect(() => {
     fetch("/api/auth/me", { credentials: "include" })
@@ -68,8 +70,8 @@ export default function Navbar() {
 
   const navLinkClass = (href: string) =>
     isActiveLink(href)
-      ? "text-blue-400 font-semibold"
-      : "hover:text-blue-400 transition";
+      ? "text-primary font-semibold"
+      : "hover:text-primary transition";
 
   return (
     <nav className="sticky top-0 z-50 w-full border-b border-border bg-surface text-foreground shadow-sm theme-light:shadow-md">
@@ -102,7 +104,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={handleSearch}
-              className="bg-[#0B5ED7] hover:bg-[#0A53BE] text-white h-11 px-5 rounded-md transition flex items-center justify-center gap-2 whitespace-nowrap text-sm"
+              className="bg-primary hover:bg-primary-hover text-white h-11 px-5 rounded-md transition flex items-center justify-center gap-2 whitespace-nowrap text-sm"
             >
               <Search size={18} />
               Search
@@ -113,16 +115,34 @@ export default function Navbar() {
             <ThemeToggle />
             <ProfileDropdown />
 
-            {/* <Link
-              href={ROUTES.orders}
-              className="flex flex-col items-center hover:text-blue-400 transition"
+            <Link
+              href={ROUTES.cart}
+              className="relative flex flex-col items-center hover:text-primary transition"
+              aria-label="Cart"
             >
               <ShoppingCart size={18} />
-              <span className="text-[10px] lg:text-xs">My Orders</span>
-            </Link> */}
+              <span className="text-[10px] lg:text-xs">Cart</span>
+              {cartCount > 0 && (
+                <span className="absolute -top-2 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-white">
+                  {cartCount > 99 ? "99+" : cartCount}
+                </span>
+              )}
+            </Link>
           </div>
 
           <div className="md:hidden flex items-center gap-3">
+            <Link
+              href={ROUTES.cart}
+              className="relative flex items-center hover:text-primary transition"
+              aria-label="Cart"
+            >
+              <ShoppingCart size={22} />
+              {cartCount > 0 && (
+                <span className="absolute -top-2 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-white">
+                  {cartCount > 99 ? "99+" : cartCount}
+                </span>
+              )}
+            </Link>
             <ThemeToggle />
             <button
               type="button"
@@ -160,7 +180,7 @@ export default function Navbar() {
                 <button
                   type="button"
                   onClick={handleSearch}
-                  className="flex-1 bg-blue-600 hover:bg-blue-700 text-white rounded-md py-3 text-sm flex items-center justify-center gap-2"
+                  className="flex-1 bg-primary hover:bg-primary-hover text-white rounded-md py-3 text-sm flex items-center justify-center gap-2"
                 >
                   <Search size={16} />
                   Search
@@ -183,7 +203,7 @@ export default function Navbar() {
                       <div
                         className={`px-4 py-3 text-sm rounded transition ${
                           isActiveLink(link.href)
-                            ? "bg-blue-600/20 text-blue-400 font-semibold"
+                            ? "bg-primary/10 text-primary font-semibold"
                             : "hover:bg-surface-elevated"
                         }`}
                       >
@@ -197,7 +217,7 @@ export default function Navbar() {
                   <button
                     type="button"
                     onClick={handleAuthAction}
-                    className="w-full bg-[#0B5ED7] hover:bg-[#0A53BE] text-white py-3 text-sm rounded-md font-medium flex items-center justify-center gap-2 transition"
+                    className="w-full bg-primary hover:bg-primary-hover text-white py-3 text-sm rounded-md font-medium flex items-center justify-center gap-2 transition"
                   >
                     {isLoggedIn ? (
                       <>
@@ -225,7 +245,7 @@ export default function Navbar() {
               <Link href={ROUTES.home}>
                 <button
                   type="button"
-                  className="bg-blue-600 hover:bg-blue-700 text-white p-2 lg:p-3 rounded transition"
+                  className="bg-primary hover:bg-primary-hover text-white p-2 lg:p-3 rounded transition"
                 >
                   <Home size={18} />
                 </button>
@@ -246,7 +266,7 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={handleAuthAction}
-                className="bg-blue-600 hover:bg-blue-700 text-white px-3 lg:px-5 py-2 text-xs lg:text-sm rounded-md font-medium transition flex items-center gap-2"
+                className="bg-primary hover:bg-primary-hover text-white px-3 lg:px-5 py-2 text-xs lg:text-sm rounded-md font-medium transition flex items-center gap-2"
               >
                 {isLoggedIn ? (
                   <>

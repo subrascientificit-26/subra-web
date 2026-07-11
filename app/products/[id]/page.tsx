@@ -143,9 +143,9 @@ export default async function ProductDetailPage({
     isBestSeller: Boolean(product.isBestSeller),
     isFavorite: Boolean(product.isFavorite),
 
-    gallery: product.images.map(
-      (img) => img.imageUrl
-    ),
+    gallery: [...product.images]
+      .sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary))
+      .map((img) => img.imageUrl),
 
     specifications:
       product.specifications

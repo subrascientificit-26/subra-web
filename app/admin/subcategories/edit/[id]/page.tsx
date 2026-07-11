@@ -7,6 +7,14 @@ import { ArrowLeft, Save } from 'lucide-react';
 import SimpleImageUpload from '@/components/admin/SimpleImageUpload';
 import { ToastContainer } from '@/components/Toast';
 import { useToast } from '@/lib/useToast';
+import LoadingState from '@/components/ui/LoadingState';
+import {
+  ADMIN_FORM_CARD_CLASS,
+  ADMIN_FORM_INPUT_CLASS,
+  ADMIN_FORM_TEXTAREA_CLASS,
+  ADMIN_LABEL_CLASS,
+  ADMIN_SELECT_CLASS,
+} from '@/lib/admin/formStyles';
 
 export default function SubcategoryEditPage() {
   const router = useRouter();
@@ -22,8 +30,6 @@ export default function SubcategoryEditPage() {
   const [loading, setLoading] = useState(false);
   const [pageLoading, setPageLoading] = useState(true);
   const { toasts, removeToast, showError, showSuccess } = useToast();
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
 
   useEffect(() => {
     const loadData = async () => {
@@ -60,13 +66,9 @@ export default function SubcategoryEditPage() {
     };
 
     loadData();
-  }, [id]);
-
-  
+  }, [id, showError]);
 
   const handleSave = async () => {
-    setSuccess('');
-
     if (!name.trim()) {
       showError('Subcategory name is required');
       return;
@@ -114,48 +116,48 @@ export default function SubcategoryEditPage() {
 
   if (pageLoading) {
     return (
-      <div className="min-h-screen bg-[#020817] flex items-center justify-center text-white">
-        Loading subcategory...
+      <div className="min-h-screen bg-background flex items-center justify-center text-foreground">
+        <LoadingState message="Loading subcategory..." />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#020817] p-4 md:p-6">
+    <div className="min-h-screen bg-background p-4 md:p-6 text-foreground">
       <div className="max-w-5xl mx-auto space-y-6">
         <div className="flex items-center gap-3">
           <Link
             href="/admin/subcategories"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#0f172a] border border-[#1e293b] text-white"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-surface text-foreground hover:bg-surface-elevated transition"
           >
             <ArrowLeft size={18} />
           </Link>
 
           <div>
-            <h1 className="text-3xl font-bold text-white">Edit Subcategory</h1>
-            <p className="text-sm text-[#94a3b8]">Update subcategory details and save changes.</p>
+            <h1 className="text-3xl font-bold text-foreground">Edit Subcategory</h1>
+            <p className="text-sm text-muted">Update subcategory details and save changes.</p>
           </div>
         </div>
 
         <ToastContainer toasts={toasts} onClose={removeToast} />
 
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className={`${ADMIN_FORM_CARD_CLASS} grid gap-4 lg:grid-cols-2`}>
           <div>
-            <label className="block mb-2 text-sm text-[#cbd5e1]">Subcategory Name</label>
+            <label className={ADMIN_LABEL_CLASS}>Subcategory Name</label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-xl border border-[#1e293b] bg-[#0f172a] px-4 py-3 text-white outline-none focus:border-[#2563eb]"
+              className={ADMIN_FORM_INPUT_CLASS}
             />
           </div>
 
           <div>
-            <label className="block mb-2 text-sm text-[#cbd5e1]">Parent Category</label>
+            <label className={ADMIN_LABEL_CLASS}>Parent Category</label>
             <select
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
-              className="w-full rounded-xl border border-[#1e293b] bg-[#0f172a] px-4 py-3 text-white outline-none focus:border-[#2563eb]"
+              className={ADMIN_SELECT_CLASS}
             >
               <option value="">Select category</option>
               {categories.map((category) => (
@@ -167,17 +169,17 @@ export default function SubcategoryEditPage() {
           </div>
         </div>
 
-        <div>
-          <label className="block mb-2 text-sm text-[#cbd5e1]">Description</label>
+        <div className={ADMIN_FORM_CARD_CLASS}>
+          <label className={ADMIN_LABEL_CLASS}>Description</label>
           <textarea
             rows={4}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="w-full rounded-xl border border-[#1e293b] bg-[#0f172a] px-4 py-3 text-white outline-none focus:border-[#2563eb]"
+            className={ADMIN_FORM_TEXTAREA_CLASS}
           />
         </div>
 
-        <div>
+        <div className={ADMIN_FORM_CARD_CLASS}>
           <SimpleImageUpload
             label="Subcategory Image"
             previewUrl={imagePreview}
@@ -202,7 +204,7 @@ export default function SubcategoryEditPage() {
         <button
           disabled={loading}
           onClick={handleSave}
-          className="inline-flex items-center justify-center rounded-xl bg-[#2563eb] px-5 py-3 text-sm font-semibold text-white hover:bg-[#1d4ed8] disabled:cursor-not-allowed disabled:opacity-70"
+          className="inline-flex items-center justify-center rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-70"
         >
           <Save size={16} className="mr-2" />
           {loading ? 'Saving...' : 'Save Changes'}

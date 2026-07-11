@@ -12,6 +12,7 @@ import {
   DUPLICATE_ERRORS,
   findDuplicateProduct,
 } from "@/lib/duplicateNames";
+import { validateCasNumber } from "@/lib/productImportValidation";
 
 function parseNumber(value: unknown) {
   if (value === undefined || value === null || value === "") return null;
@@ -146,6 +147,15 @@ export async function PUT(
 
       if (!validateString(body.description)) {
         return NextResponse.json({ error: "Description is required" }, { status: 400 });
+      }
+
+      if (!validateString(body.casNumber)) {
+        return NextResponse.json({ error: "CAS Number required" }, { status: 400 });
+      }
+
+      const casValidationError = validateCasNumber(String(body.casNumber).trim());
+      if (casValidationError && casValidationError !== "CAS Number is required") {
+        return NextResponse.json({ error: casValidationError }, { status: 400 });
       }
 
       const parsedSubCategoryId = parseNumber(body.subCategoryId);

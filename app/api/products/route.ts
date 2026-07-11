@@ -12,6 +12,7 @@ import {
 } from '@/lib/productImages';
 import { parseProductDocumentsFromFormData } from '@/lib/productDocuments';
 import { parsePackSizeFromFormData } from '@/lib/productPackSizes';
+import { validateCasNumber } from '@/lib/productImportValidation';
 
 const documentTypes = ['COA', 'SDS', 'OTHER'] as const;
 
@@ -203,6 +204,15 @@ export async function POST(req: Request) {
 
     if (!validateString(description)) {
       return NextResponse.json({ error: 'Description is required' }, { status: 400 });
+    }
+
+    if (!validateString(casNumber)) {
+      return NextResponse.json({ error: 'CAS Number required' }, { status: 400 });
+    }
+
+    const casValidationError = validateCasNumber(String(casNumber).trim());
+    if (casValidationError && casValidationError !== 'CAS Number is required') {
+      return NextResponse.json({ error: casValidationError }, { status: 400 });
     }
 
     const parsedCategoryId = sanitizeNumber(subCategoryId);

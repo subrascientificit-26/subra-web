@@ -10,10 +10,12 @@ import {
 } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Mail, FileUp, Send, RotateCcw } from 'lucide-react';
+import { Mail, FileUp, Send, RotateCcw, Minus, Plus, Trash2 } from 'lucide-react';
 import { RequiredMark } from '@/components/ui/FieldLabel';
 import LoadingState from '@/components/ui/LoadingState';
 import { ROUTES } from '@/lib/routes';
+import { useCart, type CartItem } from '@/components/CartProvider';
+import { resolveProductImageUrl } from '@/lib/productImageUrl';
 import {
   getEnquiryFormDefaults,
   hasEnquiryProductPrefill,
@@ -22,6 +24,42 @@ import {
 interface ProductOption {
   id: number;
   name: string;
+}
+
+function formatPrice(price: number) {
+  return price > 0 ? `₹ ${price.toFixed(2)}` : 'POV';
+}
+
+function buildCartEnquiryMessage(
+  items: CartItem[],
+  subtotal: number,
+  count: number,
+  notes: string
+) {
+  const isBulk = items.length > 1;
+
+  const lines = items.map((item, index) => {
+    const priceText =
+      item.price > 0
+        ? `${formatPrice(item.price)} each (${formatPrice(
+            item.price * item.quantity
+          )})`
+        : 'POV';
+    const casText = item.casNo ? `, CAS No.: ${item.casNo}` : '';
+    return `${index + 1}. ${item.name} — Pack Size: ${item.packSize}, Qty: ${item.quantity}${casText} — ${priceText}`;
+  });
+
+  return [
+    isBulk
+      ? 'I would like to place a bulk order for the following products:'
+      : 'I would like to enquire about the following product:',
+    '',
+    ...lines,
+    '',
+    `Total items: ${count}`,
+    `Estimated total: ${formatPrice(subtotal)}`,
+    ...(notes ? ['', 'Additional notes:', notes] : []),
+  ].join('\n');
 }
 
 export default function EnquiryForm() {
@@ -36,6 +74,8 @@ function EnquiryFormContent() {
   const searchParams = useSearchParams();
   const productFieldRef = useRef<HTMLDivElement>(null);
   const appliedPrefillKeyRef = useRef<string | null>(null);
+  const { items, subtotal, count, updateQuantity, removeItem } = useCart();
+  const hasCartItems = items.length > 0;
   const [products, setProducts] = useState<ProductOption[]>([]);
   const [showProductResults, setShowProductResults] = useState(false);
   const [formData, setFormData] = useState(() =>
@@ -57,6 +97,14 @@ function EnquiryFormContent() {
       productCategory: prefill.productName || prev.productCategory,
     };
   };
+
+  const isProductLocked = useMemo(
+    () =>
+      hasEnquiryProductPrefill(
+        parseEnquiryPrefillFromSearchParams(searchParams)
+      ),
+    [searchParams]
+  );
 
   useLayoutEffect(() => {
     const prefillKey = searchParams.toString();
@@ -143,11 +191,16 @@ function EnquiryFormContent() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const trimmedMessage = formData.message.trim();
-    if (!trimmedMessage) {
+    const trimmedNotes = formData.message.trim();
+
+    if (!hasCartItems && !trimmedNotes) {
       setErrorMessage('Please enter your message / requirements.');
       return;
     }
+
+    const finalMessage = hasCartItems
+      ? buildCartEnquiryMessage(items, subtotal, count, trimmedNotes)
+      : trimmedNotes;
 
     try {
       setIsSubmitting(true);
@@ -165,7 +218,7 @@ function EnquiryFormContent() {
 
         body: JSON.stringify({
           ...formData,
-          message: trimmedMessage,
+          message: finalMessage,
         }),
       });
 
@@ -225,6 +278,7 @@ function EnquiryFormContent() {
 
   const inputClass =
   'w-full px-4 py-2.5 rounded-xl bg-surface-elevated border border-border text-foreground placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition invalid:border-border';
+  const disabledClass = 'opacity-70 cursor-not-allowed';
   const labelClass = 'block text-sm font-medium text-foreground mb-2';
 
   return (
@@ -258,6 +312,119 @@ function EnquiryFormContent() {
         {errorMessage && (
           <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
             {errorMessage}
+          </div>
+        )}
+
+        {/* PRODUCTS IN ENQUIRY */}
+        {hasCartItems && (
+          <div className="rounded-xl border border-border bg-surface-elevated p-4">
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-foreground">
+                Products in your enquiry
+              </h3>
+              <span className="text-xs text-muted">
+                {count} {count === 1 ? 'item' : 'items'}
+              </span>
+            </div>
+
+            <div className="space-y-3">
+              {items.map((item) => (
+                <div
+                  key={`${item.id}-${item.packSize}`}
+                  className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface p-3"
+                >
+                  <Link
+                    href={ROUTES.productDetail(item.id)}
+                    className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-lg border border-border bg-surface-elevated"
+                  >
+                    <img
+                      src={resolveProductImageUrl(item.image)}
+                      alt={item.name}
+                      className="h-full w-full object-contain p-1.5"
+                    />
+                  </Link>
+
+                  <div className="min-w-[8rem] flex-1">
+                    <Link
+                      href={ROUTES.productDetail(item.id)}
+                      className="line-clamp-1 text-sm font-semibold text-foreground hover:text-primary"
+                    >
+                      {item.name}
+                    </Link>
+
+                    <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted">
+                      <span>Pack Size: {item.packSize}</span>
+                      {item.casNo ? <span>CAS No.: {item.casNo}</span> : null}
+                      {item.price > 0 ? (
+                        <span>{formatPrice(item.price)} each</span>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  <div className="ml-auto flex items-center gap-3">
+                    <div className="flex items-center rounded-lg border border-border">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateQuantity(
+                            item.id,
+                            item.packSize,
+                            item.quantity - 1
+                          )
+                        }
+                        className="flex h-8 w-8 items-center justify-center text-muted transition hover:text-foreground"
+                        aria-label="Decrease quantity"
+                      >
+                        <Minus size={14} />
+                      </button>
+
+                      <span className="w-9 text-center text-sm font-medium text-foreground">
+                        {item.quantity}
+                      </span>
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateQuantity(
+                            item.id,
+                            item.packSize,
+                            item.quantity + 1
+                          )
+                        }
+                        className="flex h-8 w-8 items-center justify-center text-muted transition hover:text-foreground"
+                        aria-label="Increase quantity"
+                      >
+                        <Plus size={14} />
+                      </button>
+                    </div>
+
+                    {item.price > 0 ? (
+                      <div className="w-20 flex-shrink-0 text-right">
+                        <p className="text-sm font-bold text-primary">
+                          {formatPrice(item.price * item.quantity)}
+                        </p>
+                      </div>
+                    ) : null}
+
+                    <button
+                      type="button"
+                      onClick={() => removeItem(item.id, item.packSize)}
+                      className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-border text-muted transition hover:border-rose-500 hover:text-rose-500"
+                      aria-label="Remove item"
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-3 flex items-center justify-between border-t border-border pt-3 text-sm">
+              <span className="text-muted">Estimated total</span>
+              <span className="text-base font-bold text-primary">
+                {formatPrice(subtotal)}
+              </span>
+            </div>
           </div>
         )}
 
@@ -359,8 +526,9 @@ function EnquiryFormContent() {
               name="subject"
               value={formData.subject}
               onChange={handleInputChange}
+              disabled={isProductLocked}
               // required
-              className={inputClass}
+              className={`${inputClass} ${isProductLocked ? disabledClass : ''}`}
             >
               <option value="">
                 Select enquiry subject
@@ -374,7 +542,7 @@ function EnquiryFormContent() {
                 Bulk Order
               </option>
 
-              <option value="price-quote">
+              {/* <option value="price-quote">
                 Price Quote
               </option>
 
@@ -386,7 +554,7 @@ function EnquiryFormContent() {
                 Custom Product
               </option>
 
-              <option value="other">Other</option>
+              <option value="other">Other</option> */}
             </select>
           </div>
 
@@ -407,26 +575,36 @@ function EnquiryFormContent() {
               onFocus={() => setShowProductResults(true)}
               placeholder="Search product or category"
               autoComplete="off"
-              className={inputClass}
+              disabled={isProductLocked}
+              readOnly={isProductLocked}
+              className={`${inputClass} ${isProductLocked ? disabledClass : ''}`}
             />
 
-            {showProductResults && matchingProducts.length > 0 && (
+            {!isProductLocked && showProductResults && matchingProducts.length > 0 && (
               <div className="absolute z-20 mt-2 w-full overflow-hidden rounded-xl border border-border bg-surface shadow-xl">
                 {matchingProducts.map((product) => (
-                  <Link
+                  <button
                     key={product.id}
-                    href={ROUTES.productDetail(product.id)}
-                    onClick={() => setShowProductResults(false)}
+                    type="button"
+                    onClick={() => {
+                      setFormData((prev) => ({
+                        ...prev,
+                        productCategory: product.name,
+                      }));
+                      setShowProductResults(false);
+                    }}
                     className="block w-full px-4 py-3 text-left text-sm text-foreground transition hover:bg-primary/10 hover:text-primary"
                   >
                     {product.name}
-                  </Link>
+                  </button>
                 ))}
               </div>
             )}
 
             <p className="mt-2 text-xs text-muted">
-              Click a product to open its details page.
+              {isProductLocked
+                ? 'This enquiry is linked to the selected product.'
+                : 'Select a product to add its name to your enquiry.'}
             </p>
           </div>
         </div>
@@ -434,16 +612,22 @@ function EnquiryFormContent() {
         {/* Message */}
         <div>
           <label className={labelClass}>
-            Your Message / Requirements
-            <RequiredMark />
+            {hasCartItems
+              ? 'Additional Notes (Optional)'
+              : 'Your Message / Requirements'}
+            {hasCartItems ? null : <RequiredMark />}
           </label>
 
           <textarea
             name="message"
             value={formData.message}
             onChange={handleInputChange}
-            placeholder="Please describe your requirements in detail..."
-            required
+            placeholder={
+              hasCartItems
+                ? 'Add any specific requirements or notes for these products...'
+                : 'Please describe your requirements in detail...'
+            }
+            required={!hasCartItems}
             rows={4}
             className={`${inputClass} resize-none py-3`}
           />

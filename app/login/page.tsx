@@ -20,6 +20,30 @@ import { HiOutlineUserGroup } from "react-icons/hi2";
 import { ToastContainer } from "@/components/Toast";
 import { useToast } from "@/lib/useToast";
 import AuthPageBranding from "@/components/AuthPageBranding";
+import ThemeToggle from "@/components/ThemeToggle";
+import {
+  AUTH_CARD_ACCENT_LINE_CLASS,
+  AUTH_CARD_CLASS,
+  AUTH_CARD_ICON_WRAPPER_CLASS,
+  AUTH_CARD_SUBTITLE_CLASS,
+  AUTH_CARD_TITLE_CLASS,
+  AUTH_DIVIDER_LINE_CLASS,
+  AUTH_DIVIDER_TEXT_CLASS,
+  AUTH_FEATURE_ICON_CLASS,
+  AUTH_FEATURE_ICON_WRAPPER_CLASS,
+  AUTH_FEATURE_LABEL_CLASS,
+  AUTH_INPUT_CLASS,
+  AUTH_INPUT_ICON_CLASS,
+  AUTH_INPUT_WRAPPER_CLASS,
+  AUTH_LEFT_PANEL_CLASS,
+  AUTH_LINK_CLASS,
+  AUTH_OVERLAY_CLASS,
+  AUTH_REMEMBER_LABEL_CLASS,
+  AUTH_SECONDARY_BTN_CLASS,
+  AUTH_SUBMIT_BTN_CLASS,
+  AUTH_SUBTITLE_CLASS,
+  AUTH_ACCENT_LINE_CLASS,
+} from "@/lib/authPageStyles";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -234,14 +258,18 @@ export default function LoginPage() {
       }}
     >
       {/* Overlay */}
-      <div className="absolute inset-0 bg-[#021126]/85" />
+      <div className={AUTH_OVERLAY_CLASS} />
+
+      <div className="absolute right-4 top-4 z-20">
+        <ThemeToggle />
+      </div>
 
       {/* Main */}
       <div className="relative z-10 flex min-h-screen flex-col">
         <div className="flex flex-1 flex-col lg:flex-row">
           {/* LEFT */}
           <div className="flex w-full items-center justify-start px-4 py-6 sm:px-6 md:px-10 lg:w-1/2 lg:pl-16 lg:pr-[15%]">
-            <div className="w-full max-w-[650px] text-center text-white lg:text-left">
+            <div className={AUTH_LEFT_PANEL_CLASS}>
               <AuthPageBranding />
 
               <h2 className="text-[24px] font-semibold leading-tight sm:text-[30px] lg:text-[40px]">
@@ -249,9 +277,9 @@ export default function LoginPage() {
                 Scientific Solutions
               </h2>
 
-              <div className="mx-auto mt-4 h-[3px] w-14 bg-[#1d8fff] lg:mx-0" />
+              <div className={AUTH_ACCENT_LINE_CLASS} />
 
-              <p className="mt-5 max-w-[550px] text-sm leading-7 text-gray-300 lg:text-[15px]">
+              <p className={AUTH_SUBTITLE_CLASS}>
                 Explore our extensive
                 range of high-quality
                 specialty chemicals,
@@ -262,31 +290,31 @@ export default function LoginPage() {
 
               <div className="mt-8 flex flex-col gap-6 sm:grid sm:grid-cols-3 sm:gap-5">
                 <div className="flex flex-col items-center text-center">
-                  <div className="mb-3 flex h-[72px] w-[72px] items-center justify-center rounded-full border border-[#1d8fff]/30 bg-[#0a1d36]/60">
-                    <FaShieldAlt className="text-[28px] text-[#1d8fff]" />
+                  <div className={AUTH_FEATURE_ICON_WRAPPER_CLASS}>
+                    <FaShieldAlt className={AUTH_FEATURE_ICON_CLASS} />
                   </div>
 
-                  <p className="text-[13px] font-medium text-white">
+                  <p className={AUTH_FEATURE_LABEL_CLASS}>
                     Quality Assured
                   </p>
                 </div>
 
                 <div className="flex flex-col items-center text-center">
-                  <div className="mb-3 flex h-[72px] w-[72px] items-center justify-center rounded-full border border-[#1d8fff]/30 bg-[#0a1d36]/60">
-                    <FaFlask className="text-[28px] text-[#1d8fff]" />
+                  <div className={AUTH_FEATURE_ICON_WRAPPER_CLASS}>
+                    <FaFlask className={AUTH_FEATURE_ICON_CLASS} />
                   </div>
 
-                  <p className="text-[13px] font-medium text-white">
+                  <p className={AUTH_FEATURE_LABEL_CLASS}>
                     Wide Range
                   </p>
                 </div>
 
                 <div className="flex flex-col items-center text-center">
-                  <div className="mb-3 flex h-[72px] w-[72px] items-center justify-center rounded-full border border-[#1d8fff]/30 bg-[#0a1d36]/60">
-                    <FaHeadset className="text-[28px] text-[#1d8fff]" />
+                  <div className={AUTH_FEATURE_ICON_WRAPPER_CLASS}>
+                    <FaHeadset className={AUTH_FEATURE_ICON_CLASS} />
                   </div>
 
-                  <p className="text-[13px] font-medium text-white">
+                  <p className={AUTH_FEATURE_LABEL_CLASS}>
                     Reliable Support
                   </p>
                 </div>
@@ -296,22 +324,22 @@ export default function LoginPage() {
 
           {/* RIGHT */}
           <div className="flex w-full items-center justify-center px-4 py-6 lg:w-1/2 lg:px-8">
-            <div className="w-full max-w-[440px] rounded-[24px] border border-white/15 bg-white/5 p-5 shadow-[0_0_40px_rgba(0,0,0,0.55)] backdrop-blur-2xl sm:p-6">
+            <div className={AUTH_CARD_CLASS}>
               <div className="mb-4 flex justify-center">
-                <div className="flex h-16 w-16 items-center justify-center rounded-full border border-white/10 bg-[#0f2646]">
-                  <FaUser className="text-2xl text-[#2d8cff]" />
+                <div className={AUTH_CARD_ICON_WRAPPER_CLASS}>
+                  <FaUser className="text-2xl text-primary" />
                 </div>
               </div>
 
-              <h2 className="text-center text-2xl font-medium text-white">
+              <h2 className={AUTH_CARD_TITLE_CLASS}>
                 Welcome Back!
               </h2>
 
-              <p className="mt-2 text-center text-sm text-gray-300">
+              <p className={AUTH_CARD_SUBTITLE_CLASS}>
                 Please sign in to access your account
               </p>
 
-              <div className="mx-auto mt-4 h-[3px] w-10 bg-[#1d8fff]" />
+              <div className={AUTH_CARD_ACCENT_LINE_CLASS} />
 
               {verified === "true" && (
                 <div className="mt-4 rounded-lg border border-green-500/50 bg-green-500/20 px-4 py-3 text-sm text-green-300">
@@ -324,8 +352,8 @@ export default function LoginPage() {
               <form onSubmit={handleLogin}>
                 <div className="mt-5 space-y-3">
                   {/* EMAIL */}
-                  <div className="flex h-11 items-center rounded-xl border border-white/15 px-4">
-                    <FaUser className="mr-3 text-gray-400" />
+                  <div className={AUTH_INPUT_WRAPPER_CLASS}>
+                    <FaUser className={AUTH_INPUT_ICON_CLASS} />
 
                     <input
                       type="email"
@@ -337,13 +365,13 @@ export default function LoginPage() {
                         )
                       }
                       required
-                      className="w-full bg-transparent text-sm text-white placeholder:text-gray-400 outline-none"
+                      className={AUTH_INPUT_CLASS}
                     />
                   </div>
 
                   {/* PASSWORD */}
-                  <div className="flex h-11 items-center rounded-xl border border-white/15 px-4">
-                    <FaLock className="mr-3 text-gray-400" />
+                  <div className={AUTH_INPUT_WRAPPER_CLASS}>
+                    <FaLock className={AUTH_INPUT_ICON_CLASS} />
 
                     <input
                       type={
@@ -359,7 +387,7 @@ export default function LoginPage() {
                         )
                       }
                       required
-                      className="w-full bg-transparent text-sm text-white placeholder:text-gray-400 outline-none"
+                      className={AUTH_INPUT_CLASS}
                     />
 
                     {showPassword ? (
@@ -369,7 +397,7 @@ export default function LoginPage() {
                             false
                           )
                         }
-                        className="cursor-pointer text-gray-400"
+                        className={`cursor-pointer ${AUTH_INPUT_ICON_CLASS} mr-0`}
                       />
                     ) : (
                       <FaEye
@@ -378,7 +406,7 @@ export default function LoginPage() {
                             true
                           )
                         }
-                        className="cursor-pointer text-gray-400"
+                        className={`cursor-pointer ${AUTH_INPUT_ICON_CLASS} mr-0`}
                       />
                     )}
                   </div>
@@ -386,7 +414,7 @@ export default function LoginPage() {
 
                 {/* OPTIONS */}
                 <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-300">
+                  <label className={AUTH_REMEMBER_LABEL_CLASS}>
                     <input
                       type="checkbox"
                       checked={rememberMe}
@@ -408,7 +436,7 @@ export default function LoginPage() {
                         "/forgot"
                       )
                     }
-                    className="cursor-pointer text-sm text-[#2d8cff] hover:underline"
+                    className={AUTH_LINK_CLASS}
                   >
                     Forgot Password?
                   </button>
@@ -418,7 +446,7 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="mt-4 h-11 w-full cursor-pointer rounded-xl bg-gradient-to-b from-[#1f8dff] to-[#005fe0] text-sm font-semibold tracking-wide text-white transition-all duration-300 hover:scale-[1.01] disabled:cursor-not-allowed disabled:opacity-70"
+                  className={AUTH_SUBMIT_BTN_CLASS}
                 >
                   {loading ? "LOGGING IN..." : "LOGIN"}
                 </button>
@@ -426,22 +454,22 @@ export default function LoginPage() {
 
               {/* DIVIDER */}
               <div className="my-5 flex items-center">
-                <div className="h-px flex-1 bg-white/10" />
+                <div className={AUTH_DIVIDER_LINE_CLASS} />
 
-                <span className="px-4 text-xs text-gray-400">
+                <span className={AUTH_DIVIDER_TEXT_CLASS}>
                   OR
                 </span>
 
-                <div className="h-px flex-1 bg-white/10" />
+                <div className={AUTH_DIVIDER_LINE_CLASS} />
               </div>
 
               {/* REGISTER */}
               <Link href="/register">
                 <button
                   type="button"
-                  className="flex h-11 w-full items-center justify-center gap-3 rounded-xl border border-white/15 text-sm text-white transition-all duration-300 hover:bg-white/10"
+                  className={AUTH_SECONDARY_BTN_CLASS}
                 >
-                  <HiOutlineUserGroup className="text-lg text-[#2d8cff]" />
+                  <HiOutlineUserGroup className="text-lg text-primary" />
 
                   <span>Register</span>
                 </button>

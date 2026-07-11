@@ -189,11 +189,14 @@ export default function ProductFormPage() {
           const primaryImage = getPrimaryImageFromList(product.images || []);
           const galleryImages = getGalleryImagesFromList(product.images || []);
 
-          setSingleImagePreview(
-            primaryImage?.imageUrl
-              ? resolveProductImageUrl(primaryImage.imageUrl)
-              : ""
-          );
+          const resolvedUrl = primaryImage?.imageUrl
+          ? resolveProductImageUrl(primaryImage.imageUrl)
+          : "";
+        
+        console.log("DB image:", primaryImage?.imageUrl);
+        console.log("Resolved URL:", resolvedUrl);
+        console.log(product.images);
+        setSingleImagePreview(resolvedUrl);
           setExistingGalleryUrls(
             galleryImages
               .map((img) =>
@@ -263,12 +266,15 @@ export default function ProductFormPage() {
       return false;
     }
 
-    if (casNumber.trim()) {
-      const casRegex = /^\d{2,7}-\d{2}-\d$/;
-      if (!casRegex.test(casNumber.trim())) {
-        showError("CAS Number format should be like 67-64-1");
-        return false;
-      }
+    if (!casNumber.trim()) {
+      showError("CAS Number required.");
+      return false;
+    }
+
+    const casRegex = /^\d{2,7}-\d{2}-\d$/;
+    if (!casRegex.test(casNumber.trim())) {
+      showError("CAS Number format should be like 67-64-1");
+      return false;
     }
 
     if (price.trim() && Number(price) < 0) {
@@ -552,7 +558,10 @@ export default function ProductFormPage() {
 
                 <div className="grid md:grid-cols-2 gap-4">
                   <div>
-                    <label className={labelClass}>CAS Number</label>
+                    <label className={labelClass}>
+                      CAS Number
+                      <RequiredMark />
+                    </label>
                     <input
                       disabled={disabled}
                       value={casNumber}

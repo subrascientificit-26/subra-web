@@ -30,7 +30,7 @@ export default function Hero() {
           {/* ================= CONTENT ================= */}
           <div className="order-1 max-w-xl">
 
-            <p className="text-blue-500 text-sm sm:text-base lg:text-lg font-semibold mt-5">
+            <p className="text-primary text-sm sm:text-base lg:text-lg font-semibold mt-5">
               WELCOME TO
             </p>
 
@@ -38,7 +38,7 @@ export default function Hero() {
               {siteTitle}
             </h1>
 
-            <div className="w-16 sm:w-20 h-1 bg-blue-500 mb-4"></div>
+            <div className="w-16 sm:w-20 h-1 bg-primary mb-4"></div>
 
             <p className="text-sm sm:text-base lg:text-lg text-muted leading-6 sm:leading-7 mb-5">
               Your trusted partner for high-quality specialty
@@ -50,8 +50,8 @@ export default function Hero() {
               href={ROUTES.products}
               className="
                 inline-flex items-center
-                bg-[#0B5ED7]
-                hover:bg-[#0A53BE]
+                bg-primary
+                hover:bg-primary-hover
                 text-white
                 text-sm sm:text-base
                 px-4 py-3

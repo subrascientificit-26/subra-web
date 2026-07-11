@@ -7,12 +7,14 @@ interface ProductCardGridProps {
   products: FormattedProduct[];
   viewMode?: "grid" | "list";
   className?: string;
+  onDelete?: (id: string) => void;
 }
 
 export default function ProductCardGrid({
   products,
   viewMode = "grid",
   className = "mb-8",
+  onDelete,
 }: ProductCardGridProps) {
   return (
     <div
@@ -23,7 +25,7 @@ export default function ProductCardGrid({
       } ${className}`}
     >
       {products.map((product) => (
-        <ProductCard key={product.id} {...product} />
+        <ProductCard key={product.id} {...product} onDelete={onDelete} />
       ))}
     </div>
   );

@@ -292,7 +292,7 @@ export default function AdminUsersPage() {
 
         cell: (row) => (
 
-          <span className="font-semibold text-slate-200">
+          <span className="font-semibold text-foreground">
 
             {row.name?.trim() || "—"}
 

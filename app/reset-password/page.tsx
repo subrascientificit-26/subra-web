@@ -14,6 +14,19 @@ import {
 } from "react-icons/fa";
 import { ToastContainer } from "@/components/Toast";
 import { useToast } from "@/lib/useToast";
+import ThemeToggle from "@/components/ThemeToggle";
+import {
+  AUTH_CARD_ACCENT_LINE_CLASS,
+  AUTH_CARD_CLASS,
+  AUTH_CARD_ICON_WRAPPER_CLASS,
+  AUTH_CARD_SUBTITLE_CLASS,
+  AUTH_CARD_TITLE_CLASS,
+  AUTH_INPUT_CLASS,
+  AUTH_INPUT_ICON_CLASS,
+  AUTH_INPUT_WRAPPER_CLASS,
+  AUTH_OVERLAY_CLASS,
+  AUTH_SUBMIT_BTN_CLASS,
+} from "@/lib/authPageStyles";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -164,30 +177,34 @@ export default function ResetPasswordPage() {
       }}
     >
       {/* Overlay */}
-      <div className="absolute inset-0 bg-[#021126]/85" />
+      <div className={AUTH_OVERLAY_CLASS} />
+
+      <div className="absolute right-4 top-4 z-20">
+        <ThemeToggle />
+      </div>
 
       {/* CENTER */}
       <div className="relative z-10 flex min-h-screen items-center justify-center px-4">
 
-        <div className="w-full max-w-[460px] rounded-[24px] border border-white/15 bg-white/5 p-6 backdrop-blur-2xl shadow-[0_0_40px_rgba(0,0,0,0.55)]">
+        <div className={AUTH_CARD_CLASS}>
 
           {/* ICON */}
           <div className="mb-4 flex justify-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#0f2646] border border-white/10">
-              <FaKey className="text-2xl text-[#2d8cff]" />
+            <div className={AUTH_CARD_ICON_WRAPPER_CLASS}>
+              <FaKey className="text-2xl text-primary" />
             </div>
           </div>
 
           {/* TITLE */}
-          <h2 className="text-center text-2xl font-medium text-white">
+          <h2 className={AUTH_CARD_TITLE_CLASS}>
             Reset Password
           </h2>
 
-          <p className="mt-2 text-center text-sm text-gray-300">
+          <p className={AUTH_CARD_SUBTITLE_CLASS}>
             Create a new password
           </p>
 
-          <div className="mx-auto mt-4 h-[3px] w-10 bg-[#1d8fff]" />
+          <div className={AUTH_CARD_ACCENT_LINE_CLASS} />
 
           {/* SUCCESS */}
           <ToastContainer toasts={toasts} onClose={removeToast} />
@@ -196,9 +213,9 @@ export default function ResetPasswordPage() {
           <div className="mt-6 space-y-4">
 
             {/* PASSWORD */}
-            <div className="flex h-11 items-center rounded-xl border border-white/15 px-4">
+            <div className={AUTH_INPUT_WRAPPER_CLASS}>
 
-              <FaLock className="mr-3 text-gray-400" />
+              <FaLock className={AUTH_INPUT_ICON_CLASS} />
 
               <input
                 type={
@@ -213,7 +230,7 @@ export default function ResetPasswordPage() {
                   )
                 }
                 placeholder="New Password"
-                className="w-full bg-transparent text-sm text-white placeholder:text-gray-400 outline-none"
+                className={AUTH_INPUT_CLASS}
               />
 
               {showPassword ? (
@@ -221,20 +238,20 @@ export default function ResetPasswordPage() {
                   onClick={() =>
                     setShowPassword(false)
                   }
-                  className="cursor-pointer text-gray-400"
+                  className={`cursor-pointer ${AUTH_INPUT_ICON_CLASS} mr-0`}
                 />
               ) : (
                 <FaEye
                   onClick={() =>
                     setShowPassword(true)
                   }
-                  className="cursor-pointer text-gray-400"
+                  className={`cursor-pointer ${AUTH_INPUT_ICON_CLASS} mr-0`}
                 />
               )}
             </div>
 
             {/* PASSWORD RULES UI */}
-            <div className="text-xs text-gray-400 pl-1">
+            <div className="text-xs text-muted pl-1">
               {[
                 "8+ chars",
                 "Uppercase",
@@ -265,9 +282,9 @@ export default function ResetPasswordPage() {
             </div>
 
             {/* CONFIRM PASSWORD */}
-            <div className="flex h-11 items-center rounded-xl border border-white/15 px-4">
+            <div className={AUTH_INPUT_WRAPPER_CLASS}>
 
-              <FaLock className="mr-3 text-gray-400" />
+              <FaLock className={AUTH_INPUT_ICON_CLASS} />
 
               <input
                 type={
@@ -282,7 +299,7 @@ export default function ResetPasswordPage() {
                   )
                 }
                 placeholder="Confirm Password"
-                className="w-full bg-transparent text-sm text-white placeholder:text-gray-400 outline-none"
+                className={AUTH_INPUT_CLASS}
               />
 
               {showConfirmPassword ? (
@@ -290,14 +307,14 @@ export default function ResetPasswordPage() {
                   onClick={() =>
                     setShowConfirmPassword(false)
                   }
-                  className="cursor-pointer text-gray-400"
+                  className={`cursor-pointer ${AUTH_INPUT_ICON_CLASS} mr-0`}
                 />
               ) : (
                 <FaEye
                   onClick={() =>
                     setShowConfirmPassword(true)
                   }
-                  className="cursor-pointer text-gray-400"
+                  className={`cursor-pointer ${AUTH_INPUT_ICON_CLASS} mr-0`}
                 />
               )}
             </div>
@@ -313,7 +330,7 @@ export default function ResetPasswordPage() {
               loading ||
               !isPasswordValid
             }
-            className="mt-6 h-11 w-full rounded-xl bg-gradient-to-b from-[#1f8dff] to-[#005fe0] text-sm font-semibold text-white transition hover:scale-[1.01] disabled:opacity-50 disabled:cursor-not-allowed"
+            className={`${AUTH_SUBMIT_BTN_CLASS} mt-6`}
           >
             {loading
               ? "RESETTING..."

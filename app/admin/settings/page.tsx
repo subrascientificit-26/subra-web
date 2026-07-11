@@ -965,7 +965,7 @@ export default function AdminSettingsPage() {
               <AdminInput label="Email" value={profile.email} disabled />
               <AdminInput label="Role" value={profile.role} disabled />
 
-              <div className="border-t border-slate-800 pt-4">
+              <div className="border-t border-border pt-4">
                 <h3 className="mb-4 text-sm font-semibold text-foreground">Change Password</h3>
                 <div className="space-y-4">
                   <AdminInput

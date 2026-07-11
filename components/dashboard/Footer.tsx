@@ -18,9 +18,9 @@ export default function Footer() {
             © {new Date().getFullYear()} {settings.siteName} {settings.siteTagline}. All Rights Reserved.
           </p>
 
-          <p className="text-[11px] text-muted mt-1 text-center xl:text-left">
+          {/* <p className="text-[11px] text-muted mt-1 text-center xl:text-left">
             {settings.companyAddress}
-          </p>
+          </p> */}
         </div>
 
         <div className="flex items-center gap-4">

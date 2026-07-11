@@ -6,6 +6,20 @@ import { useToast } from "@/lib/useToast";
 import { useRouter } from "next/navigation";
 import { Inter } from "next/font/google";
 import { FaEnvelope, FaArrowLeft } from "react-icons/fa";
+import ThemeToggle from "@/components/ThemeToggle";
+import {
+  AUTH_CARD_ACCENT_LINE_CLASS,
+  AUTH_CARD_CLASS,
+  AUTH_CARD_ICON_WRAPPER_CLASS,
+  AUTH_CARD_SUBTITLE_CLASS,
+  AUTH_CARD_TITLE_CLASS,
+  AUTH_INPUT_CLASS,
+  AUTH_INPUT_ICON_CLASS,
+  AUTH_INPUT_WRAPPER_CLASS,
+  AUTH_LINK_CLASS,
+  AUTH_OVERLAY_CLASS,
+  AUTH_SUBMIT_BTN_CLASS,
+} from "@/lib/authPageStyles";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -68,40 +82,44 @@ export default function ForgotPasswordPage() {
       className={`${inter.className} relative min-h-screen bg-cover bg-center`}
       style={{ backgroundImage: "url('/Lab-test.jpg')" }}
     >
-      <div className="absolute inset-0 bg-[#021126]/85" />
+      <div className={AUTH_OVERLAY_CLASS} />
+
+      <div className="absolute right-4 top-4 z-20">
+        <ThemeToggle />
+      </div>
 
       <div className="relative z-10 flex min-h-screen items-center justify-center px-4">
 
-        <div className="w-full max-w-[460px] rounded-[24px] border border-white/15 bg-white/5 p-6 backdrop-blur-2xl shadow-[0_0_40px_rgba(0,0,0,0.55)]">
+        <div className={AUTH_CARD_CLASS}>
 
           <div className="mb-4 flex justify-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#0f2646] border border-white/10">
-              <FaEnvelope className="text-2xl text-[#2d8cff]" />
+            <div className={AUTH_CARD_ICON_WRAPPER_CLASS}>
+              <FaEnvelope className="text-2xl text-primary" />
             </div>
           </div>
 
-          <h2 className="text-center text-2xl font-medium text-white">
+          <h2 className={AUTH_CARD_TITLE_CLASS}>
             Forgot Password
           </h2>
 
-          <p className="mt-2 text-center text-sm text-gray-300">
+          <p className={AUTH_CARD_SUBTITLE_CLASS}>
             Enter your email to receive reset link
           </p>
 
-          <div className="mx-auto mt-4 h-[3px] w-10 bg-[#1d8fff]" />
+          <div className={AUTH_CARD_ACCENT_LINE_CLASS} />
 
           <ToastContainer toasts={toasts} onClose={removeToast} />
 
           <div className="mt-6">
-            <div className="flex h-11 items-center rounded-xl border border-white/15 px-4">
-              <FaEnvelope className="mr-3 text-gray-400" />
+            <div className={AUTH_INPUT_WRAPPER_CLASS}>
+              <FaEnvelope className={AUTH_INPUT_ICON_CLASS} />
 
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Email Address"
-                className="w-full bg-transparent text-sm text-white placeholder:text-gray-400 outline-none"
+                className={AUTH_INPUT_CLASS}
               />
             </div>
           </div>
@@ -109,7 +127,7 @@ export default function ForgotPasswordPage() {
           <button
             onClick={handleForgotPassword}
             disabled={loading}
-            className="mt-6 h-11 w-full rounded-xl bg-gradient-to-b from-[#1f8dff] to-[#005fe0] text-sm font-semibold text-white cursor-pointer hover:opacity-90 disabled:opacity-70 disabled:cursor-not-allowed transition"
+            className={`${AUTH_SUBMIT_BTN_CLASS} mt-6`}
           >
             {loading ? "SENDING..." : "SEND RESET LINK"}
           </button>
@@ -117,7 +135,7 @@ export default function ForgotPasswordPage() {
           <div className="mt-5 text-center">
             <button
               onClick={() => router.push("/login")}
-              className="flex items-center justify-center gap-2 text-sm text-[#2d8cff] hover:underline mx-auto cursor-pointer transition"
+              className={`flex items-center justify-center gap-2 ${AUTH_LINK_CLASS} mx-auto`}
             >
               <FaArrowLeft />
               Back to Login

@@ -21,3 +21,16 @@ export function resolveProductImageUrl(url?: string | null) {
 
   return `/${encodeURIComponent(trimmed)}`;
 }
+
+export function resolveProductDocumentUrl(url?: string | null) {
+  const trimmed = url?.trim();
+  if (!trimmed) {
+    return "";
+  }
+
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed;
+  }
+
+  return resolveProductImageUrl(trimmed);
+}

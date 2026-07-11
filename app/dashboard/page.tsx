@@ -89,13 +89,13 @@ export default function UserDashboard() {
         name: "ID",
         width: "110px",
         selector: (row) => row.id,
-        cell: (row) => <span className="font-medium text-blue-400">{row.id}</span>,
+        cell: (row) => <span className="font-medium text-primary">{row.id}</span>,
       },
       {
         name: "Subject",
         grow: 1.5,
         selector: (row) => row.title,
-        cell: (row) => <span className="text-white">{row.title}</span>,
+        cell: (row) => <span className="text-foreground">{row.title}</span>,
       },
       {
         name: "Date",
@@ -136,34 +136,34 @@ export default function UserDashboard() {
           </div>
         </div>
 
-        <div className="mb-8 rounded-lg border border-slate-700 bg-slate-800/70 p-6">
-          <h3 className="mb-4 text-xl font-bold text-white">Profile Details</h3>
+        <div className="mb-8 rounded-lg border border-border bg-surface p-6">
+          <h3 className="mb-4 text-xl font-bold text-foreground">Profile Details</h3>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div>
-              <p className="text-sm text-slate-400">Full Name</p>
-              <p className="text-white font-medium">{displayName}</p>
+              <p className="text-sm text-muted">Full Name</p>
+              <p className="text-foreground font-medium">{displayName}</p>
             </div>
             <div>
-              <p className="text-sm text-slate-400">Email</p>
-              <p className="text-white font-medium">{user?.email}</p>
+              <p className="text-sm text-muted">Email</p>
+              <p className="text-foreground font-medium">{user?.email}</p>
             </div>
             <div>
-              <p className="text-sm text-slate-400">Account Type</p>
-              <p className="text-white font-medium capitalize">{user?.role}</p>
+              <p className="text-sm text-muted">Account Type</p>
+              <p className="text-foreground font-medium capitalize">{user?.role}</p>
             </div>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-          <div className="bg-slate-700 rounded-lg p-6 border-l-4 border-blue-600">
+          <div className="rounded-lg border border-border bg-surface p-6 border-l-4 border-l-primary">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-slate-300 text-sm">Total Orders</p>
-                <p className="text-3xl font-bold text-white mt-2">
+                <p className="text-muted text-sm">Total Orders</p>
+                <p className="text-3xl font-bold text-foreground mt-2">
                   {stats?.totalOrders ?? 0}
                 </p>
               </div>
-              <FaShoppingCart className="w-10 h-10 text-blue-400" />
+              <FaShoppingCart className="w-10 h-10 text-primary" />
             </div>
           </div>
 
@@ -179,14 +179,14 @@ export default function UserDashboard() {
             </div>
           </div> */}
 
-          <div className="bg-slate-700 rounded-lg p-6 border-l-4 border-purple-600">
+          <div className="rounded-lg border border-border bg-surface p-6 border-l-4 border-l-purple-600">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-slate-300 text-sm">My Enquiries</p>
-                <p className="text-3xl font-bold text-white mt-2">
+                <p className="text-muted text-sm">My Enquiries</p>
+                <p className="text-3xl font-bold text-foreground mt-2">
                   {stats?.totalEnquiries ?? 0}
                 </p>
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-muted">
                   {stats?.enquiriesThisMonth ?? 0} this month
                 </p>
               </div>
@@ -209,13 +209,13 @@ export default function UserDashboard() {
             </Link>
           </div> */}
 
-          <div className="bg-slate-700 rounded-lg p-6">
-            <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
+          <div className="rounded-lg border border-border bg-surface p-6">
+            <h3 className="text-xl font-bold text-foreground mb-4 flex items-center gap-2">
               <FaMailBulk className="text-purple-400" /> Recent Enquiries
             </h3>
 
             {recentEnquiries.length === 0 ? (
-              <p className="text-slate-300 mb-4">You have not submitted any enquiries yet.</p>
+              <p className="text-muted mb-4">You have not submitted any enquiries yet.</p>
             ) : (
               <div className="mb-4">
                 <DataTable

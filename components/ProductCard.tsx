@@ -1,9 +1,13 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Trash2, Heart } from "lucide-react";
 import { ROUTES } from "@/lib/routes";
 import { DEFAULT_PRODUCT_IMAGE } from "@/lib/products";
 import { resolveProductImageUrl } from "@/lib/productImageUrl";
+import { useWishlist } from "@/components/WishlistProvider";
 
 interface ProductCardProps {
   id: string;
@@ -16,6 +20,7 @@ interface ProductCardProps {
   image: string;
   category?: string;
   subCategory?: string;
+  onDelete?: (id: string) => void;
 }
 
 export default function ProductCard({
@@ -29,7 +34,10 @@ export default function ProductCard({
   image,
   category,
   subCategory,
+  onDelete,
 }: ProductCardProps) {
+  const { isFavorite, toggle } = useWishlist();
+  const favorite = isFavorite(id);
   const [imageSrc, setImageSrc] = useState(
     resolveProductImageUrl(image || DEFAULT_PRODUCT_IMAGE)
   );
@@ -46,6 +54,40 @@ export default function ProductCard({
 
   return (
     <div className="group relative flex h-full min-h-[300px] flex-col overflow-hidden rounded-lg border border-border bg-surface transition-all duration-300 hover:border-primary/50 hover:shadow-lg">
+      {onDelete && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            onDelete(id);
+          }}
+          className="absolute left-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-red-500/40 bg-surface/90 text-red-500 shadow-sm transition hover:bg-red-600 hover:text-white"
+          aria-label={`Delete ${name || "product"}`}
+          title="Delete product"
+        >
+          <Trash2 size={15} />
+        </button>
+      )}
+
+      <button
+        type="button"
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          toggle(id);
+        }}
+        className="absolute right-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-border bg-surface/90 shadow-sm transition hover:border-rose-500"
+        aria-label={favorite ? `Remove ${name || "product"} from favorites` : `Add ${name || "product"} to favorites`}
+        aria-pressed={favorite}
+        title={favorite ? "Remove from favorites" : "Add to favorites"}
+      >
+        <Heart
+          size={15}
+          className={favorite ? "fill-red-500 text-red-500" : "text-muted hover:text-red-400"}
+        />
+      </button>
+
       <Link href={ROUTES.productDetail(id)} className="flex h-full flex-col">
         <div className="relative h-32 flex-shrink-0 overflow-hidden bg-surface-elevated">
           <Image

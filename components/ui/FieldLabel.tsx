@@ -1,6 +1,6 @@
 export function RequiredMark() {
   return (
-    <span className="required-mark ml-0.5 font-semibold text-[#ff2d2d]" aria-hidden="true">
+    <span className="required-mark ml-0.5 font-semibold text-danger" aria-hidden="true">
       *
     </span>
   );

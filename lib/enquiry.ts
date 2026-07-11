@@ -10,6 +10,7 @@ export interface EnquiryPrefillParams {
   packSize?: string;
   price?: string;
   subject?: string;
+  message?: string;
 }
 
 const PREFILL_KEYS: Array<keyof EnquiryPrefillParams> = [
@@ -24,6 +25,7 @@ const PREFILL_KEYS: Array<keyof EnquiryPrefillParams> = [
   'packSize',
   'price',
   'subject',
+  'message',
 ];
 
 export function parseEnquiryPrefillFromSearchParams(
@@ -52,7 +54,13 @@ export interface EnquiryFormDefaults {
 }
 
 export function hasEnquiryProductPrefill(params: EnquiryPrefillParams) {
-  return Boolean(params.productId || params.productName || params.casNo);
+  return Boolean(
+    params.productId ||
+      params.productName ||
+      params.casNo ||
+      params.message ||
+      params.subject
+  );
 }
 
 export function getEnquiryFormDefaults(

@@ -71,7 +71,7 @@ export default function ProfileDropdown() {
     return (
       <Link
         href={ROUTES.login}
-        className="hidden md:flex flex-col items-center hover:text-blue-400 transition"
+        className="hidden md:flex flex-col items-center hover:text-primary transition"
       >
         <span className="text-[10px] lg:text-xs">Account</span>
         <span className="text-xs lg:text-sm font-medium">Login</span>
@@ -89,16 +89,16 @@ export default function ProfileDropdown() {
       <button
         type="button"
         onClick={() => setOpen((value) => !value)}
-        className="flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-slate-800/60 transition"
+        className="flex items-center gap-2 rounded-lg px-2 py-1 hover:bg-surface-elevated transition"
         aria-expanded={open}
         aria-haspopup="true"
       >
-        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">
+        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">
           {initials}
         </div>
 
         <div className="flex flex-col items-start leading-tight">
-          <span className="text-[10px] text-gray-400">Welcome</span>
+          <span className="text-[10px] text-muted">Welcome</span>
           <span className="text-xs lg:text-sm font-medium max-w-[120px] truncate">
             {displayName}
           </span>
@@ -106,15 +106,13 @@ export default function ProfileDropdown() {
 
         <ChevronDown
           size={14}
-          className={`text-gray-400 transition ${open ? "rotate-180" : ""}`}
+          className={`text-muted transition ${open ? "rotate-180" : ""}`}
         />
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-50 mt-2 w-50 overflow-hidden rounded-xl border border-slate-700 bg-slate-900 shadow-xl">
-
-
-          <div className="border-t border-slate-700 p-2">
+        <div className="absolute right-0 top-full z-50 mt-2 w-50 overflow-hidden rounded-xl border border-border bg-surface shadow-xl">
+          <div className="border-t border-border p-2">
             <Link
               href={
                 user.role === "admin"
@@ -122,7 +120,7 @@ export default function ProfileDropdown() {
                   : dashboardHref
               }
               onClick={() => setOpen(false)}
-              className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-gray-200 hover:bg-slate-800 transition"
+              className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-foreground hover:bg-surface-elevated transition"
             >
               <UserCircle size={15} />
               View Full Profile
@@ -131,7 +129,7 @@ export default function ProfileDropdown() {
             <Link
               href={dashboardHref}
               onClick={() => setOpen(false)}
-              className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-gray-200 hover:bg-slate-800 transition"
+              className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-foreground hover:bg-surface-elevated transition"
             >
               <LayoutDashboard size={15} />
               My Dashboard

@@ -177,7 +177,7 @@ export default function ProfileImageCrop({
 
   return (
     <div>
-      <p className="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+      <p className="mb-2 block text-xs font-semibold uppercase tracking-wider text-muted">
         Profile Photo
       </p>
 
@@ -186,10 +186,10 @@ export default function ProfileImageCrop({
           <img
             src={displayImage}
             alt="Profile"
-            className="h-20 w-20 rounded-full border border-slate-700 object-cover"
+            className="h-20 w-20 rounded-full border border-border object-cover"
           />
         ) : (
-          <div className="flex h-20 w-20 items-center justify-center rounded-full border border-slate-700 bg-slate-900 text-2xl font-semibold text-slate-300">
+          <div className="flex h-20 w-20 items-center justify-center rounded-full border border-border bg-surface-elevated text-2xl font-semibold text-muted">
             ?
           </div>
         )}
@@ -199,7 +199,7 @@ export default function ProfileImageCrop({
             type="button"
             onClick={openFilePicker}
             disabled={disabled}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 text-sm text-white transition hover:bg-slate-800 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2 text-sm text-foreground transition hover:bg-surface-elevated disabled:opacity-50"
           >
             <Camera size={15} />
             {displayImage ? "Change Photo" : "Upload Photo"}
@@ -219,7 +219,7 @@ export default function ProfileImageCrop({
         </div>
       </div>
 
-      <p className="mt-2 text-xs text-slate-500">
+      <p className="mt-2 text-xs text-muted">
         Upload a square photo. You can drag and zoom to crop before saving.
       </p>
 
@@ -235,20 +235,20 @@ export default function ProfileImageCrop({
 
       {modalOpen ? (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-4">
-          <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-slate-950 p-5 shadow-2xl">
+          <div className="w-full max-w-md rounded-2xl border border-border bg-surface p-5 shadow-2xl">
             <div className="mb-4 flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-white">Crop Profile Photo</h3>
+              <h3 className="text-lg font-semibold text-foreground">Crop Profile Photo</h3>
               <button
                 type="button"
                 onClick={closeModal}
-                className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-900 hover:text-white"
+                className="rounded-lg p-2 text-muted transition hover:bg-surface-elevated hover:text-foreground"
               >
                 <X size={18} />
               </button>
             </div>
 
             <div
-              className="relative mx-auto overflow-hidden rounded-full border border-slate-700 bg-black"
+              className="relative mx-auto overflow-hidden rounded-full border border-border bg-black"
               style={{ width: CROP_SIZE, height: CROP_SIZE }}
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
@@ -277,7 +277,7 @@ export default function ProfileImageCrop({
             </div>
 
             <div className="mt-4">
-              <label className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <label className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted">
                 <ZoomIn size={14} />
                 Zoom
               </label>
@@ -296,7 +296,7 @@ export default function ProfileImageCrop({
               <button
                 type="button"
                 onClick={closeModal}
-                className="flex-1 rounded-xl border border-slate-700 px-4 py-2.5 text-sm text-slate-300 transition hover:bg-slate-900"
+                className="flex-1 rounded-xl border border-border px-4 py-2.5 text-sm text-foreground transition hover:bg-surface-elevated"
               >
                 Cancel
               </button>
@@ -304,7 +304,7 @@ export default function ProfileImageCrop({
                 type="button"
                 onClick={applyCrop}
                 disabled={applying}
-                className="flex-1 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-500 disabled:opacity-50"
+                className="flex-1 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-hover disabled:opacity-50"
               >
                 {applying ? "Applying..." : "Apply Crop"}
               </button>
