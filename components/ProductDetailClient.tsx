@@ -634,7 +634,6 @@ export default function ProductDetailClient({
         'Applications',
         'Safety Information',
         'Documents',
-        'Reviews',
       ].map((tab, index) => (
         <button
           key={index}
@@ -704,10 +703,6 @@ export default function ProductDetailClient({
             <div className="text-sm text-muted">No documents available.</div>
           )}
         </div>
-      )}
-
-      {activeTab === 4 && (
-        <div className="text-sm text-muted">Reviews not implemented yet.</div>
       )}
 
     </div>

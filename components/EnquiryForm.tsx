@@ -20,6 +20,7 @@ import {
   getEnquiryFormDefaults,
   hasEnquiryProductPrefill,
   parseEnquiryPrefillFromSearchParams,
+  type EnquiryPrefillParams,
 } from '@/lib/enquiry';
 interface ProductOption {
   id: number;
@@ -28,6 +29,30 @@ interface ProductOption {
 
 function formatPrice(price: number) {
   return price > 0 ? `₹ ${price.toFixed(2)}` : 'POV';
+}
+
+function buildSingleProductEnquiryMessage(
+  prefill: EnquiryPrefillParams,
+  notes: string
+) {
+  const quantity = Number(prefill.quantity) || 1;
+  const price = Number(prefill.price) || 0;
+  const packSize = prefill.packSize || 'Standard';
+  const priceText =
+    price > 0
+      ? `${formatPrice(price)} each (${formatPrice(price * quantity)})`
+      : 'POV';
+  const casText = prefill.casNo ? `, CAS No.: ${prefill.casNo}` : '';
+
+  return [
+    'I would like to enquire about the following product:',
+    '',
+    `1. ${prefill.productName ?? ''} — Pack Size: ${packSize}, Qty: ${quantity}${casText} — ${priceText}`,
+    '',
+    `Total items: ${quantity}`,
+    `Estimated total: ${formatPrice(price * quantity)}`,
+    ...(notes ? ['', 'Additional notes:', notes] : []),
+  ].join('\n');
 }
 
 function buildCartEnquiryMessage(
@@ -98,13 +123,35 @@ function EnquiryFormContent() {
     };
   };
 
-  const isProductLocked = useMemo(
-    () =>
-      hasEnquiryProductPrefill(
-        parseEnquiryPrefillFromSearchParams(searchParams)
-      ),
+  const prefill = useMemo(
+    () => parseEnquiryPrefillFromSearchParams(searchParams),
     [searchParams]
   );
+
+  const isProductLocked = useMemo(
+    () => hasEnquiryProductPrefill(prefill),
+    [prefill]
+  );
+
+  // Arriving from a product detail page carries that product's details in the
+  // URL. In that case we show ONLY that single product, never the whole cart.
+  const isSingleProductMode = Boolean(prefill.productId || prefill.productName);
+
+  const singleProduct = useMemo(() => {
+    if (!isSingleProductMode) return null;
+
+    return {
+      name: prefill.productName ?? '',
+      packSize: prefill.packSize || 'Standard',
+      quantity: Number(prefill.quantity) || 1,
+      price: Number(prefill.price) || 0,
+      casNo: prefill.casNo,
+    };
+  }, [isSingleProductMode, prefill]);
+
+  // Whether the enquiry already has product context (single product or cart),
+  // meaning the free-text message becomes optional notes.
+  const hasProductContext = isSingleProductMode || hasCartItems;
 
   useLayoutEffect(() => {
     const prefillKey = searchParams.toString();
@@ -193,12 +240,14 @@ function EnquiryFormContent() {
 
     const trimmedNotes = formData.message.trim();
 
-    if (!hasCartItems && !trimmedNotes) {
+    if (!hasProductContext && !trimmedNotes) {
       setErrorMessage('Please enter your message / requirements.');
       return;
     }
 
-    const finalMessage = hasCartItems
+    const finalMessage = isSingleProductMode
+      ? buildSingleProductEnquiryMessage(prefill, trimmedNotes)
+      : hasCartItems
       ? buildCartEnquiryMessage(items, subtotal, count, trimmedNotes)
       : trimmedNotes;
 
@@ -315,8 +364,55 @@ function EnquiryFormContent() {
           </div>
         )}
 
+        {/* SINGLE PRODUCT (from product detail page) */}
+        {isSingleProductMode && singleProduct && (
+          <div className="rounded-xl border border-border bg-surface-elevated p-4">
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-foreground">
+                Product in your enquiry
+              </h3>
+              <span className="text-xs text-muted">1 item</span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface p-3">
+              <div className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-lg border border-border bg-surface-elevated">
+                <img
+                  src={resolveProductImageUrl(null)}
+                  alt={singleProduct.name}
+                  className="h-full w-full object-contain p-1.5"
+                />
+              </div>
+
+              <div className="min-w-[8rem] flex-1">
+                <p className="line-clamp-1 text-sm font-semibold text-foreground">
+                  {singleProduct.name}
+                </p>
+
+                <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted">
+                  <span>Pack Size: {singleProduct.packSize}</span>
+                  <span>Qty: {singleProduct.quantity}</span>
+                  {singleProduct.casNo ? (
+                    <span>CAS No.: {singleProduct.casNo}</span>
+                  ) : null}
+                  {singleProduct.price > 0 ? (
+                    <span>{formatPrice(singleProduct.price)} each</span>
+                  ) : null}
+                </div>
+              </div>
+
+              {singleProduct.price > 0 ? (
+                <div className="ml-auto w-20 flex-shrink-0 text-right">
+                  <p className="text-sm font-bold text-primary">
+                    {formatPrice(singleProduct.price * singleProduct.quantity)}
+                  </p>
+                </div>
+              ) : null}
+            </div>
+          </div>
+        )}
+
         {/* PRODUCTS IN ENQUIRY */}
-        {hasCartItems && (
+        {!isSingleProductMode && hasCartItems && (
           <div className="rounded-xl border border-border bg-surface-elevated p-4">
             <div className="mb-3 flex items-center justify-between">
               <h3 className="text-sm font-semibold text-foreground">
@@ -612,10 +708,10 @@ function EnquiryFormContent() {
         {/* Message */}
         <div>
           <label className={labelClass}>
-            {hasCartItems
+            {hasProductContext
               ? 'Additional Notes (Optional)'
               : 'Your Message / Requirements'}
-            {hasCartItems ? null : <RequiredMark />}
+            {hasProductContext ? null : <RequiredMark />}
           </label>
 
           <textarea
@@ -623,11 +719,11 @@ function EnquiryFormContent() {
             value={formData.message}
             onChange={handleInputChange}
             placeholder={
-              hasCartItems
+              hasProductContext
                 ? 'Add any specific requirements or notes for these products...'
                 : 'Please describe your requirements in detail...'
             }
-            required={!hasCartItems}
+            required={!hasProductContext}
             rows={4}
             className={`${inputClass} resize-none py-3`}
           />
