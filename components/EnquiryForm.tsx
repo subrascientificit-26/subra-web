@@ -15,6 +15,7 @@ import { RequiredMark } from '@/components/ui/FieldLabel';
 import LoadingState from '@/components/ui/LoadingState';
 import { ROUTES } from '@/lib/routes';
 import { useCart, type CartItem } from '@/components/CartProvider';
+import { useEnquirySelection } from '@/components/EnquirySelectionProvider';
 import { resolveProductImageUrl } from '@/lib/productImageUrl';
 import {
   getEnquiryFormDefaults,
@@ -100,7 +101,16 @@ function EnquiryFormContent() {
   const productFieldRef = useRef<HTMLDivElement>(null);
   const appliedPrefillKeyRef = useRef<string | null>(null);
   const { items, subtotal, count, updateQuantity, removeItem } = useCart();
+  const {
+    items: selectedEnquiryItems,
+    subtotal: selectedEnquirySubtotal,
+    count: selectedEnquiryCount,
+    updateQuantity: updateSelectedEnquiryQuantity,
+    removeItem: removeSelectedEnquiryItem,
+    clearItems: clearSelectedEnquiryItems,
+  } = useEnquirySelection();
   const hasCartItems = items.length > 0;
+  const hasSelectedEnquiryItems = selectedEnquiryItems.length > 0;
   const [products, setProducts] = useState<ProductOption[]>([]);
   const [showProductResults, setShowProductResults] = useState(false);
   const [formData, setFormData] = useState(() =>
@@ -129,13 +139,14 @@ function EnquiryFormContent() {
   );
 
   const isProductLocked = useMemo(
-    () => hasEnquiryProductPrefill(prefill),
-    [prefill]
+    () => !hasSelectedEnquiryItems && hasEnquiryProductPrefill(prefill),
+    [hasSelectedEnquiryItems, prefill]
   );
 
-  // Arriving from a product detail page carries that product's details in the
-  // URL. In that case we show ONLY that single product, never the whole cart.
-  const isSingleProductMode = Boolean(prefill.productId || prefill.productName);
+  // Product detail selections are retained in the enquiry selection list. The
+  // URL remains as a fallback for a directly opened or shared enquiry link.
+  const isSingleProductMode =
+    !hasSelectedEnquiryItems && Boolean(prefill.productId || prefill.productName);
 
   const singleProduct = useMemo(() => {
     if (!isSingleProductMode) return null;
@@ -151,7 +162,8 @@ function EnquiryFormContent() {
 
   // Whether the enquiry already has product context (single product or cart),
   // meaning the free-text message becomes optional notes.
-  const hasProductContext = isSingleProductMode || hasCartItems;
+  const hasProductContext =
+    isSingleProductMode || hasSelectedEnquiryItems || hasCartItems;
 
   useLayoutEffect(() => {
     const prefillKey = searchParams.toString();
@@ -245,7 +257,14 @@ function EnquiryFormContent() {
       return;
     }
 
-    const finalMessage = isSingleProductMode
+    const finalMessage = hasSelectedEnquiryItems
+      ? buildCartEnquiryMessage(
+          [...selectedEnquiryItems, ...items],
+          selectedEnquirySubtotal + subtotal,
+          selectedEnquiryCount + count,
+          trimmedNotes
+        )
+      : isSingleProductMode
       ? buildSingleProductEnquiryMessage(prefill, trimmedNotes)
       : hasCartItems
       ? buildCartEnquiryMessage(items, subtotal, count, trimmedNotes)
@@ -282,6 +301,10 @@ function EnquiryFormContent() {
       }
 
       setSuccessMessage(data.message);
+
+      if (hasSelectedEnquiryItems) {
+        clearSelectedEnquiryItems();
+      }
 
       setFormData((prev) =>
         applyProductPrefill({
@@ -407,6 +430,95 @@ function EnquiryFormContent() {
                   </p>
                 </div>
               ) : null}
+            </div>
+          </div>
+        )}
+
+        {/* SELECTED PRODUCTS (from product detail pages) */}
+        {hasSelectedEnquiryItems && (
+          <div className="rounded-xl border border-border bg-surface-elevated p-4">
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-foreground">
+                Products in your enquiry
+              </h3>
+              <span className="text-xs text-muted">
+                {selectedEnquiryCount}{' '}
+                {selectedEnquiryCount === 1 ? 'item' : 'items'}
+              </span>
+            </div>
+
+            <div className="space-y-3">
+              {selectedEnquiryItems.map((item) => (
+                <div
+                  key={`${item.id}-${item.packSize}`}
+                  className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface p-3"
+                >
+                  <Link
+                    href={ROUTES.productDetail(item.id)}
+                    className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-lg border border-border bg-surface-elevated"
+                  >
+                    <img
+                      src={resolveProductImageUrl(item.image)}
+                      alt={item.name}
+                      className="h-full w-full object-contain p-1.5"
+                    />
+                  </Link>
+
+                  <div className="min-w-[8rem] flex-1">
+                    <Link
+                      href={ROUTES.productDetail(item.id)}
+                      className="line-clamp-1 text-sm font-semibold text-foreground hover:text-primary"
+                    >
+                      {item.name}
+                    </Link>
+                    <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted">
+                      <span>Pack Size: {item.packSize}</span>
+                      {item.casNo ? <span>CAS No.: {item.casNo}</span> : null}
+                      {item.price > 0 ? <span>{formatPrice(item.price)} each</span> : null}
+                    </div>
+                  </div>
+
+                  <div className="ml-auto flex items-center gap-3">
+                    <div className="flex items-center rounded-lg border border-border">
+                      <button
+                        type="button"
+                        onClick={() => updateSelectedEnquiryQuantity(item.id, item.packSize, item.quantity - 1)}
+                        className="flex h-8 w-8 items-center justify-center text-muted transition hover:text-foreground"
+                        aria-label="Decrease quantity"
+                      >
+                        <Minus size={14} />
+                      </button>
+                      <span className="w-9 text-center text-sm font-medium text-foreground">{item.quantity}</span>
+                      <button
+                        type="button"
+                        onClick={() => updateSelectedEnquiryQuantity(item.id, item.packSize, item.quantity + 1)}
+                        className="flex h-8 w-8 items-center justify-center text-muted transition hover:text-foreground"
+                        aria-label="Increase quantity"
+                      >
+                        <Plus size={14} />
+                      </button>
+                    </div>
+                    {item.price > 0 ? (
+                      <div className="w-20 flex-shrink-0 text-right">
+                        <p className="text-sm font-bold text-primary">{formatPrice(item.price * item.quantity)}</p>
+                      </div>
+                    ) : null}
+                    <button
+                      type="button"
+                      onClick={() => removeSelectedEnquiryItem(item.id, item.packSize)}
+                      className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-border text-muted transition hover:border-rose-500 hover:text-rose-500"
+                      aria-label="Remove item"
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-3 flex items-center justify-between border-t border-border pt-3 text-sm">
+              <span className="text-muted">Estimated total</span>
+              <span className="text-base font-bold text-primary">{formatPrice(selectedEnquirySubtotal)}</span>
             </div>
           </div>
         )}

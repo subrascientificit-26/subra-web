@@ -74,7 +74,8 @@ export default function Navbar() {
       : "hover:text-primary transition";
 
   return (
-    <nav className="sticky top-0 z-50 w-full border-b border-border bg-surface text-foreground shadow-sm theme-light:shadow-md">
+    <>
+      <nav className="fixed top-0 left-0 right-0 z-50 w-full border-b border-border bg-surface text-foreground shadow-sm theme-light:shadow-md">
       <div className={PAGE_CONTAINER_CLASS}>
         <div className="flex items-center justify-between py-4 gap-4">
           <SiteBranding href={ROUTES.home} />
@@ -284,6 +285,9 @@ export default function Navbar() {
           </div>
         </div>
       </div>
-    </nav>
+      </nav>
+      {/* Keeps page content below the fixed header on every public page. */}
+      <div aria-hidden="true" className="h-[76px] md:h-[144px]" />
+    </>
   );
 }

@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 import ThemeProvider from "@/components/ThemeProvider";
 import CartProvider from "@/components/CartProvider";
+import EnquirySelectionProvider from "@/components/EnquirySelectionProvider";
 import WishlistProvider from "@/components/WishlistProvider";
 import "./globals.css";
 
@@ -43,7 +44,9 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col bg-background text-foreground">
         <ThemeProvider>
           <CartProvider>
-            <WishlistProvider>{children}</WishlistProvider>
+            <EnquirySelectionProvider>
+              <WishlistProvider>{children}</WishlistProvider>
+            </EnquirySelectionProvider>
           </CartProvider>
         </ThemeProvider>
 

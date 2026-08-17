@@ -38,7 +38,7 @@ export default function EnquiryPage() {
             <span className="text-primary">Enquiry</span>
           </div>
 
-          <div className="mb-5">
+          <div className="mb-5 flex flex-col">
             <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-2 text-foreground">
               Enquiry
             </h1>
@@ -56,9 +56,9 @@ export default function EnquiryPage() {
               </div>
             </div>
 
-            <div className="space-y-6">
+            <aside className="flex flex-col space-y-6 lg:sticky lg:top-[calc(var(--site-header-height)+1rem)] lg:max-h-[calc(100vh-var(--site-header-height)-1rem)] lg:self-start lg:overflow-y-auto">
               <GetInTouch />
-            </div>
+            </aside>
           </div>
         </div>
       </main>

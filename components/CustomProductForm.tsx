@@ -240,7 +240,7 @@ export default function CustomProductForm() {
         <div className="rounded-2xl border border-border bg-surface p-6 shadow-2xl lg:p-10 theme-light:shadow-md">
 
           {/* HEADER */}
-          <div className="mb-5 text-center">
+          <div className="mb-5 flex flex-col items-center text-center">
 
             <h2 className="text-3xl font-bold uppercase tracking-wide">
               Submit Your Requirement

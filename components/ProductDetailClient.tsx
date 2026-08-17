@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { resolveProductImageUrl, resolveProductDocumentUrl } from '@/lib/productImageUrl';
 import { useCart } from '@/components/CartProvider';
+import { useEnquirySelection } from '@/components/EnquirySelectionProvider';
 import { useWishlist } from '@/components/WishlistProvider';
 
 interface Product {
@@ -77,6 +78,7 @@ export default function ProductDetailClient({
   product: Product;
 }) {
   const { addItem } = useCart();
+  const { addItem: addEnquiryItem } = useEnquirySelection();
   const { isFavorite: isWishlisted, toggle: toggleWishlist } = useWishlist();
   const isFavorite = isWishlisted(product.id);
   const [activeTab, setActiveTab] = useState(0);
@@ -177,6 +179,20 @@ export default function ProductDetailClient({
     });
 
     toast.success(`${product.name} added to cart`);
+  };
+
+  const handleEnquirySelection = () => {
+    addEnquiryItem({
+      id: product.id,
+      name: product.name,
+      image: galleryImages[0] ?? DEFAULT_IMAGE,
+      packSize: selectedPackSize,
+      price: selectedPrice,
+      quantity,
+      casNo: product.casNo,
+      category: product.category,
+      subCategory: product.subCategory,
+    });
   };
 
   const handleFavoriteToggle = () => {
@@ -531,6 +547,7 @@ export default function ProductDetailClient({
 
               <Link
                 href={enquiryUrl}
+                onClick={handleEnquirySelection}
                 className="mb-2 flex h-10 w-full items-center justify-center rounded-lg border border-primary font-semibold text-primary transition hover:bg-primary hover:text-white"
               >
                 Request for Enquiry

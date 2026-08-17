@@ -236,7 +236,7 @@ export default function ProductsPageContent() {
             </div>
 
             <div
-              className={`${sidebarOpen ? 'block' : 'hidden'} lg:block lg:sticky lg:top-24 lg:self-start`}
+              className={`${sidebarOpen ? 'block' : 'hidden'} lg:block lg:sticky lg:top-[var(--site-header-height)] lg:max-h-[calc(100vh-var(--site-header-height))] lg:self-start lg:overflow-y-auto`}
             >
               <CategorySidebar
                 categoryGroups={categoryGroups}

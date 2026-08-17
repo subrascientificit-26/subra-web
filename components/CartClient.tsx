@@ -159,7 +159,7 @@ export default function CartClient() {
 
       {/* SUMMARY */}
       <div className="lg:col-span-1">
-        <div className="rounded-2xl border border-border bg-surface p-5 lg:sticky lg:top-24">
+        <div className="rounded-2xl border border-border bg-surface p-5 lg:sticky lg:top-[var(--site-header-height)]">
           <h2 className="mb-4 text-lg font-semibold text-foreground">
             Order Summary
           </h2>

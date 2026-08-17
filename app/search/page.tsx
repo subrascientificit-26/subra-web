@@ -144,7 +144,7 @@ function SearchPageContent() {
           />
 
           <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[280px_1fr]">
-            <div className="lg:sticky lg:top-5 lg:self-start">
+            <div className="lg:sticky lg:top-[var(--site-header-height)] lg:self-start">
               <CategorySidebar
                 categoryGroups={categoryGroups}
                 selectedCategory={selectedCategory}
