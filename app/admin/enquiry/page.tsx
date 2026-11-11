@@ -66,7 +66,7 @@ export default function AdminEnquiryPage() {
         cell: (row) => (
           <a
             href={`mailto:${row.email}`}
-            className="text-[#0b5cff] hover:underline"
+            className="text-primary hover:underline"
           >
             {row.email}
           </a>
@@ -79,7 +79,7 @@ export default function AdminEnquiryPage() {
         cell: (row) => (
           <a
             href={`tel:${row.phoneNumber}`}
-            className="text-[#0b5cff] hover:underline"
+            className="text-primary hover:underline"
           >
             {row.phoneNumber}
           </a>
@@ -106,7 +106,7 @@ export default function AdminEnquiryPage() {
             return (
               <Link
                 href={ROUTES.productDetail(row.productId)}
-                className="text-[#0b5cff] hover:underline"
+                className="text-primary hover:underline"
               >
                 {row.productCategory}
               </Link>
@@ -125,8 +125,8 @@ export default function AdminEnquiryPage() {
           <span
             className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
               row.hasAccount
-                ? "bg-emerald-500/10 text-emerald-600"
-                : "bg-amber-500/10 text-amber-600"
+                ? "bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 theme-dark:text-emerald-400"
+                : "bg-amber-500/10 border border-amber-500/30 text-amber-700 theme-dark:text-amber-400"
             }`}
           >
             {row.hasAccount ? "Yes" : "No"}

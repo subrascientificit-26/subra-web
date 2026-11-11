@@ -221,7 +221,7 @@ function AZProductsContent() {
     <Link
       key={product.id}
       href={ROUTES.productDetail(product.id)}
-      className="group flex items-center justify-between rounded-md bg-surface-elevated px-3 py-2 transition hover:bg-primary/10"
+      className="group flex items-center justify-between rounded-md border border-border bg-surface-elevated px-3 py-2 transition hover:border-primary/40 hover:bg-primary/10"
     >
       <span className="truncate text-xs font-medium text-foreground group-hover:text-primary">
         {product.name}

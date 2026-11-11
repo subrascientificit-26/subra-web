@@ -123,7 +123,7 @@ function AdminThemeToggle({
           Dark
         </button>
       </div>
-      {error ? <p className="mt-1.5 text-[11px] font-medium text-red-400">{error}</p> : null}
+      {error ? <p className="mt-1.5 text-[11px] font-medium text-red-600 theme-dark:text-red-400">{error}</p> : null}
     </div>
   );
 }
@@ -156,11 +156,11 @@ function AdminColorInput({
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder="#0b5cff"
-          className={`flex-1 rounded-xl border border-border bg-surface-elevated px-3 py-2.5 text-sm text-foreground outline-none transition focus:border-primary ${error ? "border-red-500/50 focus:border-red-500" : ""
+          className={`flex-1 rounded-xl border border-border bg-surface-elevated px-3 py-2.5 text-sm text-foreground outline-none transition focus:border-primary ${error ? "border-red-500 focus:border-red-500" : ""
             }`}
         />
       </div>
-      {error ? <p className="mt-1.5 text-[11px] font-medium text-red-400">{error}</p> : null}
+      {error ? <p className="mt-1.5 text-[11px] font-medium text-red-600 theme-dark:text-red-400">{error}</p> : null}
     </div>
   );
 }
@@ -747,7 +747,7 @@ export default function AdminSettingsPage() {
       <ToastContainer toasts={toasts} onClose={removeToast} />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
-        <aside className="rounded-2xl border border-border bg-surface p-2 h-fit">
+        <aside className="rounded-2xl border border-border bg-surface p-2 h-fit shadow-sm">
           <nav className="space-y-1">
             {TABS.map((tab) => {
               const Icon = tab.icon;
@@ -770,7 +770,7 @@ export default function AdminSettingsPage() {
           </nav>
         </aside>
 
-        <section className="rounded-2xl border border-border bg-surface p-6">
+        <section className="rounded-2xl border border-border bg-surface p-6 shadow-sm">
           {loading ? (
             <p className="text-sm text-muted">Loading settings...</p>
           ) : activeTab === "general" ? (

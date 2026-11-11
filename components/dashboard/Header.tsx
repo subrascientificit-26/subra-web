@@ -132,7 +132,7 @@ export default function Header({
               <div
                 className="
                 w-[34px] h-[34px]
-                rounded-full bg-[#2563eb]
+                rounded-full bg-primary
                 flex items-center justify-center
                 text-white font-semibold
               "

@@ -179,7 +179,7 @@ export default function HelpSupportContent() {
 
             <Link
               href={ROUTES.enquiry}
-              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition hover:opacity-90"
+              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-white transition hover:bg-primary-hover"
             >
               Submit an Enquiry
               <ArrowRight size={15} />

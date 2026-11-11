@@ -84,7 +84,7 @@ export default function ProductCard({
       >
         <Heart
           size={15}
-          className={favorite ? "fill-red-500 text-red-500" : "text-muted hover:text-red-400"}
+          className={favorite ? "fill-red-500 text-red-500" : "text-muted hover:text-red-500"}
         />
       </button>
 
@@ -123,15 +123,15 @@ export default function ProductCard({
 
           <div className="mb-1 flex-1 space-y-0.5 text-[10px] text-muted">
             <p className="line-clamp-1">
-              <span className="text-muted/70">CAS No:</span> {casNo || "N/A"}
+              <span className="text-muted font-medium">CAS No:</span> {casNo || "N/A"}
             </p>
 
             <p className="line-clamp-1">
-              <span className="text-muted/70">Purity:</span> {purity || "N/A"}
+              <span className="text-muted font-medium">Purity:</span> {purity || "N/A"}
             </p>
 
             <p className="line-clamp-1">
-              <span className="text-muted/70">Pack Size:</span> {packSize || "N/A"}
+              <span className="text-muted font-medium">Pack Size:</span> {packSize || "N/A"}
             </p>
 
             {inStock ? (

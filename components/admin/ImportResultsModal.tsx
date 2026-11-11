@@ -25,25 +25,25 @@ const STATUS_META: Record<
   created: {
     label: "Created",
     summaryLabel: "product(s) created",
-    badge: "bg-emerald-500/10 text-emerald-500 border-emerald-500/20",
+    badge: "bg-emerald-500/10 text-emerald-700 theme-dark:text-emerald-400 border-emerald-500/30",
     Icon: CheckCircle2,
   },
   updated: {
     label: "Updated",
     summaryLabel: "product(s) updated",
-    badge: "bg-blue-500/10 text-blue-500 border-blue-500/20",
+    badge: "bg-blue-500/10 text-blue-700 theme-dark:text-blue-400 border-blue-500/30",
     Icon: RefreshCw,
   },
   unchanged: {
     label: "Duplicate",
     summaryLabel: "duplicate(s) (already exists, no changes)",
-    badge: "bg-amber-500/10 text-amber-500 border-amber-500/20",
+    badge: "bg-amber-500/10 text-amber-700 theme-dark:text-amber-400 border-amber-500/30",
     Icon: MinusCircle,
   },
   failed: {
     label: "Failed",
     summaryLabel: "row(s) failed",
-    badge: "bg-red-500/10 text-red-500 border-red-500/20",
+    badge: "bg-red-500/10 text-red-700 theme-dark:text-red-400 border-red-500/30",
     Icon: XCircle,
   },
 };
@@ -91,15 +91,15 @@ export default function ImportResultsModal({
 
         <div className="flex-1 overflow-y-auto p-5">
           {errors.length > 0 ? (
-            <div className="mb-4 rounded-xl border border-red-500/20 bg-red-500/5 p-3">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-red-500">
+            <div className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 p-3">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-red-600 theme-dark:text-red-500">
                 Import could not be completed
               </p>
               <ul className="space-y-1">
                 {errors.map((error, index) => (
                   <li
                     key={index}
-                    className="text-sm text-red-400"
+                    className="text-sm text-red-700 theme-dark:text-red-400"
                   >
                     {error}
                   </li>
@@ -135,20 +135,20 @@ export default function ImportResultsModal({
 
           {failedRows.length > 0 ? (
             <div className="mt-4">
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-red-500">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-red-600 theme-dark:text-red-500">
                 Failed rows
               </p>
               <ul className="space-y-2">
                 {failedRows.map((row) => (
                   <li
                     key={row.row}
-                    className="rounded-xl border border-red-500/20 bg-red-500/5 p-3"
+                    className="rounded-xl border border-red-500/30 bg-red-500/10 p-3"
                   >
                     <p className="truncate text-sm font-semibold text-foreground">
                       Row {row.row}
                       {row.name ? ` — ${row.name}` : ""}
                     </p>
-                    <p className="mt-0.5 text-sm text-red-400">{row.message}</p>
+                    <p className="mt-0.5 text-sm text-red-700 theme-dark:text-red-400">{row.message}</p>
                   </li>
                 ))}
               </ul>
@@ -160,7 +160,7 @@ export default function ImportResultsModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
+            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-hover"
           >
             Done
           </button>

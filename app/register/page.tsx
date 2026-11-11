@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { Inter } from "next/font/google";
+import { toast } from "sonner";
 import {
   FaUser,
   FaLock,
@@ -55,7 +56,7 @@ export default function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const { toasts, removeToast, showError, showSuccess } = useToast();
+  const { toasts, removeToast, showError } = useToast();
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
@@ -137,14 +138,11 @@ export default function RegisterPage() {
       }
 
       setSuccess("Registration successful! Please check your email to verify your account.");
-      showSuccess("Registration successful! Please check your email to verify your account.");
-
-      setTimeout(() => {
-        setEmail("");
-        setPassword("");
-        setConfirmPassword("");
-        router.push(ROUTES.login);
-      }, 2000);
+      toast.success("Registration successful! Please check your email to verify your account.");
+      setEmail("");
+      setPassword("");
+      setConfirmPassword("");
+      router.push(ROUTES.login);
     } catch (err) {
       showError("Server error. Please try again");
     } finally {
@@ -289,7 +287,7 @@ export default function RegisterPage() {
                         passwordRules.lowercase,
                         passwordRules.number,
                         passwordRules.special,
-                      ][i] ? "text-green-400" : ""}
+                      ][i] ? "text-green-700 font-medium theme-dark:text-green-400" : ""}
                       `}>
                       • {text}
                     </span>

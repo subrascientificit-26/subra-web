@@ -25,8 +25,9 @@ export function ImageCell({
   size?: "sm" | "md";
 }) {
   const dimensions = size === "sm" ? "h-9 w-9" : "h-10 w-10";
-  const [failed, setFailed] = useState(false);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const hasSource = Boolean(src?.trim());
+  const failed = Boolean(hasSource && failedSrc === src);
 
   if (!hasSource) {
     return (
@@ -50,7 +51,7 @@ export function ImageCell({
         src={resolvedSrc}
         alt={alt}
         className="h-full w-full object-cover"
-        onError={() => setFailed(true)}
+        onError={() => setFailedSrc(src ?? null)}
       />
     </div>
   );
@@ -72,9 +73,9 @@ export function BadgeCell({
   tone?: "blue" | "indigo" | "green";
 }) {
   const tones = {
-    blue: "bg-blue-500/10 border-blue-500/20 text-blue-400",
-    indigo: "bg-indigo-500/10 border-indigo-500/20 text-indigo-400",
-    green: "bg-emerald-500/10 border-emerald-500/20 text-emerald-400",
+    blue: "bg-blue-500/10 border-blue-500/30 text-blue-700 theme-dark:text-blue-300",
+    indigo: "bg-indigo-500/10 border-indigo-500/30 text-indigo-700 theme-dark:text-indigo-300",
+    green: "bg-emerald-500/10 border-emerald-500/30 text-emerald-700 theme-dark:text-emerald-300",
   };
 
   return (

@@ -21,6 +21,7 @@ import { ToastContainer } from "@/components/Toast";
 import { useToast } from "@/lib/useToast";
 import AuthPageBranding from "@/components/AuthPageBranding";
 import ThemeToggle from "@/components/ThemeToggle";
+import { ROUTES } from "@/lib/routes";
 import {
   AUTH_CARD_ACCENT_LINE_CLASS,
   AUTH_CARD_CLASS,
@@ -226,15 +227,12 @@ export default function LoginPage() {
       // =========================
       // REDIRECT
       // =========================
-      if (
+      const targetRoute =
         data.user?.role === "admin"
-      ) {
-        window.location.href =
-          "/admin/dashboard";
-      } else {
-        window.location.href =
-          "/dashboard";
-      }
+          ? ROUTES.admin.dashboard
+          : ROUTES.dashboard;
+      router.replace(targetRoute);
+      router.refresh();
     } catch (err) {
       console.error(
         "Login error:",
@@ -342,7 +340,7 @@ export default function LoginPage() {
               <div className={AUTH_CARD_ACCENT_LINE_CLASS} />
 
               {verified === "true" && (
-                <div className="mt-4 rounded-lg border border-green-500/50 bg-green-500/20 px-4 py-3 text-sm text-green-300">
+                <div className="mt-4 rounded-lg border border-green-600/40 bg-green-500/15 px-4 py-3 text-sm text-green-800 theme-dark:border-green-500/50 theme-dark:bg-green-500/20 theme-dark:text-green-300">
                   Email verified successfully. Please login.
                 </div>
               )}
@@ -423,23 +421,18 @@ export default function LoginPage() {
                           e.target.checked
                         )
                       }
-                      className="cursor-pointer accent-blue-500"
+                      className="cursor-pointer accent-primary"
                     />
 
                     Remember me
                   </label>
 
-                  <button
-                    type="button"
-                    onClick={() =>
-                      router.push(
-                        "/forgot"
-                      )
-                    }
+                  <Link
+                    href={ROUTES.forgotPassword}
                     className={AUTH_LINK_CLASS}
                   >
                     Forgot Password?
-                  </button>
+                  </Link>
                 </div>
 
                 {/* LOGIN */}
@@ -464,15 +457,13 @@ export default function LoginPage() {
               </div>
 
               {/* REGISTER */}
-              <Link href="/register">
-                <button
-                  type="button"
-                  className={AUTH_SECONDARY_BTN_CLASS}
-                >
-                  <HiOutlineUserGroup className="text-lg text-primary" />
+              <Link
+                href={ROUTES.register}
+                className={AUTH_SECONDARY_BTN_CLASS}
+              >
+                <HiOutlineUserGroup className="text-lg text-primary" />
 
-                  <span>Register</span>
-                </button>
+                <span>Register</span>
               </Link>
             </div>
           </div>

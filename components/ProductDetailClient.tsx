@@ -270,7 +270,7 @@ export default function ProductDetailClient({
                   className={
                     isFavorite
                       ? 'fill-red-500 text-red-500'
-                      : 'text-muted hover:text-red-400'
+                      : 'text-muted hover:text-red-500'
                   }
                 />
               </button>

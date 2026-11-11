@@ -375,14 +375,14 @@ function EnquiryFormContent() {
       >
         {/* SUCCESS MESSAGE */}
         {successMessage && (
-          <div className="rounded-xl border border-green-500/30 bg-green-500/10 px-4 py-3 text-sm text-green-400">
+          <div className="rounded-xl border border-green-600/35 bg-green-500/10 px-4 py-3 text-sm text-green-700 theme-dark:text-green-400">
             {successMessage}
           </div>
         )}
 
         {/* ERROR MESSAGE */}
         {errorMessage && (
-          <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
+          <div className="rounded-xl border border-red-600/35 bg-red-500/10 px-4 py-3 text-sm text-red-700 theme-dark:text-red-400">
             {errorMessage}
           </div>
         )}

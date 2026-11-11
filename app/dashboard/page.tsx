@@ -54,14 +54,14 @@ export default function UserDashboard() {
         ]);
 
         if (!userRes.ok) {
-          router.push(ROUTES.login);
+          router.replace(ROUTES.login);
           return;
         }
 
         const userData = await userRes.json();
 
         if (userData.user?.role === "admin") {
-          router.push(ROUTES.admin.dashboard);
+          router.replace(ROUTES.admin.dashboard);
           return;
         }
 
@@ -74,7 +74,7 @@ export default function UserDashboard() {
         }
       } catch {
         showError("Failed to load user data");
-        router.push(ROUTES.login);
+        router.replace(ROUTES.login);
       } finally {
         setLoading(false);
       }
@@ -190,7 +190,7 @@ export default function UserDashboard() {
                   {stats?.enquiriesThisMonth ?? 0} this month
                 </p>
               </div>
-              <FaEnvelope className="w-10 h-10 text-purple-400" />
+              <FaEnvelope className="w-10 h-10 text-purple-600 theme-dark:text-purple-400" />
             </div>
           </div>
         </div>
@@ -211,7 +211,7 @@ export default function UserDashboard() {
 
           <div className="rounded-lg border border-border bg-surface p-6">
             <h3 className="text-xl font-bold text-foreground mb-4 flex items-center gap-2">
-              <FaMailBulk className="text-purple-400" /> Recent Enquiries
+              <FaMailBulk className="text-purple-600 theme-dark:text-purple-400" /> Recent Enquiries
             </h3>
 
             {recentEnquiries.length === 0 ? (

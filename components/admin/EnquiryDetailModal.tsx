@@ -96,7 +96,7 @@ export default function EnquiryDetailModal({
             <Field icon={Mail} label="Email">
               <a
                 href={`mailto:${enquiry.email}`}
-                className="text-[#0b5cff] hover:underline"
+                className="text-primary hover:underline"
               >
                 {enquiry.email}
               </a>
@@ -105,7 +105,7 @@ export default function EnquiryDetailModal({
             <Field icon={Phone} label="Phone">
               <a
                 href={`tel:${enquiry.phoneNumber}`}
-                className="text-[#0b5cff] hover:underline"
+                className="text-primary hover:underline"
               >
                 {enquiry.phoneNumber || "—"}
               </a>
@@ -116,7 +116,7 @@ export default function EnquiryDetailModal({
                 enquiry.productId ? (
                   <Link
                     href={ROUTES.productDetail(enquiry.productId)}
-                    className="text-[#0b5cff] hover:underline"
+                    className="text-primary hover:underline"
                   >
                     {enquiry.productCategory}
                   </Link>
@@ -145,8 +145,8 @@ export default function EnquiryDetailModal({
           <div
             className={`flex items-center gap-3 rounded-xl border p-3 text-sm font-medium ${
               enquiry.hasAccount
-                ? "border-emerald-500/20 bg-emerald-500/5 text-emerald-500"
-                : "border-amber-500/20 bg-amber-500/5 text-amber-500"
+                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 theme-dark:text-emerald-400"
+                : "border-amber-500/30 bg-amber-500/10 text-amber-700 theme-dark:text-amber-400"
             }`}
           >
             {enquiry.hasAccount ? (
@@ -167,7 +167,7 @@ export default function EnquiryDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
+            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-primary-hover"
           >
             Close
           </button>

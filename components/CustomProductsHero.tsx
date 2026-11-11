@@ -97,7 +97,7 @@ export default function CustomProductsHero() {
                         />
 
                         <div className="absolute inset-0 bg-black/30 theme-light:bg-black/20" />
-                        <div className="absolute inset-0 bg-[linear-gradient(to_right,var(--surface)_0%,rgba(7,18,36,0.92)_12%,rgba(7,18,36,0.55)_28%,transparent_55%)] theme-light:bg-[linear-gradient(to_right,var(--surface)_0%,rgba(255,255,255,0.95)_12%,rgba(255,255,255,0.7)_28%,transparent_55%)]" />
+                        <div className="absolute inset-0 bg-[linear-gradient(to_right,var(--surface)_0%,rgba(10,20,40,0.92)_12%,rgba(10,20,40,0.55)_28%,transparent_55%)] theme-light:bg-[linear-gradient(to_right,var(--surface)_0%,rgba(255,255,255,0.95)_12%,rgba(255,255,255,0.7)_28%,transparent_55%)]" />
                     </div>
                 </div>
             </div>

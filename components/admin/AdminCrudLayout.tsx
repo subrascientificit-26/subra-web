@@ -23,7 +23,7 @@ export function AdminFormPanel({
 }) {
   return (
     <div
-      className={`xl:col-span-1 rounded-2xl bg-surface border border-border backdrop-blur-xl shadow-xl self-start flex flex-col min-h-0 ${
+      className={`xl:col-span-1 rounded-2xl bg-surface border border-border backdrop-blur-xl shadow-sm theme-dark:shadow-xl self-start flex flex-col min-h-0 ${
         compact
           ? "p-4 space-y-3 max-h-full overflow-y-auto"
           : "p-5 space-y-5 sticky top-6"

@@ -54,7 +54,7 @@ export default function DataTablePagination({
               aria-current={isActive ? "page" : undefined}
               className={
                 isActive
-                  ? "min-w-[34px] rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white shadow-md shadow-blue-600/30"
+                  ? "min-w-[34px] rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white shadow-sm"
                   : "min-w-[34px] rounded-lg px-3 py-1.5 text-xs font-medium text-muted transition hover:bg-surface-elevated hover:text-foreground"
               }
             >

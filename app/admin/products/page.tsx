@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { Package, Upload } from "lucide-react";
 
 import ConfirmDialog from "@/components/ConfirmDialog";
@@ -19,8 +19,6 @@ import { ROUTES } from "@/lib/routes";
 import { ADMIN_TOOLBAR_BTN_CLASS, ADMIN_TOOLBAR_SELECT_CLASS } from "@/lib/admin/formStyles";
 
 export default function ProductsPage() {
-  const router = useRouter();
-
   // Core API Operational States
   const [products, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -115,10 +113,7 @@ export default function ProductsPage() {
     }
   };
 
-  // ROUTING SLOTS
-  const handleEdit = (product: any) => {
-    router.push(`/admin/products/edit/${product.id}`, { scroll: false });
-  };
+  // ROUTING SLOTS (handled via prefetched Link elements)
 
   const handleExcelImport = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -298,7 +293,7 @@ export default function ProductsPage() {
       sortable: true,
       width: "120px",
       cell: (row: any) => (
-        <span className="font-mono font-bold text-emerald-400 text-sm">
+        <span className="font-mono font-bold text-emerald-600 theme-dark:text-emerald-400 text-sm">
           ₹
           {(Number(row.price) || 0).toLocaleString("en-IN", {
             minimumFractionDigits: 2,
@@ -315,7 +310,7 @@ export default function ProductsPage() {
         const amt = Number(row.stock) || 0;
         return amt > 0 ? (
           <div className="flex flex-col gap-1">
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 w-fit">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-700 theme-dark:text-emerald-400 border border-emerald-500/30 w-fit">
                 Active Stock
             </span>
             <span className="text-xs font-mono text-muted font-semibold pl-1">
@@ -323,7 +318,7 @@ export default function ProductsPage() {
             </span>
           </div>
         ) : (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-rose-500/10 text-rose-400 border border-rose-500/20">
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-rose-500/10 text-rose-700 theme-dark:text-rose-400 border border-rose-500/30">
             Depleted Out
           </span>
         );
@@ -335,7 +330,7 @@ export default function ProductsPage() {
       center: true,
       cell: (row) => (
         <AdminActionButtons
-          onEdit={() => handleEdit(row)}
+          editHref={ROUTES.admin.productEdit(row.id)}
           onDelete={() => handleDelete(row.id)}
         />
       ),
@@ -398,13 +393,12 @@ export default function ProductsPage() {
               <option value="out">Out Of Stock</option>
             </select>
 
-            <button
-              type="button"
-              onClick={() => router.push(ROUTES.admin.productCreate)}
-              className="h-10 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white whitespace-nowrap text-xs font-semibold transition-colors"
+            <Link
+              href={ROUTES.admin.productCreate}
+              className="inline-flex h-10 items-center px-5 rounded-xl bg-primary hover:bg-primary-hover text-white whitespace-nowrap text-xs font-semibold transition-colors shadow-sm"
             >
               Create Product
-            </button>
+            </Link>
 
             <label className={ADMIN_TOOLBAR_BTN_CLASS}>
               <Upload size={14} />

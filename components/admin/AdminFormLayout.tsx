@@ -63,12 +63,12 @@ export default function AdminFormLayout({
 
         {/* ALERTS */}
         {error && (
-          <div className="mb-4 p-4 bg-red-500/10 border border-red-500/30 rounded-lg text-red-400">
+          <div className="mb-4 p-4 bg-red-500/10 border border-red-500/40 rounded-lg text-red-700 theme-dark:text-red-400">
             {error}
           </div>
         )}
         {success && (
-          <div className="mb-4 p-4 bg-green-500/10 border border-green-500/30 rounded-lg text-green-400">
+          <div className="mb-4 p-4 bg-green-500/10 border border-green-500/40 rounded-lg text-green-700 theme-dark:text-green-400">
             {success}
           </div>
         )}
@@ -95,7 +95,7 @@ export default function AdminFormLayout({
                 px-6 py-2
                 rounded-lg
                 bg-primary hover:bg-primary-hover
-                disabled:bg-surface-elevated disabled:cursor-not-allowed
+                disabled:opacity-50 disabled:cursor-not-allowed
                 text-white text-sm
                 font-medium
                 transition-all duration-200

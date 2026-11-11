@@ -47,7 +47,7 @@ export default function CustomizationProcess() {
 
             <div className="max-w-[1600px] mx-auto px-6 md:px-8 lg:px-12 py-0">
 
-                <div className="border border-border rounded-2xl bg-surface px-6 py-6 md:px-20 md:py-4 shadow-lg theme-light:shadow-m mt-10">
+                <div className="border border-border rounded-2xl bg-surface px-6 py-6 md:px-20 md:py-4 shadow-sm theme-dark:shadow-lg theme-light:shadow-md mt-10">
 
                     <h2 className="text-2xl md:text-xl font-bold text-center text-foreground">
                         OUR CUSTOMIZATION PROCESS

@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { validateCasNumber } from '@/lib/validators';
 
 import {
   CloudUpload,
@@ -24,10 +25,11 @@ export default function CustomProductForm() {
     deliveryLocation: '',
   });
 
-  const [errors, setErrors] = useState<any>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const [file, setFile] =
     useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [isSubmitting, setIsSubmitting] =
     useState(false);
@@ -51,7 +53,7 @@ export default function CustomProductForm() {
       [name]: value,
     }));
 
-    setErrors((prev: any) => ({
+    setErrors((prev) => ({
       ...prev,
       [name]: '',
     }));
@@ -60,17 +62,40 @@ export default function CustomProductForm() {
   const handleFileChange = (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
-    if (e.target.files?.[0]) {
-      setFile(e.target.files[0]);
+    const selectedFile = e.target.files?.[0] || null;
+    e.target.value = '';
+    if (selectedFile) {
+      setFile(selectedFile);
     }
   };
 
+  const handleCasBlur = () => {
+    const trimmedCas = formData.casNo.trim();
+    if (!trimmedCas) {
+      setErrors((prev) => ({ ...prev, casNo: '' }));
+      return;
+    }
+
+    const casError = validateCasNumber(trimmedCas);
+    setErrors((prev) => ({
+      ...prev,
+      casNo: casError || '',
+    }));
+  };
+
   const validateForm = () => {
-    const newErrors: any = {};
+    const newErrors: Record<string, string> = {};
 
     if (!formData.productName.trim()) {
       newErrors.productName =
         'Product name is required';
+    }
+
+    if (formData.casNo.trim()) {
+      const casError = validateCasNumber(formData.casNo.trim());
+      if (casError) {
+        newErrors.casNo = casError;
+      }
     }
 
     if (!formData.purity) {
@@ -122,6 +147,9 @@ export default function CustomProductForm() {
     setErrors({});
 
     setFile(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
 
     setMessage({
       type: '',
@@ -143,7 +171,7 @@ export default function CustomProductForm() {
       setMessage({
         type: 'error',
         text:
-          'Please fill all required fields.',
+          'Please fix the highlighted errors before submitting.',
       });
 
       return;
@@ -205,6 +233,9 @@ export default function CustomProductForm() {
       });
 
       setFile(null);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
 
       setErrors({});
     } catch (error) {
@@ -257,8 +288,8 @@ export default function CustomProductForm() {
             <div
               className={`mb-6 flex items-center gap-3 rounded-lg border px-4 py-3 text-sm ${
                 message.type === 'success'
-                  ? 'border-green-500/30 bg-green-500/10 text-green-400'
-                  : 'border-red-500/30 bg-red-500/10 text-red-400'
+                  ? 'border-green-600/35 bg-green-500/10 text-green-700 theme-dark:text-green-400'
+                  : 'border-red-600/35 bg-red-500/10 text-red-700 theme-dark:text-red-400'
               }`}
             >
 
@@ -399,9 +430,24 @@ export default function CustomProductForm() {
                 name="casNo"
                 value={formData.casNo}
                 onChange={handleChange}
-                placeholder="Enter CAS Number"
-                className={inputClass}
+                onBlur={handleCasBlur}
+                placeholder="e.g. 67-64-1"
+                className={`${inputClass} ${
+                  errors.casNo
+                    ? errorInputClass
+                    : ''
+                }`}
               />
+
+              {errors.casNo ? (
+                <p className={errorTextClass}>
+                  {errors.casNo}
+                </p>
+              ) : (
+                <p className="mt-1 text-xs text-muted">
+                  Format: e.g. 00-00-0 or 67-64-1
+                </p>
+              )}
 
             </div>
 
@@ -547,6 +593,7 @@ export default function CustomProductForm() {
                 </p>
 
                 <input
+                  ref={fileInputRef}
                   type="file"
                   hidden
                   onChange={handleFileChange}

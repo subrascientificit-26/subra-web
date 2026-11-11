@@ -233,7 +233,7 @@ export default function SubCategoryPage() {
         <span
           className={`px-2.5 py-0.5 text-xs font-semibold rounded-full font-mono ${
             row._count?.products
-              ? "bg-emerald-500/10 border border-emerald-500/20 text-emerald-400"
+              ? "bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 theme-dark:text-emerald-400"
               : ADMIN_EMPTY_BADGE_CLASS
           }`}
         >
@@ -277,7 +277,7 @@ export default function SubCategoryPage() {
                   <option value="">Choose active node...</option>
                   {categories.map((cat: any) => <option key={cat.id} value={cat.id}>{cat.name}</option>)}
                 </select>
-                {formErrors.categoryId && <p className="text-[11px] text-red-400 mt-1">{formErrors.categoryId}</p>}
+                {formErrors.categoryId && <p className="text-[11px] text-red-600 theme-dark:text-red-400 mt-1 font-medium">{formErrors.categoryId}</p>}
               </div>
 
               <div>
@@ -286,7 +286,7 @@ export default function SubCategoryPage() {
                   <RequiredMark />
                 </label>
                 <input value={name} placeholder="e.g., Aliphatic Hydrocarbons" onChange={(e) => setName(e.target.value)} className={withFieldError(ADMIN_INPUT_CLASS, Boolean(formErrors.name))} />
-                {formErrors.name && <p className="text-[11px] text-red-400 mt-1">{formErrors.name}</p>}
+                {formErrors.name && <p className="text-[11px] text-red-600 theme-dark:text-red-400 mt-1 font-medium">{formErrors.name}</p>}
               </div>
 
               <div>
@@ -314,11 +314,11 @@ export default function SubCategoryPage() {
               <div>
                 <label className={ADMIN_LABEL_CLASS}>Subcategory Summary</label>
                 <textarea rows={2} value={description} placeholder="Describe the subcategory..." onChange={(e) => setDescription(e.target.value)} className={withFieldError(ADMIN_TEXTAREA_CLASS, Boolean(formErrors.description))} />
-                {formErrors.description && <p className="text-[11px] text-red-400 mt-1">{formErrors.description}</p>}
+                {formErrors.description && <p className="text-[11px] text-red-600 theme-dark:text-red-400 mt-1 font-medium">{formErrors.description}</p>}
               </div>
 
               <div className="flex gap-2">
-                <button onClick={handleSave} disabled={loading} className="flex-1 h-11 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-sm disabled:opacity-40 transition-all shadow-lg shadow-blue-600/10">
+                <button onClick={handleSave} disabled={loading} className="flex-1 h-11 rounded-xl bg-primary hover:bg-primary-hover text-white font-medium text-sm disabled:opacity-40 transition-all shadow-sm">
                   {loading ? "Processing..." : editingId ? "Update Subcategory" : "Create Subcategory"}
                 </button>
                 {editingId && (

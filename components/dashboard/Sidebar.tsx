@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   X,
   Home,
@@ -38,6 +38,7 @@ function getIcon(label: string, href: string) {
 }
 
 export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
+  const router = useRouter();
   const pathname = usePathname();
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const { items: menuItems, loading } = useSidebarItems("admin");
@@ -61,7 +62,8 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
     } catch (error) {
       console.error("Logout error:", error);
     } finally {
-      window.location.href = ROUTES.login;
+      router.replace(ROUTES.login);
+      router.refresh();
     }
   };
 
@@ -79,7 +81,7 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
 
       <div className="sticky top-0 z-20 bg-surface border-b border-border px-4 py-5 shrink-0">
         <SiteBranding
-          href={ROUTES.admin.dashboard}
+          href={ROUTES.home}
           titleClassName="text-[28px] font-black leading-[30px]"
           taglineClassName="text-[14px] tracking-[5px] font-semibold"
           logoClassName="h-10 w-10 object-contain"
@@ -130,7 +132,7 @@ export default function Sidebar({ sidebarOpen, setSidebarOpen }: SidebarProps) {
                     </button>
 
                     {isOpen && (
-                      <ul className="mt-1 ml-7 space-y-1">
+                      <ul className="mt-1 ml-7 space-y-1 border-l border-border pl-2">
                         {item.children?.map((subItem) => {
                           const active = isAdminNavActive(pathname, subItem.href);
                           return (

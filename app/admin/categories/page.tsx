@@ -231,7 +231,7 @@ export default function CategoryPage() {
         <span
           className={`px-2.5 py-0.5 text-xs font-semibold rounded-full font-mono ${
             row.subcategories?.length
-              ? "bg-indigo-500/10 border border-indigo-500/20 text-indigo-400"
+              ? "bg-indigo-500/10 border border-indigo-500/30 text-indigo-700 theme-dark:text-indigo-300"
               : ADMIN_EMPTY_BADGE_CLASS
           }`}
         >
@@ -249,7 +249,7 @@ export default function CategoryPage() {
         <span
           className={`px-2.5 py-0.5 text-xs font-semibold rounded-full font-mono ${
             row.productCount
-              ? "bg-emerald-500/10 border border-emerald-500/20 text-emerald-400"
+              ? "bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 theme-dark:text-emerald-400"
               : ADMIN_EMPTY_BADGE_CLASS
           }`}
         >
@@ -293,7 +293,7 @@ export default function CategoryPage() {
                     className={withFieldError(ADMIN_INPUT_CLASS, Boolean(formErrors.name))}
                   />
                   {formErrors.name && (
-                    <p className="text-[11px] text-red-400 mt-1.5 flex items-center gap-1 font-medium">
+                    <p className="text-[11px] text-red-600 theme-dark:text-red-400 mt-1.5 flex items-center gap-1 font-medium">
                       {formErrors.name}
                     </p>
                   )}
@@ -333,7 +333,7 @@ export default function CategoryPage() {
                     className={withFieldError(ADMIN_TEXTAREA_CLASS, Boolean(formErrors.description))}
                   />
                   {formErrors.description && (
-                    <p className="text-[11px] text-red-400 mt-1.5 font-medium">
+                    <p className="text-[11px] text-red-600 theme-dark:text-red-400 mt-1.5 font-medium">
                       {formErrors.description}
                     </p>
                   )}
@@ -343,7 +343,7 @@ export default function CategoryPage() {
                   <button
                     onClick={handleSave}
                     disabled={loading}
-                    className="w-full h-11 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm disabled:opacity-40 transition-all shadow-lg shadow-blue-600/10"
+                    className="w-full h-11 rounded-xl bg-primary hover:bg-primary-hover text-white font-semibold text-sm disabled:opacity-40 transition-all shadow-sm"
                   >
                     {loading
                       ? "Processing Payload..."

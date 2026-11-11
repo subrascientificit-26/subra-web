@@ -94,7 +94,7 @@ export default function Navbar() {
                 <select
                 value={searchScope}
                 onChange={(event) => setSearchScope(event.target.value)}
-                className="bg-surface text-muted px-3 h-full text-sm border-l border-border outline-none"
+                className="bg-surface-elevated text-foreground px-3 h-full text-sm border-l border-border outline-none"
               >
                 <option value="all">All</option>
                 <option value="products">Products</option>
@@ -215,23 +215,25 @@ export default function Navbar() {
                 </div>
 
                 <div className="border-t border-border pt-4 mt-4">
-                  <button
-                    type="button"
-                    onClick={handleAuthAction}
-                    className="w-full bg-primary hover:bg-primary-hover text-white py-3 text-sm rounded-md font-medium flex items-center justify-center gap-2 transition"
-                  >
-                    {isLoggedIn ? (
-                      <>
-                        <LogOut size={16} />
-                        Logout
-                      </>
-                    ) : (
-                      <>
-                        <LogIn size={16} />
-                        Login
-                      </>
-                    )}
-                  </button>
+                  {isLoggedIn ? (
+                    <button
+                      type="button"
+                      onClick={handleAuthAction}
+                      className="w-full bg-primary hover:bg-primary-hover text-white py-3 text-sm rounded-md font-medium flex items-center justify-center gap-2 transition"
+                    >
+                      <LogOut size={16} />
+                      Logout
+                    </button>
+                  ) : (
+                    <Link
+                      href={ROUTES.login}
+                      onClick={() => setIsOpen(false)}
+                      className="w-full bg-primary hover:bg-primary-hover text-white py-3 text-sm rounded-md font-medium flex items-center justify-center gap-2 transition"
+                    >
+                      <LogIn size={16} />
+                      Login
+                    </Link>
+                  )}
                 </div>
               </div>
             </div>
@@ -264,23 +266,24 @@ export default function Navbar() {
             </div>
 
             <div className="flex-shrink-0">
-              <button
-                type="button"
-                onClick={handleAuthAction}
-                className="bg-primary hover:bg-primary-hover text-white px-3 lg:px-5 py-2 text-xs lg:text-sm rounded-md font-medium transition flex items-center gap-2"
-              >
-                {isLoggedIn ? (
-                  <>
-                    <LogOut size={16} />
-                    Logout
-                  </>
-                ) : (
-                  <>
-                    <LogIn size={16} />
-                    Login
-                  </>
-                )}
-              </button>
+              {isLoggedIn ? (
+                <button
+                  type="button"
+                  onClick={handleAuthAction}
+                  className="bg-primary hover:bg-primary-hover text-white px-3 lg:px-5 py-2 text-xs lg:text-sm rounded-md font-medium transition flex items-center gap-2"
+                >
+                  <LogOut size={16} />
+                  Logout
+                </button>
+              ) : (
+                <Link
+                  href={ROUTES.login}
+                  className="bg-primary hover:bg-primary-hover text-white px-3 lg:px-5 py-2 text-xs lg:text-sm rounded-md font-medium transition inline-flex items-center gap-2"
+                >
+                  <LogIn size={16} />
+                  Login
+                </Link>
+              )}
             </div>
           </div>
         </div>

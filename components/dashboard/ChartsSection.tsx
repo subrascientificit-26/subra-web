@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -11,9 +11,11 @@ import {
   Tooltip,
   Legend,
   Filler,
+  type ChartOptions,
 } from 'chart.js';
 import { Line, Doughnut } from 'react-chartjs-2';
 import LoadingState from '@/components/ui/LoadingState';
+import { getThemeAppearanceSnapshot, subscribeToTheme } from '@/lib/theme';
 
 ChartJS.register(
   CategoryScale,
@@ -35,9 +37,28 @@ interface DashboardData {
   };
 }
 
+function withAlpha(color: string, alpha: number, fallback: string) {
+  const hex = color.trim();
+  const match = /^#([0-9a-fA-F]{6})$/.exec(hex);
+  if (!match) return fallback;
+  const intVal = Number.parseInt(match[1], 16);
+  const r = (intVal >> 16) & 255;
+  const g = (intVal >> 8) & 255;
+  const b = intVal & 255;
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
 export default function ChartsSection() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
+  const appearance = useSyncExternalStore(
+    subscribeToTheme,
+    getThemeAppearanceSnapshot,
+    () => 'dark|#0b5ed7'
+  );
+  const [mode, primaryRaw] = appearance.split('|');
+  const isLight = mode === 'light';
+  const primaryColor = primaryRaw || '#0b5ed7';
 
   useEffect(() => {
     fetch('/api/admin/dashboard', { credentials: 'include' })
@@ -68,14 +89,28 @@ export default function ChartsSection() {
     lowStock: 0,
   };
 
+  const textColor = isLight ? '#0f172a' : '#f1f5f9';
+  const mutedColor = isLight ? '#475569' : '#94a3b8';
+  const gridColor = isLight
+    ? 'rgba(100, 116, 139, 0.22)'
+    : 'rgba(148, 163, 184, 0.16)';
+  const surfaceBg = isLight ? '#ffffff' : '#0a1428';
+  const tooltipBg = isLight ? '#ffffff' : '#13213c';
+  const tooltipBorder = isLight ? '#cbd5e1' : '#334155';
+
   const lineChartData = {
     labels: enquiryTrend.map((item) => item.label),
     datasets: [
       {
         label: 'Enquiries',
         data: enquiryTrend.map((item) => item.count),
-        borderColor: '#3b82f6',
-        backgroundColor: 'rgba(59,130,246,0.15)',
+        borderColor: primaryColor,
+        backgroundColor: withAlpha(primaryColor, isLight ? 0.16 : 0.22, 'rgba(11, 94, 215, 0.18)'),
+        pointBackgroundColor: primaryColor,
+        pointBorderColor: surfaceBg,
+        pointBorderWidth: 2,
+        pointRadius: 4,
+        pointHoverRadius: 6,
         fill: true,
         tension: 0.4,
       },
@@ -91,9 +126,66 @@ export default function ChartsSection() {
           productStatus.lowStock,
           productStatus.outOfStock,
         ],
-        backgroundColor: ['#22c55e', '#f59e0b', '#ef4444'],
+        backgroundColor: isLight
+          ? ['#16a34a', '#d97706', '#dc2626']
+          : ['#22c55e', '#f59e0b', '#ef4444'],
+        borderColor: surfaceBg,
+        borderWidth: 2,
       },
     ],
+  };
+
+  const lineOptions: ChartOptions<'line'> = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        labels: {
+          color: textColor,
+        },
+      },
+      tooltip: {
+        backgroundColor: tooltipBg,
+        titleColor: textColor,
+        bodyColor: mutedColor,
+        borderColor: tooltipBorder,
+        borderWidth: 1,
+      },
+    },
+    scales: {
+      x: {
+        ticks: { color: mutedColor },
+        grid: { color: gridColor },
+        border: { color: gridColor },
+      },
+      y: {
+        beginAtZero: true,
+        ticks: { color: mutedColor, precision: 0 },
+        grid: { color: gridColor },
+        border: { color: gridColor },
+      },
+    },
+  };
+
+  const doughnutOptions: ChartOptions<'doughnut'> = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: {
+        position: 'bottom',
+        labels: {
+          color: textColor,
+          padding: 16,
+        },
+      },
+      tooltip: {
+        backgroundColor: tooltipBg,
+        titleColor: textColor,
+        bodyColor: mutedColor,
+        borderColor: tooltipBorder,
+        borderWidth: 1,
+      },
+    },
   };
 
   return (
@@ -106,13 +198,7 @@ export default function ChartsSection() {
 
         <div className="h-[300px]">
           {enquiryTrend.length > 0 ? (
-            <Line
-              data={lineChartData}
-              options={{
-                responsive: true,
-                maintainAspectRatio: false,
-              }}
-            />
+            <Line data={lineChartData} options={lineOptions} />
           ) : (
             <div className="flex h-full items-center justify-center text-sm text-muted">
               No enquiry data available yet
@@ -129,13 +215,7 @@ export default function ChartsSection() {
 
         <div className="h-[300px]">
           {productStatus.inStock + productStatus.outOfStock + productStatus.lowStock > 0 ? (
-            <Doughnut
-              data={pieChartData}
-              options={{
-                responsive: true,
-                maintainAspectRatio: false,
-              }}
-            />
+            <Doughnut data={pieChartData} options={doughnutOptions} />
           ) : (
             <div className="flex h-full items-center justify-center text-sm text-muted">
               No product data available yet

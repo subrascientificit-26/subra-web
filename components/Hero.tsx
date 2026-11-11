@@ -89,7 +89,7 @@ export default function Hero() {
             <div className="absolute inset-0 bg-[linear-gradient(to_top,#020817_0%,rgba(2,8,23,0.9)_12%,rgba(2,8,23,0)_35%)] theme-light:hidden"></div>
 
             {/* Blue Effect */}
-            <div className="absolute inset-0 bg-blue-900/10"></div>
+            <div className="absolute inset-0 bg-blue-900/10 theme-light:bg-primary/5"></div>
           </div>
         </div>
 
@@ -111,6 +111,7 @@ export default function Hero() {
                           w-14 h-14 sm:w-16 sm:h-16
                           rounded-full
                           border border-primary/40
+                          bg-surface-elevated theme-light:bg-primary/5
                           flex items-center justify-center
                         "
                       >

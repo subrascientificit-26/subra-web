@@ -47,7 +47,7 @@ export default function SiteBranding({
 
   if (href) {
     return (
-      <Link href={href} className="flex-shrink-0">
+      <Link href={href} className="inline-flex flex-shrink-0 cursor-pointer">
         {content}
       </Link>
     );
