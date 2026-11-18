@@ -2,19 +2,23 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Package, Upload } from "lucide-react";
+import { FileSpreadsheet, Upload } from "lucide-react";
 
 import ConfirmDialog from "@/components/ConfirmDialog";
 import ImportResultsModal, {
   type ImportResultRow,
 } from "@/components/admin/ImportResultsModal";
+import SampleExcelModal, {
+  type SampleExcelSheet,
+} from "@/components/admin/SampleExcelModal";
 import AdminListLayout from "@/components/admin/AdminListLayout";
 import AdminTableSection from "@/components/admin/AdminTableSection";
 import AdminActionButtons from "@/components/admin/AdminActionButtons";
-import { BadgeCell, DescriptionCell, ImageCell } from "@/components/admin/DetailCells";
+import { BadgeCell, ImageCell } from "@/components/admin/DetailCells";
 import type { TableColumn } from "react-data-table-component";
 import { ToastContainer } from "@/components/Toast";
 import { useToast } from "@/lib/useToast";
+import { useLiveUpdates } from "@/lib/hooks/useLiveUpdates";
 import { ROUTES } from "@/lib/routes";
 import { ADMIN_TOOLBAR_BTN_CLASS, ADMIN_TOOLBAR_SELECT_CLASS } from "@/lib/admin/formStyles";
 
@@ -37,6 +41,10 @@ export default function ProductsPage() {
     rows: ImportResultRow[];
     errors: string[];
   } | null>(null);
+  const [samplePreviewOpen, setSamplePreviewOpen] = useState(false);
+  const [sampleLoading, setSampleLoading] = useState(false);
+  const [sampleError, setSampleError] = useState<string | null>(null);
+  const [sampleSheets, setSampleSheets] = useState<SampleExcelSheet[]>([]);
 
   // FETCH CONTROLLER
   const loadProducts = async (showLoader = true) => {
@@ -64,6 +72,10 @@ export default function ProductsPage() {
   useEffect(() => {
     loadProducts(true);
   }, []);
+
+  useLiveUpdates(["products", "categories", "subcategories"], () => {
+    void loadProducts(false);
+  });
 
   // STATE-DRIVEN SYSTEM TRANSFORMERS (Deduplication validation mappings)
   const categories = useMemo(() => {
@@ -114,6 +126,68 @@ export default function ProductsPage() {
   };
 
   // ROUTING SLOTS (handled via prefetched Link elements)
+
+  const handleOpenSamplePreview = async () => {
+    setSamplePreviewOpen(true);
+
+    if (sampleSheets.length > 0 && !sampleError) {
+      return;
+    }
+
+    setSampleLoading(true);
+    setSampleError(null);
+
+    try {
+      const response = await fetch("/templates/product-import-template.xlsx", {
+        cache: "no-store",
+      });
+
+      if (!response.ok) {
+        throw new Error("Could not load sample Excel file.");
+      }
+
+      const arrayBuffer = await response.arrayBuffer();
+      const XLSX = await import("xlsx");
+      const workbook = XLSX.read(arrayBuffer, { type: "array" });
+
+      const parsedSheets: SampleExcelSheet[] = workbook.SheetNames.map((sheetName) => {
+        const worksheet = workbook.Sheets[sheetName];
+        const matrix = XLSX.utils.sheet_to_json<unknown[]>(worksheet, {
+          header: 1,
+          defval: "",
+        });
+
+        const nonEmptyRows = matrix.filter(
+          (row) => Array.isArray(row) && row.some((cell) => String(cell ?? "").trim() !== "")
+        );
+
+        const headerRow = (nonEmptyRows[0] ?? []).map((cell) =>
+          String(cell ?? "").trim()
+        );
+        const bodyRows = nonEmptyRows.slice(1).map((row) =>
+          headerRow.map((_, colIdx) => String(row[colIdx] ?? ""))
+        );
+
+        return {
+          name: sheetName,
+          headers: headerRow,
+          rows: bodyRows,
+        };
+      }).filter((sheet) => sheet.headers.length > 0);
+
+      if (parsedSheets.length === 0) {
+        throw new Error("Sample Excel template has no readable columns.");
+      }
+
+      setSampleSheets(parsedSheets);
+    } catch (err) {
+      setSampleError(
+        err instanceof Error ? err.message : "Failed to load sample Excel preview."
+      );
+    } finally {
+      setSampleLoading(false);
+    }
+  };
 
   const handleExcelImport = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -230,7 +304,9 @@ export default function ProductsPage() {
   const dtColumns: TableColumn<any>[] = [
     {
       name: "Image",
-      width: "80px",
+      grow: 1,
+      minWidth: "100px",
+      center: true,
       cell: (row) => (
         <ImageCell
           src={
@@ -247,7 +323,8 @@ export default function ProductsPage() {
       selector: (row: any) => row.name,
       sortable: true,
       wrap: true,
-      grow: 2,
+      grow: 1,
+      minWidth: "145px",
       cell: (row: any) => (
         <div className="py-2">
           <div className="font-semibold text-foreground text-sm tracking-tight">
@@ -260,7 +337,9 @@ export default function ProductsPage() {
       name: "Category",
       selector: (row: any) => row.subCategory?.category?.name || "",
       sortable: true,
-      width: "130px",
+      grow: 1,
+      minWidth: "120px",
+      center: true,
       cell: (row: any) => (
         <BadgeCell
           label={row.subCategory?.category?.name || "Unclassified"}
@@ -272,7 +351,9 @@ export default function ProductsPage() {
       name: "Subcategory",
       selector: (row: any) => row.subCategory?.name || "",
       sortable: true,
-      width: "130px",
+      grow: 1,
+      minWidth: "140px",
+      center: true,
       cell: (row: any) => (
         <BadgeCell
           label={row.subCategory?.name || "Base Segment"}
@@ -281,17 +362,12 @@ export default function ProductsPage() {
       ),
     },
     {
-      name: "Description",
-      grow: 2,
-      cell: (row: any) => (
-        <DescriptionCell text={row.shortDescription || row.description} />
-      ),
-    },
-    {
       name: "Unit Price",
       selector: (row: any) => Number(row.price) || 0,
       sortable: true,
-      width: "120px",
+      grow: 1,
+      minWidth: "120px",
+      center: true,
       cell: (row: any) => (
         <span className="font-mono font-bold text-emerald-600 theme-dark:text-emerald-400 text-sm">
           ₹
@@ -305,15 +381,17 @@ export default function ProductsPage() {
       name: "Stock",
       selector: (row: any) => Number(row.stock) || 0,
       sortable: true,
-      width: "140px",
+      grow: 1,
+      minWidth: "130px",
+      center: true,
       cell: (row: any) => {
         const amt = Number(row.stock) || 0;
         return amt > 0 ? (
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col items-center gap-1">
             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-700 theme-dark:text-emerald-400 border border-emerald-500/30 w-fit">
                 Active Stock
             </span>
-            <span className="text-xs font-mono text-muted font-semibold pl-1">
+            <span className="text-xs font-mono text-muted font-semibold">
               {amt} units left
             </span>
           </div>
@@ -326,10 +404,12 @@ export default function ProductsPage() {
     },
     {
       name: "Actions",
-      width: "120px",
+      grow: 1,
+      minWidth: "135px",
       center: true,
       cell: (row) => (
         <AdminActionButtons
+          viewHref={ROUTES.admin.productView(row.id)}
           editHref={ROUTES.admin.productEdit(row.id)}
           onDelete={() => handleDelete(row.id)}
         />
@@ -360,7 +440,7 @@ export default function ProductsPage() {
                 setSelectedCategory(e.target.value);
                 setSelectedSubcategory("");
               }}
-              className={`w-44 ${ADMIN_TOOLBAR_SELECT_CLASS}`}
+              className={`w-full sm:w-44 ${ADMIN_TOOLBAR_SELECT_CLASS}`}
             >
               <option value="">All Categories</option>
               {categories.map((c) => (
@@ -373,7 +453,7 @@ export default function ProductsPage() {
             <select
               value={selectedSubcategory}
               onChange={(e) => setSelectedSubcategory(e.target.value)}
-              className={`w-44 ${ADMIN_TOOLBAR_SELECT_CLASS}`}
+              className={`w-full sm:w-44 ${ADMIN_TOOLBAR_SELECT_CLASS}`}
             >
               <option value="">All Sub Categories</option>
               {subcategories.map((s) => (
@@ -386,7 +466,7 @@ export default function ProductsPage() {
             <select
               value={stockFilter}
               onChange={(e) => setStockFilter(e.target.value)}
-              className={`w-40 ${ADMIN_TOOLBAR_SELECT_CLASS}`}
+              className={`w-full sm:w-40 ${ADMIN_TOOLBAR_SELECT_CLASS}`}
             >
               <option value="all">All Stock</option>
               <option value="in">In Stock</option>
@@ -400,17 +480,28 @@ export default function ProductsPage() {
               Create Product
             </Link>
 
-            <label className={ADMIN_TOOLBAR_BTN_CLASS}>
-              <Upload size={14} />
-              {importing ? "Importing..." : "Import Excel"}
-              <input
-                type="file"
-                accept=".xlsx,.xls"
-                className="hidden"
-                onChange={handleExcelImport}
-                disabled={importing}
-              />
-            </label>
+            <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+              <button
+                type="button"
+                onClick={handleOpenSamplePreview}
+                className={ADMIN_TOOLBAR_BTN_CLASS}
+              >
+                <FileSpreadsheet size={14} />
+                Sample Excel
+              </button>
+
+              <label className={ADMIN_TOOLBAR_BTN_CLASS}>
+                <Upload size={14} />
+                {importing ? "Importing..." : "Import Excel"}
+                <input
+                  type="file"
+                  accept=".xlsx,.xls"
+                  className="hidden"
+                  onChange={handleExcelImport}
+                  disabled={importing}
+                />
+              </label>
+            </div>
           </>
         }
         noDataMessage="No products found. Adjust filters or create a new product."
@@ -432,6 +523,16 @@ export default function ProductsPage() {
         rows={importResult?.rows ?? []}
         errors={importResult?.errors ?? []}
         onClose={() => setImportResult(null)}
+      />
+
+      <SampleExcelModal
+        open={samplePreviewOpen}
+        loading={sampleLoading}
+        error={sampleError}
+        sheets={sampleSheets}
+        downloadHref="/templates/product-import-template.xlsx"
+        downloadFileName="product-import-template.xlsx"
+        onClose={() => setSamplePreviewOpen(false)}
       />
     </AdminListLayout>
   );

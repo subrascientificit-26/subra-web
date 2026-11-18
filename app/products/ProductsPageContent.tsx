@@ -20,6 +20,7 @@ import {
 } from '@/components/ui';
 import type { CategoryGroup } from '@/components/ui/CategorySidebar';
 import { ROUTES } from '@/lib/routes';
+import { useLiveUpdates } from '@/lib/hooks/useLiveUpdates';
 import {
   filterProducts,
   formatProducts,
@@ -123,8 +124,8 @@ export default function ProductsPageContent() {
     }
   };
 
-  useEffect(() => {
-    fetch('/api/category')
+  const loadCategories = () => {
+    fetch('/api/category', { cache: 'no-store' })
       .then((res) => res.json())
       .then((data) => {
         if (!Array.isArray(data)) return;
@@ -135,17 +136,31 @@ export default function ProductsPageContent() {
         setCategoryMap(map);
       })
       .catch(() => { });
-  }, []);
+  };
 
-  useEffect(() => {
-    fetch('/api/subcategory')
+  const loadSubCategories = () => {
+    fetch('/api/subcategory', { cache: 'no-store' })
       .then((res) => res.json())
       .then((data) => {
         if (!Array.isArray(data)) return;
         setSubCategoryRecords(data);
       })
       .catch(() => { });
+  };
+
+  useEffect(() => {
+    loadCategories();
   }, []);
+
+  useEffect(() => {
+    loadSubCategories();
+  }, []);
+
+  useLiveUpdates(['products', 'categories', 'subcategories'], () => {
+    void loadProducts(false);
+    loadCategories();
+    loadSubCategories();
+  });
 
   useEffect(() => {
     if (categoryParam && categoryMap[categoryParam]) {
@@ -257,7 +272,7 @@ export default function ProductsPageContent() {
                 ]}
               />
 
-              <div className="mb-5 flex items-center gap-4">
+              <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
                 {/* Showing */}
                 <p className="shrink-0 text-sm text-muted">
                   Showing {sortedProducts.length} result
@@ -265,7 +280,7 @@ export default function ProductsPageContent() {
                 </p>
 
                 {/* Search */}
-                <div className="flex-1">
+                <div className="w-full sm:flex-1 sm:min-w-[200px]">
                   <SearchInput
                     value={searchTerm}
                     onChange={setSearchTerm}

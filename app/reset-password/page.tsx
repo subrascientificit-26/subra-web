@@ -183,7 +183,7 @@ export default function ResetPasswordPage() {
       </div>
 
       {/* CENTER */}
-      <div className="relative z-10 flex min-h-screen items-center justify-center px-4">
+      <div className="relative z-10 flex min-h-screen items-center justify-center px-4 pt-16 pb-6">
 
         <div className={AUTH_CARD_CLASS}>
 

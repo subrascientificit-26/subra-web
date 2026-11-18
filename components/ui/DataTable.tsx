@@ -113,11 +113,11 @@ export function TablePanel({
   return (
     <div
       className={`space-y-4 ${fullWidth ? "" : "xl:col-span-3"} ${
-        fitViewport ? "h-full min-h-0 flex flex-col" : ""
+        fitViewport ? "xl:h-full xl:min-h-0 xl:flex xl:flex-col" : ""
       }`}
     >
       {search}
-      <div className={fitViewport ? "flex-1 min-h-0 overflow-auto" : ""}>
+      <div className={fitViewport ? "xl:flex-1 xl:min-h-0 xl:overflow-auto" : ""}>
         {children}
       </div>
     </div>

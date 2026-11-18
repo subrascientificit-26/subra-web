@@ -3,6 +3,7 @@
 import React from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { PAGE_CONTAINER_CLASS } from '@/lib/layout';
 
 interface AdminFormLayoutProps {
   title: string;
@@ -30,8 +31,8 @@ export default function AdminFormLayout({
   const router = useRouter();
 
   return (
-    <div className="min-h-screen bg-background text-foreground p-3">
-      <div className="max-w-7xl mx-auto w-full">
+    <div className="min-h-screen bg-background text-foreground py-3">
+      <div className={PAGE_CONTAINER_CLASS}>
         {/* HEADER */}
         <div className="flex items-center gap-3 mb-6">
           {showBackButton && (

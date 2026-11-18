@@ -1,10 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { X, Mail, Phone, Building2, Package, Calendar, UserCheck, UserX } from "lucide-react";
+import { useState } from "react";
+import {
+  X,
+  Mail,
+  Phone,
+  Building2,
+  Package,
+  Calendar,
+  UserCheck,
+  UserX,
+  FileText,
+  ExternalLink,
+  Trash2,
+} from "lucide-react";
 import { ROUTES } from "@/lib/routes";
+import { getEnquiryAttachmentName, isEnquiryImageUrl } from "@/lib/enquiry";
+import { resolveProductImageUrl } from "@/lib/productImageUrl";
 
 export type EnquiryDetail = {
+  rawId?: number;
   id: string;
   fullName: string;
   companyName: string;
@@ -14,6 +30,7 @@ export type EnquiryDetail = {
   productCategory: string | null;
   productId: number | null;
   message: string;
+  fileUrl: string | null;
   hasAccount: boolean;
   date: string;
   createdAt: string;
@@ -22,6 +39,7 @@ export type EnquiryDetail = {
 type EnquiryDetailModalProps = {
   enquiry: EnquiryDetail | null;
   onClose: () => void;
+  onDelete?: (enquiry: EnquiryDetail) => void;
 };
 
 function Field({
@@ -53,8 +71,20 @@ function Field({
 export default function EnquiryDetailModal({
   enquiry,
   onClose,
+  onDelete,
 }: EnquiryDetailModalProps) {
+  const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
+
   if (!enquiry) return null;
+
+  const attachmentUrl = enquiry.fileUrl?.trim()
+    ? resolveProductImageUrl(enquiry.fileUrl)
+    : "";
+  const isImageAttachment =
+    Boolean(attachmentUrl) &&
+    isEnquiryImageUrl(enquiry.fileUrl) &&
+    failedImageUrl !== enquiry.fileUrl;
+  const attachmentLabel = getEnquiryAttachmentName(enquiry.fileUrl);
 
   const createdDisplay = (() => {
     const parsed = new Date(enquiry.createdAt);
@@ -64,11 +94,11 @@ export default function EnquiryDetailModal({
   })();
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
-      <div className="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-2xl border border-border bg-surface shadow-2xl">
-        <div className="flex items-start justify-between gap-4 border-b border-border p-5">
-          <div>
-            <h2 className="text-lg font-semibold text-foreground">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-3 sm:px-4 py-4">
+      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col rounded-2xl border border-border bg-surface shadow-2xl">
+        <div className="flex items-start justify-between gap-4 border-b border-border p-4 sm:p-5">
+          <div className="min-w-0">
+            <h2 className="text-lg font-semibold text-foreground break-words">
               {enquiry.subject || "Enquiry"}
             </h2>
             <p className="mt-1 text-sm text-muted">{enquiry.id}</p>
@@ -76,14 +106,14 @@ export default function EnquiryDetailModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-muted transition hover:bg-surface-elevated hover:text-foreground"
+            className="rounded-lg p-1.5 text-muted transition hover:bg-surface-elevated hover:text-foreground shrink-0"
             aria-label="Close enquiry details"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="flex-1 space-y-5 overflow-y-auto p-5">
+        <div className="flex-1 space-y-5 overflow-y-auto p-4 sm:p-5">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field icon={UserCheck} label="Full Name">
               <span className="font-semibold">{enquiry.fullName}</span>
@@ -142,6 +172,63 @@ export default function EnquiryDetailModal({
             </div>
           </div>
 
+          {attachmentUrl && (
+            <div>
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+                  Uploaded Image / Attachment
+                </p>
+                <a
+                  href={attachmentUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  Open File
+                </a>
+              </div>
+
+              {isImageAttachment ? (
+                <div className="overflow-hidden rounded-xl border border-border bg-surface-elevated p-3">
+                  <a
+                    href={attachmentUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block"
+                  >
+                    <img
+                      src={attachmentUrl}
+                      alt={attachmentLabel || enquiry.subject || "Enquiry attachment"}
+                      onError={() => setFailedImageUrl(enquiry.fileUrl)}
+                      className="mx-auto max-h-80 w-auto max-w-full rounded-lg object-contain"
+                    />
+                  </a>
+                  {attachmentLabel ? (
+                    <p className="mt-2 truncate text-center text-xs text-muted">
+                      {attachmentLabel}
+                    </p>
+                  ) : null}
+                </div>
+              ) : (
+                <a
+                  href={attachmentUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-elevated p-3 text-sm text-foreground transition hover:border-primary/50"
+                >
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <FileText className="h-4 w-4 shrink-0 text-primary" />
+                    <span className="truncate font-medium">
+                      {attachmentLabel || "View Attachment"}
+                    </span>
+                  </span>
+                  <ExternalLink className="h-4 w-4 shrink-0 text-primary" />
+                </a>
+              )}
+            </div>
+          )}
+
           <div
             className={`flex items-center gap-3 rounded-xl border p-3 text-sm font-medium ${
               enquiry.hasAccount
@@ -163,7 +250,17 @@ export default function EnquiryDetailModal({
           </div>
         </div>
 
-        <div className="flex justify-end border-t border-border p-4">
+        <div className="flex items-center justify-end gap-2 border-t border-border p-4">
+          {onDelete && (
+            <button
+              type="button"
+              onClick={() => onDelete(enquiry)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-500/20 theme-dark:text-red-400"
+            >
+              <Trash2 className="h-4 w-4" />
+              Delete
+            </button>
+          )}
           <button
             type="button"
             onClick={onClose}

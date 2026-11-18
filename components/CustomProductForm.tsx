@@ -266,14 +266,14 @@ export default function CustomProductForm() {
   return (
     <section className="w-full bg-background py-10 text-foreground">
 
-      <div className="mx-auto max-w-[1650px] px-6 md:px-8 lg:px-10">
+      <div className="mx-auto max-w-[1650px] px-3 sm:px-6 md:px-8 lg:px-10">
 
-        <div className="rounded-2xl border border-border bg-surface p-6 shadow-2xl lg:p-10 theme-light:shadow-md">
+        <div className="rounded-2xl border border-border bg-surface p-4 sm:p-6 shadow-2xl lg:p-10 theme-light:shadow-md">
 
           {/* HEADER */}
           <div className="mb-5 flex flex-col items-center text-center">
 
-            <h2 className="text-3xl font-bold uppercase tracking-wide">
+            <h2 className="text-xl sm:text-2xl lg:text-3xl font-bold uppercase tracking-wide">
               Submit Your Requirement
             </h2>
 
@@ -469,7 +469,7 @@ export default function CustomProductForm() {
                   value={formData.quantity}
                   onChange={handleChange}
                   placeholder="Enter quantity"
-                  className={`${inputClass} flex-1 ${
+                  className={`${inputClass} min-w-0 flex-1 ${
                     errors.quantity
                       ? errorInputClass
                       : ''
@@ -628,7 +628,7 @@ export default function CustomProductForm() {
                 }
                 onChange={handleChange}
                 placeholder="Please provide detailed specification..."
-                className={`h-[60px] w-full rounded-md border bg-surface-elevated px-4 py-4 text-sm text-foreground outline-none placeholder:text-muted ${
+                className={`min-h-[120px] w-full rounded-md border bg-surface-elevated px-4 py-3 text-sm text-foreground outline-none placeholder:text-muted ${
                   errors.detailedRequirement
                     ? 'border-red-500'
                     : 'border-border'
@@ -646,12 +646,12 @@ export default function CustomProductForm() {
             </div>
 
             {/* BUTTONS */}
-            <div className="flex justify-center gap-4 lg:col-span-12">
+            <div className="flex flex-col-reverse sm:flex-row justify-center gap-3 sm:gap-4 lg:col-span-12">
 
               <button
                 type="button"
                 onClick={handleReset}
-                className="flex h-[46px] items-center gap-2 rounded-md border border-border px-6 text-sm font-medium text-foreground transition-all hover:bg-surface-elevated"
+                className="flex h-[46px] items-center justify-center gap-2 rounded-md border border-border px-6 text-sm font-medium text-foreground transition-all hover:bg-surface-elevated"
               >
 
                 <RotateCcw className="h-4 w-4" />
@@ -663,7 +663,7 @@ export default function CustomProductForm() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex h-[46px] items-center gap-2 rounded-md bg-primary px-7 text-sm font-medium text-white transition-all hover:bg-primary-hover"
+                className="flex h-[46px] items-center justify-center gap-2 rounded-md bg-primary px-7 text-sm font-medium text-white transition-all hover:bg-primary-hover"
               >
 
                 <Send className="h-4 w-4" />

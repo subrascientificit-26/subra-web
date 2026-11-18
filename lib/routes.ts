@@ -30,6 +30,7 @@ export const ROUTES = {
     dashboard: "/admin/dashboard",
     products: "/admin/products",
     productCreate: "/admin/products/create",
+    productView: (id: string | number) => `/admin/products/view/${id}`,
     productEdit: (id: string | number) => `/admin/products/edit/${id}`,
     categories: "/admin/categories",
     categoryEdit: (id: string | number) => `/admin/categories/edit/${id}`,
@@ -98,6 +99,7 @@ export function buildSearchUrl(query: string, scope = "all") {
 export interface EnquiryUrlParams {
   productId?: string | number;
   productName?: string;
+  image?: string;
   casNo?: string;
   molecularFormula?: string;
   molecularWeight?: string | number;
@@ -118,6 +120,7 @@ export function buildEnquiryUrl(params?: EnquiryUrlParams) {
   const entries: Array<[keyof EnquiryUrlParams, string | number | undefined]> = [
     ["productId", params.productId],
     ["productName", params.productName],
+    ["image", params.image],
     ["casNo", params.casNo],
     ["molecularFormula", params.molecularFormula],
     ["molecularWeight", params.molecularWeight],

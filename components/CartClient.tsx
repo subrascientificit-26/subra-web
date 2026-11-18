@@ -91,7 +91,7 @@ export default function CartClient() {
               </div>
             </div>
 
-            <div className="ml-auto flex items-center gap-3 sm:gap-4">
+            <div className="w-full sm:w-auto sm:ml-auto flex items-center justify-between sm:justify-end gap-2 sm:gap-4">
               <div className="flex items-center rounded-lg border border-border">
                 <button
                   type="button"

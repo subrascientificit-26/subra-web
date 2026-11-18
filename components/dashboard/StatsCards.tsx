@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import LoadingState from '@/components/ui/LoadingState';
 import { ROUTES } from '@/lib/routes';
+import { useLiveUpdates } from '@/lib/hooks/useLiveUpdates';
 
 interface DashboardStats {
   totalProducts: number;
@@ -24,13 +25,28 @@ export default function StatsCards() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetch('/api/admin/dashboard', { credentials: 'include' })
+  const loadStats = (showLoader = false) => {
+    fetch('/api/admin/dashboard', { credentials: 'include', cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
-      .then((data) => setStats(data?.stats ?? null))
-      .catch(() => setStats(null))
-      .finally(() => setLoading(false));
+      .then((data) => {
+        if (data?.stats) setStats(data.stats);
+      })
+      .catch(() => {
+        if (showLoader) setStats(null);
+      })
+      .finally(() => {
+        if (showLoader) setLoading(false);
+      });
+  };
+
+  useEffect(() => {
+    loadStats(true);
   }, []);
+
+  useLiveUpdates(
+    ['dashboard', 'products', 'users', 'enquiries', 'custom-requirements'],
+    () => loadStats(false)
+  );
 
   if (loading) {
     return <LoadingState message="Loading dashboard stats..." />;

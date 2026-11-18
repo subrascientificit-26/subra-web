@@ -22,10 +22,10 @@ export default function Hero() {
   return (
     <section className="bg-background text-foreground overflow-hidden">
 
-      <div className="max-w-[98%] mx-auto sm:px-3">
+      <div className="max-w-[98%] mx-auto px-3 sm:px-4">
 
         {/* ================= HERO GRID ================= */}
-        <div className="grid lg:grid-cols-[40%_60%] mt-5 mb-5">
+        <div className="grid lg:grid-cols-[40%_60%] gap-6 lg:gap-8 items-center mt-5 mb-5">
 
           {/* ================= CONTENT ================= */}
           <div className="order-1 max-w-xl">
@@ -70,7 +70,7 @@ export default function Hero() {
           </div>
 
           {/* ================= IMAGE ================= */}
-          <div className="order-2 relative h-[150px] sm:h-[200px] lg:h-[320px] overflow-hidden rounded-2xl border border-border">
+          <div className="order-2 relative h-[190px] sm:h-[240px] lg:h-[320px] overflow-hidden rounded-2xl border border-border">
 
             <Image
               src="/Lab-test.jpg"

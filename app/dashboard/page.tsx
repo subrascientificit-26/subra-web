@@ -16,6 +16,9 @@ import { ToastContainer } from "@/components/Toast";
 import { useToast } from "@/lib/useToast";
 import { ROUTES } from "@/lib/routes";
 import { getDisplayName, getUserInitials } from "@/lib/user";
+import { isEnquiryImageUrl } from "@/lib/enquiry";
+import { resolveProductImageUrl } from "@/lib/productImageUrl";
+import { useLiveUpdates } from "@/lib/hooks/useLiveUpdates";
 import LoadingState from "@/components/ui/LoadingState";
 import DataTable from "@/components/ui/DataTable";
 import Navbar from "@/components/Navbar";
@@ -34,6 +37,7 @@ interface DashboardStats {
 interface RecentEnquiry {
   id: string;
   title: string;
+  fileUrl?: string | null;
   date: string;
 }
 
@@ -45,12 +49,28 @@ export default function UserDashboard() {
   const [recentEnquiries, setRecentEnquiries] = useState<RecentEnquiry[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const refreshDashboardStats = async () => {
+    try {
+      const statsRes = await fetch("/api/dashboard/stats", {
+        credentials: "include",
+        cache: "no-store",
+      });
+      if (statsRes.ok) {
+        const statsData = await statsRes.json();
+        setStats(statsData.stats ?? null);
+        setRecentEnquiries(statsData.recentEnquiries ?? []);
+      }
+    } catch {
+      // Keep existing state on transient error
+    }
+  };
+
   useEffect(() => {
     const fetchDashboard = async () => {
       try {
         const [userRes, statsRes] = await Promise.all([
-          fetch("/api/auth/me", { credentials: "include" }),
-          fetch("/api/dashboard/stats", { credentials: "include" }),
+          fetch("/api/auth/me", { credentials: "include", cache: "no-store" }),
+          fetch("/api/dashboard/stats", { credentials: "include", cache: "no-store" }),
         ]);
 
         if (!userRes.ok) {
@@ -83,6 +103,10 @@ export default function UserDashboard() {
     fetchDashboard();
   }, [router, showError]);
 
+  useLiveUpdates(["enquiries", "users", "custom-requirements"], () => {
+    void refreshDashboardStats();
+  });
+
   const enquiryColumns: TableColumn<RecentEnquiry>[] = useMemo(
     () => [
       {
@@ -96,6 +120,42 @@ export default function UserDashboard() {
         grow: 1.5,
         selector: (row) => row.title,
         cell: (row) => <span className="text-foreground">{row.title}</span>,
+      },
+      {
+        name: "Image / File",
+        width: "110px",
+        center: true,
+        cell: (row) => {
+          if (!row.fileUrl) return <span className="text-xs text-muted">—</span>;
+          const resolved = resolveProductImageUrl(row.fileUrl);
+          if (isEnquiryImageUrl(row.fileUrl)) {
+            return (
+              <a
+                href={resolved}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-9 w-9 overflow-hidden rounded-lg border border-border bg-surface-elevated"
+                title="View uploaded image"
+              >
+                <img
+                  src={resolved}
+                  alt={row.title}
+                  className="h-full w-full object-cover"
+                />
+              </a>
+            );
+          }
+          return (
+            <a
+              href={resolved}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs font-medium text-primary hover:underline"
+            >
+              View File
+            </a>
+          );
+        },
       },
       {
         name: "Date",
@@ -123,29 +183,29 @@ export default function UserDashboard() {
 
       <Navbar />
 
-      <main className="flex-grow max-w-7xl mx-auto w-full px-4 py-8">
-        <div className="bg-gradient-to-r from-blue-600 to-blue-800 text-white rounded-lg p-6 mb-8">
-          <div className="flex items-center gap-4">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white/15 text-xl font-bold">
+      <main className="flex-grow max-w-7xl mx-auto w-full px-3 sm:px-4 py-6 sm:py-8">
+        <div className="bg-gradient-to-r from-blue-600 to-blue-800 text-white rounded-lg p-4 sm:p-6 mb-6 sm:mb-8">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <div className="flex h-12 w-12 sm:h-16 sm:w-16 shrink-0 items-center justify-center rounded-full bg-white/15 text-base sm:text-xl font-bold">
               {initials}
             </div>
-            <div>
-              <h2 className="text-3xl font-bold">Welcome, {displayName}!</h2>
-              <p className="text-blue-100">{user?.email}</p>
+            <div className="min-w-0">
+              <h2 className="text-xl sm:text-3xl font-bold truncate">Welcome, {displayName}!</h2>
+              <p className="text-blue-100 text-xs sm:text-base break-all">{user?.email}</p>
             </div>
           </div>
         </div>
 
-        <div className="mb-8 rounded-lg border border-border bg-surface p-6">
-          <h3 className="mb-4 text-xl font-bold text-foreground">Profile Details</h3>
+        <div className="mb-8 rounded-lg border border-border bg-surface p-4 sm:p-6">
+          <h3 className="mb-4 text-lg sm:text-xl font-bold text-foreground">Profile Details</h3>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            <div>
+            <div className="min-w-0">
               <p className="text-sm text-muted">Full Name</p>
-              <p className="text-foreground font-medium">{displayName}</p>
+              <p className="text-foreground font-medium break-words">{displayName}</p>
             </div>
-            <div>
+            <div className="min-w-0">
               <p className="text-sm text-muted">Email</p>
-              <p className="text-foreground font-medium">{user?.email}</p>
+              <p className="text-foreground font-medium break-all">{user?.email}</p>
             </div>
             <div>
               <p className="text-sm text-muted">Account Type</p>
@@ -225,7 +285,6 @@ export default function UserDashboard() {
                   paginationPerPage={3}
                   fixedPageSize
                   showRowIndex={false}
-                  responsive={false}
                 />
               </div>
             )}

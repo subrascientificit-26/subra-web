@@ -14,6 +14,7 @@ import {
   findDuplicateProduct,
 } from "@/lib/duplicateNames";
 import { validateCasNumber } from "@/lib/validators";
+import { emitRealtimeUpdate } from "@/lib/realtime";
 
 function parseNumber(value: unknown) {
   if (value === undefined || value === null || value === "") return null;
@@ -363,6 +364,8 @@ export async function PUT(
       },
     });
 
+    emitRealtimeUpdate(["products", "categories", "subcategories", "dashboard"], "product-updated");
+
     return NextResponse.json(updated);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to update product";
@@ -383,6 +386,8 @@ export async function DELETE(
     await prisma.product.delete({
       where: { id: Number(id) },
     });
+
+    emitRealtimeUpdate(["products", "categories", "subcategories", "dashboard"], "product-deleted");
 
     return NextResponse.json({ message: "Deleted successfully" });
   } catch (error) {

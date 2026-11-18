@@ -8,6 +8,7 @@ import { RequiredMark } from "@/components/ui/FieldLabel";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { ToastContainer } from "@/components/Toast";
 import { useToast } from "@/lib/useToast";
+import { useLiveUpdates } from "@/lib/hooks/useLiveUpdates";
 import AdminListLayout from "@/components/admin/AdminListLayout";
 import AdminTableSection from "@/components/admin/AdminTableSection";
 import AdminActionButtons from "@/components/admin/AdminActionButtons";
@@ -66,22 +67,28 @@ export default function CategoryPage() {
   // =========================
   // DATA SYNC LOGIC
   // =========================
-  const loadCategories = useCallback(async () => {
+  const loadCategories = useCallback(async (showLoader = true) => {
     try {
-      setTableLoading(true);
+      if (showLoader) setTableLoading(true);
       const res = await fetch("/api/category", { cache: "no-store" });
       const data = await res.json();
       setCategories(Array.isArray(data) ? data : []);
     } catch {
-      showError("Failed to synchronize category engine registry.");
+      if (showLoader) {
+        showError("Failed to synchronize category engine registry.");
+      }
     } finally {
-      setTableLoading(false);
+      if (showLoader) setTableLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    loadCategories();
+    loadCategories(true);
   }, [loadCategories]);
+
+  useLiveUpdates(["categories", "subcategories", "products"], () => {
+    void loadCategories(false);
+  });
 
   // =========================
   // MUTATION HANDLERS
@@ -273,12 +280,12 @@ export default function CategoryPage() {
   return (
     <AdminListLayout>
       <h2 className="text-xl font-bold text-foreground mb-3">Category</h2>
-      <div className="bg-background text-foreground p-4 lg:p-0 selection:bg-blue-500/30 antialiased">
-        <div className="max-w-7xl mx-auto space-y-6">
+      <div className="bg-background text-foreground p-0 selection:bg-blue-500/30 antialiased">
+        <div className="w-full space-y-6">
           <ToastContainer toasts={toasts} onClose={removeToast} />
 
           <div className="grid grid-cols-1 xl:grid-cols-4 gap-6 items-start">
-            <div className={`xl:col-span-1 ${ADMIN_CARD_CLASS} sticky top-6 space-y-5`}>
+            <div className={`xl:col-span-1 ${ADMIN_CARD_CLASS} xl:sticky xl:top-6 space-y-5`}>
               <div className="space-y-4">
                 <div>
                   <label className={ADMIN_LABEL_CLASS}>

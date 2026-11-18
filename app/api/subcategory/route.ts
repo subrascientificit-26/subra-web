@@ -8,6 +8,9 @@ import {
   findDuplicateSubCategory,
 } from "@/lib/duplicateNames";
 import { DELETE_MESSAGES } from "@/lib/messages";
+import { emitRealtimeUpdate } from "@/lib/realtime";
+
+export const dynamic = "force-dynamic";
 
 // GET
 export async function GET() {
@@ -78,6 +81,8 @@ export async function POST(req: Request) {
     }
   });
 
+  emitRealtimeUpdate(["subcategories", "categories", "products", "dashboard"], "subcategory-created");
+
   return Response.json(sub);
 }
 
@@ -145,6 +150,8 @@ export async function PUT(req: Request) {
       include: { category: true }
     });
 
+    emitRealtimeUpdate(["subcategories", "categories", "products", "dashboard"], "subcategory-updated");
+
     return Response.json(updated);
   } catch (err: any) {
     return Response.json({ error: err.message }, { status: 500 });
@@ -187,6 +194,8 @@ export async function DELETE(req: Request) {
   }
 
   await prisma.subCategory.delete({ where: { id } });
+
+  emitRealtimeUpdate(["subcategories", "categories", "products", "dashboard"], "subcategory-deleted");
 
   return Response.json({ message: "Deleted" });
 }

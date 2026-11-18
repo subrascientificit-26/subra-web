@@ -35,7 +35,7 @@ export const AUTH_INPUT_WRAPPER_CLASS =
   "flex h-11 items-center rounded-xl border px-4 transition-colors focus-within:border-primary theme-dark:border-white/20 theme-dark:bg-white/5 theme-light:border-border theme-light:bg-surface-elevated";
 
 export const AUTH_INPUT_CLASS =
-  "w-full bg-transparent text-sm outline-none theme-dark:text-white theme-dark:placeholder:text-gray-400 theme-light:text-foreground theme-light:placeholder:text-muted";
+  "w-full min-w-0 bg-transparent text-sm outline-none theme-dark:text-white theme-dark:placeholder:text-gray-400 theme-light:text-foreground theme-light:placeholder:text-muted";
 
 export const AUTH_INPUT_ICON_CLASS =
   "mr-3 theme-dark:text-gray-400 theme-light:text-muted";

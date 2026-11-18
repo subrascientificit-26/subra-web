@@ -14,6 +14,7 @@ import {
 import { parseProductDocumentsFromFormData } from '@/lib/productDocuments';
 import { parsePackSizeFromFormData } from '@/lib/productPackSizes';
 import { validateCasNumber } from '@/lib/validators';
+import { emitRealtimeUpdate } from '@/lib/realtime';
 
 const documentTypes = ['COA', 'SDS', 'OTHER'] as const;
 
@@ -324,6 +325,8 @@ export async function POST(req: Request) {
       },
     });
 
+    emitRealtimeUpdate(['products', 'categories', 'subcategories', 'dashboard'], 'product-created');
+
     return NextResponse.json(savedProduct ?? product);
   } catch (error: any) {
     return NextResponse.json({ success: false, error: error.message }, { status: 500 });
@@ -539,6 +542,8 @@ export async function PUT(req: Request) {
       });
     }
 
+    emitRealtimeUpdate(['products', 'categories', 'subcategories', 'dashboard'], 'product-updated');
+
     return NextResponse.json(product);
   } catch (error: any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
@@ -570,6 +575,8 @@ export async function PATCH(req: Request) {
         packSizes: true,
       },
     });
+
+    emitRealtimeUpdate(['products'], 'product-favorite');
 
     return NextResponse.json(updatedProduct);
   } catch (error: any) {
@@ -605,6 +612,8 @@ export async function DELETE(req: Request) {
         deletedAt: new Date(),
       },
     });
+
+    emitRealtimeUpdate(['products', 'categories', 'subcategories', 'dashboard'], 'product-deleted');
 
     return NextResponse.json({ message: 'Product deleted successfully' });
   } catch (error: any) {

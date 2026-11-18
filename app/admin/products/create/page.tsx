@@ -5,6 +5,7 @@ import { useParams, usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   ArrowLeft,
+  ExternalLink,
   Plus,
   Save,
   Trash2,
@@ -26,6 +27,8 @@ import {
 import { resolveProductImageUrl } from "@/lib/productImageUrl";
 import { DEFAULT_PRODUCT_IMAGE } from "@/lib/products";
 import { normalizeDocumentType } from "@/lib/productDocumentTypes";
+import { PAGE_CONTAINER_CLASS } from "@/lib/layout";
+import { useLiveUpdates } from "@/lib/hooks/useLiveUpdates";
 import { ROUTES } from "@/lib/routes";
 import { validateCasNumber } from "@/lib/validators";
 import {
@@ -152,7 +155,7 @@ export default function ProductFormPage() {
     ? subcategories.filter(
         (item) => String(item.categoryId) === String(categoryId),
       )
-    : subcategories;
+    : [];
 
   useEffect(() => {
     let active = true;
@@ -315,6 +318,21 @@ export default function ProductFormPage() {
     };
   }, [id, isCreate, isEdit, isView, disabled, revokeAllBlobUrls]);
 
+  useLiveUpdates(["categories", "subcategories"], () => {
+    void Promise.all([
+      fetch("/api/category", { cache: "no-store" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (Array.isArray(data)) setCategories(data);
+        }),
+      fetch("/api/subcategory", { cache: "no-store" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (Array.isArray(data)) setSubcategories(data);
+        }),
+    ]).catch(() => {});
+  });
+
   useEffect(() => {
     return () => {
       revokeAllBlobUrls();
@@ -384,6 +402,7 @@ export default function ProductFormPage() {
   };
 
   const handleSave = async () => {
+    if (isView) return;
     if (!validateForm()) return;
 
     setLoading(true);
@@ -609,8 +628,11 @@ export default function ProductFormPage() {
 
   const cardClass = `${ADMIN_FORM_CARD_CLASS} hover:border-border`;
   const labelClass = ADMIN_LABEL_CLASS;
-  const inputClass = ADMIN_FORM_INPUT_CLASS;
-  const textareaClass = ADMIN_FORM_TEXTAREA_CLASS;
+  const viewFieldOverride = isView
+    ? "disabled:opacity-95 disabled:cursor-default"
+    : "";
+  const inputClass = `${ADMIN_FORM_INPUT_CLASS} ${viewFieldOverride}`.trim();
+  const textareaClass = `${ADMIN_FORM_TEXTAREA_CLASS} ${viewFieldOverride}`.trim();
 
   if (pageLoading) {
     return (
@@ -623,17 +645,17 @@ export default function ProductFormPage() {
   return (
     <div className="min-h-screen bg-background text-foreground antialiased selection:bg-blue-500/30">
       <header className="bg-surface/90 border-b border-border backdrop-blur-md sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-4">
+        <div className={`${PAGE_CONTAINER_CLASS} h-16 flex items-center justify-between gap-2 sm:gap-4`}>
+          <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
             <Link
               href="/admin/products"
-              className="h-10 w-10 rounded-lg bg-surface border border-border flex items-center justify-center text-muted hover:text-foreground hover:border-primary transition-all"
+              className="h-9 w-9 sm:h-10 sm:w-10 shrink-0 rounded-lg bg-surface border border-border flex items-center justify-center text-muted hover:text-foreground hover:border-primary transition-all"
             >
               <ArrowLeft size={16} />
             </Link>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h1 className="text-xl font-bold tracking-tight">
+                <h1 className="text-base sm:text-xl font-bold tracking-tight truncate">
                   {isCreate && "Create Product"}
                   {isEdit && "Edit Product"}
                   {isView && "Product Information"}
@@ -646,7 +668,7 @@ export default function ProductFormPage() {
             <button
               onClick={handleSave}
               disabled={loading}
-              className="h-11 px-5 rounded-lg bg-primary hover:bg-primary-hover disabled:opacity-40 text-sm font-semibold tracking-wide text-white flex items-center gap-2 shadow-sm transition-all active:scale-[0.98]"
+              className="h-10 sm:h-11 px-3 sm:px-5 shrink-0 whitespace-nowrap rounded-lg bg-primary hover:bg-primary-hover disabled:opacity-40 text-xs sm:text-sm font-semibold tracking-wide text-white flex items-center gap-2 shadow-sm transition-all active:scale-[0.98]"
             >
               {loading ? (
                 <div className="h-4 w-4 animate-spin rounded-full border-2 border-white/20 border-t-white" />
@@ -665,7 +687,7 @@ export default function ProductFormPage() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-6 py-6">
+      <main className={`${PAGE_CONTAINER_CLASS} py-4 sm:py-6`}>
         <ToastContainer toasts={toasts} onClose={removeToast} />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -723,11 +745,11 @@ export default function ProductFormPage() {
                       <p className="mt-1.5 text-xs font-medium text-red-600 theme-dark:text-red-400">
                         {casError}
                       </p>
-                    ) : (
+                    ) : !disabled ? (
                       <p className="mt-1.5 text-xs text-muted">
                         Format: 2-7 digits, 2 digits, 1 digit (e.g. 00-00-0 or 67-64-1)
                       </p>
-                    )}
+                    ) : null}
                   </div>
 
                   <div>
@@ -845,7 +867,7 @@ export default function ProductFormPage() {
               {specifications.length === 0 ? (
                 <p className="text-sm text-muted italic py-2">No specifications added yet.</p>
               ) : (
-                <div className="overflow-hidden rounded-lg border border-border">
+                <div className="overflow-x-auto rounded-lg border border-border">
                   <table className="w-full text-left border-collapse text-sm">
                     <thead>
                       <tr className="bg-surface-elevated border-b border-border text-muted font-medium">
@@ -942,15 +964,27 @@ export default function ProductFormPage() {
                           <p className="text-xs text-muted truncate">{doc.name || "Remote File Layout Entity"}</p>
                         </div>
                       </div>
-                      {!disabled && (
-                        <button
-                          type="button"
-                          onClick={() => removeDocument(index)}
-                          className="text-muted hover:text-red-600 theme-dark:hover:text-red-400 p-2 transition-colors ml-4"
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      )}
+                      <div className="flex items-center gap-2 flex-shrink-0 ml-4">
+                        {doc.fileUrl ? (
+                          <a
+                            href={doc.fileUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2.5 py-1 text-xs font-medium text-primary hover:border-primary/50 transition-colors"
+                          >
+                            View <ExternalLink size={12} />
+                          </a>
+                        ) : null}
+                        {!disabled && (
+                          <button
+                            type="button"
+                            onClick={() => removeDocument(index)}
+                            className="text-muted hover:text-red-600 theme-dark:hover:text-red-400 p-2 transition-colors"
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        )}
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -990,25 +1024,31 @@ export default function ProductFormPage() {
                   </select>
                 </div>
 
-                <div>
-                  <label className={labelClass}>
-                    Sub Category
-                    <RequiredMark />
-                  </label>
-                  <select
-                    disabled={disabled}
-                    value={subCategoryId}
-                    onChange={(e) => setSubCategoryId(e.target.value)}
-                    className={`${inputClass} appearance-none`}
-                  >
-                    <option value="">Select Sub Category</option>
-                    {filteredSubcategories.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.name}
+                {(categoryId || isView) && (
+                  <div>
+                    <label className={labelClass}>
+                      Sub Category
+                      <RequiredMark />
+                    </label>
+                    <select
+                      disabled={disabled || !categoryId}
+                      value={subCategoryId}
+                      onChange={(e) => setSubCategoryId(e.target.value)}
+                      className={`${inputClass} appearance-none`}
+                    >
+                      <option value="">
+                        {filteredSubcategories.length > 0
+                          ? "Select Sub Category"
+                          : "No sub categories available"}
                       </option>
-                    ))}
-                  </select>
-                </div>
+                      {filteredSubcategories.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                   <input
@@ -1073,7 +1113,11 @@ export default function ProductFormPage() {
               </h2>
 
               <div className="flex flex-col gap-3">
-                <label className="flex items-center gap-3 p-3 rounded-lg border border-border cursor-pointer hover:bg-surface-elevated transition-colors">
+                <label
+                  className={`flex items-center gap-3 p-3 rounded-lg border border-border transition-colors ${
+                    disabled ? "cursor-default" : "cursor-pointer hover:bg-surface-elevated"
+                  }`}
+                >
                   <input
                     type="checkbox"
                     checked={arGrade}
@@ -1084,7 +1128,11 @@ export default function ProductFormPage() {
                   <span className="text-sm text-foreground">AR Grade</span>
                 </label>
 
-                <label className="flex items-center gap-3 p-3 rounded-lg border border-border cursor-pointer hover:bg-surface-elevated transition-colors">
+                <label
+                  className={`flex items-center gap-3 p-3 rounded-lg border border-border transition-colors ${
+                    disabled ? "cursor-default" : "cursor-pointer hover:bg-surface-elevated"
+                  }`}
+                >
                   <input
                     type="checkbox"
                     checked={inStock}
@@ -1095,7 +1143,11 @@ export default function ProductFormPage() {
                   <span className="text-sm text-foreground">In Stock</span>
                 </label>
 
-                <label className="flex items-center gap-3 p-3 rounded-lg border border-border cursor-pointer hover:bg-surface-elevated transition-colors">
+                <label
+                  className={`flex items-center gap-3 p-3 rounded-lg border border-border transition-colors ${
+                    disabled ? "cursor-default" : "cursor-pointer hover:bg-surface-elevated"
+                  }`}
+                >
                   <input
                     type="checkbox"
                     checked={bestSeller}

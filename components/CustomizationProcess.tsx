@@ -45,19 +45,19 @@ export default function CustomizationProcess() {
     return (
         <div className="w-full bg-background text-foreground">
 
-            <div className="max-w-[1600px] mx-auto px-6 md:px-8 lg:px-12 py-0">
+            <div className="max-w-[1600px] mx-auto px-3 sm:px-6 md:px-8 lg:px-12 py-0">
 
-                <div className="border border-border rounded-2xl bg-surface px-6 py-6 md:px-20 md:py-4 shadow-sm theme-dark:shadow-lg theme-light:shadow-md mt-10">
+                <div className="border border-border rounded-2xl bg-surface px-4 py-6 sm:px-6 xl:px-12 xl:py-6 shadow-sm theme-dark:shadow-lg theme-light:shadow-md mt-8 sm:mt-10">
 
-                    <h2 className="text-2xl md:text-xl font-bold text-center text-foreground">
+                    <h2 className="text-lg sm:text-2xl xl:text-xl font-bold text-center text-foreground">
                         OUR CUSTOMIZATION PROCESS
                     </h2>
 
-                    <div className="hidden md:flex items-start justify-center gap-5 mt-6">
+                    <div className="hidden xl:flex items-start justify-center gap-3 xl:gap-4 mt-6">
                         {steps.map((step, index) => (
                             <div key={step.number} className="flex items-center">
 
-                                <div className="flex flex-col items-center text-center w-[170px] flex-shrink-0">
+                                <div className="flex flex-col items-center text-center w-[160px] flex-shrink-0">
 
                                     <div className="h-16 w-16 rounded-full border-2 border-primary text-primary mb-4 flex items-center justify-center">
                                         {step.icon}
@@ -73,8 +73,8 @@ export default function CustomizationProcess() {
                                 </div>
 
                                 {index < steps.length - 1 && (
-                                    <div className="flex items-center px-4">
-                                        <div className="w-16 border-t-2 border-dashed border-primary"></div>
+                                    <div className="flex items-center px-2">
+                                        <div className="w-10 border-t-2 border-dashed border-primary"></div>
 
                                         <ArrowRight
                                             size={20}
@@ -86,7 +86,7 @@ export default function CustomizationProcess() {
                         ))}
                     </div>
 
-                    <div className="md:hidden mt-10 space-y-5">
+                    <div className="xl:hidden mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
 
                         {steps.map((step) => (
                             <div

@@ -16,6 +16,7 @@ import {
 import { Line, Doughnut } from 'react-chartjs-2';
 import LoadingState from '@/components/ui/LoadingState';
 import { getThemeAppearanceSnapshot, subscribeToTheme } from '@/lib/theme';
+import { useLiveUpdates } from '@/lib/hooks/useLiveUpdates';
 
 ChartJS.register(
   CategoryScale,
@@ -60,8 +61,8 @@ export default function ChartsSection() {
   const isLight = mode === 'light';
   const primaryColor = primaryRaw || '#0b5ed7';
 
-  useEffect(() => {
-    fetch('/api/admin/dashboard', { credentials: 'include' })
+  const loadCharts = (showLoader = false) => {
+    fetch('/api/admin/dashboard', { credentials: 'include', cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
       .then((payload) => {
         if (!payload) return;
@@ -74,9 +75,19 @@ export default function ChartsSection() {
           },
         });
       })
-      .catch(() => setData(null))
-      .finally(() => setLoading(false));
+      .catch(() => {
+        if (showLoader) setData(null);
+      })
+      .finally(() => {
+        if (showLoader) setLoading(false);
+      });
+  };
+
+  useEffect(() => {
+    loadCharts(true);
   }, []);
+
+  useLiveUpdates(['dashboard', 'products', 'enquiries'], () => loadCharts(false));
 
   if (loading) {
     return <LoadingState message="Loading charts..." />;

@@ -42,12 +42,12 @@ export default function ProductCategories() {
   return (
     <section className="bg-background text-foreground py-8">
       <div className="max-w-[98%] mx-auto px-2 sm:px-3">
-        <div className="flex items-center justify-center gap-3 sm:gap-4 mb-8">
-          <div className="w-12 sm:w-24 h-[2px] bg-primary" />
-          <h2 className="text-xl sm:text-2xl font-bold tracking-wide text-center whitespace-nowrap">
+        <div className="flex items-center justify-center gap-2.5 sm:gap-4 mb-8">
+          <div className="w-8 sm:w-24 h-[2px] bg-primary shrink-0" />
+          <h2 className="text-lg sm:text-2xl font-bold tracking-wide text-center sm:whitespace-nowrap">
             PRODUCT CATEGORIES
           </h2>
-          <div className="w-12 sm:w-24 h-[2px] bg-primary" />
+          <div className="w-8 sm:w-24 h-[2px] bg-primary shrink-0" />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-5">

@@ -53,7 +53,7 @@ export default function CategorySidebar({
   const isAllSelected = selectedCategory === allLabel && !selectedSubCategory;
 
   return (
-    <aside className={`flex w-full flex-shrink-0 flex-col space-y-5 md:w-56 lg:w-64 ${STICKY_SIDEBAR_CLASS}`}>
+    <aside className={`flex w-full flex-shrink-0 flex-col space-y-5 lg:w-64 ${STICKY_SIDEBAR_CLASS}`}>
       <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-sm theme-dark:shadow-lg">
         <div className="border-b border-border px-4 py-4">
           <h3 className="text-sm font-bold uppercase tracking-wide text-primary lg:text-base">

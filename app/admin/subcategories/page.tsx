@@ -8,6 +8,7 @@ import { RequiredMark } from "@/components/ui/FieldLabel";
 import ConfirmDialog from "@/components/ConfirmDialog";
 import { ToastContainer } from "@/components/Toast";
 import { useToast } from "@/lib/useToast";
+import { useLiveUpdates } from "@/lib/hooks/useLiveUpdates";
 import AdminListLayout from "@/components/admin/AdminListLayout";
 import AdminTableSection from "@/components/admin/AdminTableSection";
 import AdminActionButtons from "@/components/admin/AdminActionButtons";
@@ -61,22 +62,24 @@ export default function SubCategoryPage() {
   // =========================
   // DATA SYNC LOGIC
   // =========================
-  const loadSubcategories = useCallback(async () => {
+  const loadSubcategories = useCallback(async (showLoader = true) => {
     try {
-      setTableLoading(true);
+      if (showLoader) setTableLoading(true);
       const res = await fetch("/api/subcategory", { cache: "no-store" });
       const data = await res.json();
       setSubcategories(Array.isArray(data) ? data : []);
     } catch {
-      showError("Failed to sync subcategories matrix.");
+      if (showLoader) {
+        showError("Failed to sync subcategories matrix.");
+      }
     } finally {
-      setTableLoading(false);
+      if (showLoader) setTableLoading(false);
     }
   }, []);
 
   const loadCategories = useCallback(async () => {
     try {
-      const res = await fetch("/api/category");
+      const res = await fetch("/api/category", { cache: "no-store" });
       const data = await res.json();
       setCategories(Array.isArray(data) ? data : []);
     } catch {
@@ -85,9 +88,14 @@ export default function SubCategoryPage() {
   }, []);
 
   useEffect(() => {
-    loadSubcategories();
+    loadSubcategories(true);
     loadCategories();
   }, [loadSubcategories, loadCategories]);
+
+  useLiveUpdates(["subcategories", "categories", "products"], () => {
+    void loadSubcategories(false);
+    void loadCategories();
+  });
 
   // =========================
   // MUTATION HANDLERS
@@ -258,14 +266,14 @@ export default function SubCategoryPage() {
     <AdminListLayout>
       
       <h2 className="text-xl font-bold text-foreground mb-3">Subcategory</h2>
-    <div className="bg-background text-foreground p-4 lg:p-0 selection:bg-blue-500/30">
-      <div className="max-w-7xl mx-auto space-y-6">
+    <div className="bg-background text-foreground p-0 selection:bg-blue-500/30">
+      <div className="w-full space-y-6">
 
         <ToastContainer toasts={toasts} onClose={removeToast} />
 
         <div className="grid grid-cols-1 xl:grid-cols-4 gap-6 items-start">
 
-          <div className={`xl:col-span-1 ${ADMIN_CARD_CLASS} sticky top-6 space-y-5`}>
+          <div className={`xl:col-span-1 ${ADMIN_CARD_CLASS} xl:sticky xl:top-6 space-y-5`}>
 
             <div className="space-y-4">
               <div>
@@ -317,8 +325,8 @@ export default function SubCategoryPage() {
                 {formErrors.description && <p className="text-[11px] text-red-600 theme-dark:text-red-400 mt-1 font-medium">{formErrors.description}</p>}
               </div>
 
-              <div className="flex gap-2">
-                <button onClick={handleSave} disabled={loading} className="flex-1 h-11 rounded-xl bg-primary hover:bg-primary-hover text-white font-medium text-sm disabled:opacity-40 transition-all shadow-sm">
+              <div className="flex flex-wrap sm:flex-nowrap gap-2">
+                <button onClick={handleSave} disabled={loading} className="min-w-[140px] flex-1 h-11 rounded-xl bg-primary hover:bg-primary-hover text-white font-medium text-sm disabled:opacity-40 transition-all shadow-sm">
                   {loading ? "Processing..." : editingId ? "Update Subcategory" : "Create Subcategory"}
                 </button>
                 {editingId && (
