@@ -8,6 +8,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { LoadingState, PageHero, SearchInput } from "@/components/ui";
 import { NAV_LINKS, ROUTES } from "@/lib/routes";
+import { PAGE_CONTAINER_CLASS } from "@/lib/layout";
 import { useLiveUpdates } from "@/lib/hooks/useLiveUpdates";
 
 interface Product {
@@ -121,7 +122,7 @@ function AZProductsContent() {
       <Navbar />
 
       <div className="flex-grow">
-        <div className="mx-auto max-w-[1400px] px-4 py-4 md:px-6">
+        <div className={`${PAGE_CONTAINER_CLASS} py-4`}>
           <PageHero
             title="A-Z Products"
             description="Browse our complete range of chemicals alphabetically."

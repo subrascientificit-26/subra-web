@@ -8,6 +8,7 @@ import {
   findDuplicateCategory,
 } from "@/lib/duplicateNames";
 import { DELETE_MESSAGES } from "@/lib/messages";
+import { DEFAULT_PRODUCT_IMAGE } from "@/lib/products";
 import { emitRealtimeUpdate } from "@/lib/realtime";
 
 export const dynamic = "force-dynamic";
@@ -29,6 +30,7 @@ export async function GET() {
 
   const enriched = data.map((category) => ({
     ...category,
+    image: category.image || DEFAULT_PRODUCT_IMAGE,
     productCount: category.subcategories.reduce(
       (sum, sub) => sum + sub._count.products,
       0
@@ -77,7 +79,7 @@ export async function POST(req: Request) {
     }
 
     const category = await prisma.category.create({
-      data: { name, description, image: imagePath }
+      data: { name, description, image: imagePath || DEFAULT_PRODUCT_IMAGE }
     });
 
     emitRealtimeUpdate(["categories", "subcategories", "products", "dashboard"], "category-created");

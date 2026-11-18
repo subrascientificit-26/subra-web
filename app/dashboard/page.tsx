@@ -15,8 +15,10 @@ import {
 import { ToastContainer } from "@/components/Toast";
 import { useToast } from "@/lib/useToast";
 import { ROUTES } from "@/lib/routes";
+import { PAGE_CONTAINER_CLASS } from "@/lib/layout";
 import { getDisplayName, getUserInitials } from "@/lib/user";
 import { isEnquiryImageUrl } from "@/lib/enquiry";
+import { DEFAULT_PRODUCT_IMAGE } from "@/lib/products";
 import { resolveProductImageUrl } from "@/lib/productImageUrl";
 import { useLiveUpdates } from "@/lib/hooks/useLiveUpdates";
 import LoadingState from "@/components/ui/LoadingState";
@@ -140,6 +142,10 @@ export default function UserDashboard() {
                 <img
                   src={resolved}
                   alt={row.title}
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = DEFAULT_PRODUCT_IMAGE;
+                  }}
                   className="h-full w-full object-cover"
                 />
               </a>
@@ -183,7 +189,7 @@ export default function UserDashboard() {
 
       <Navbar />
 
-      <main className="flex-grow max-w-7xl mx-auto w-full px-3 sm:px-4 py-6 sm:py-8">
+      <main className={`flex-grow ${PAGE_CONTAINER_CLASS} py-6 sm:py-8`}>
         <div className="bg-gradient-to-r from-blue-600 to-blue-800 text-white rounded-lg p-4 sm:p-6 mb-6 sm:mb-8">
           <div className="flex items-center gap-3 sm:gap-4">
             <div className="flex h-12 w-12 sm:h-16 sm:w-16 shrink-0 items-center justify-center rounded-full bg-white/15 text-base sm:text-xl font-bold">
@@ -214,7 +220,7 @@ export default function UserDashboard() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
           <div className="rounded-lg border border-border bg-surface p-6 border-l-4 border-l-primary">
             <div className="flex items-center justify-between">
               <div>

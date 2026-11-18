@@ -10,6 +10,22 @@ import { subscribeLiveUpdates } from "@/lib/hooks/useLiveUpdates";
 let cachedSettings: PublicSiteSettings | null = null;
 let fetchPromise: Promise<PublicSiteSettings> | null = null;
 const listeners = new Set<() => void>();
+let unsubscribeLiveSettings: (() => void) | null = null;
+
+function ensureLiveSubscription() {
+  if (!unsubscribeLiveSettings && listeners.size > 0) {
+    unsubscribeLiveSettings = subscribeLiveUpdates(["settings"], () => {
+      invalidateSiteSettingsCache();
+    });
+  }
+}
+
+function cleanupLiveSubscription() {
+  if (listeners.size === 0 && unsubscribeLiveSettings) {
+    unsubscribeLiveSettings();
+    unsubscribeLiveSettings = null;
+  }
+}
 
 export function invalidateSiteSettingsCache() {
   cachedSettings = null;
@@ -52,12 +68,10 @@ export function useSiteSettings() {
   useEffect(() => {
     const listener = () => setTick((value) => value + 1);
     listeners.add(listener);
-    const unsubscribeLive = subscribeLiveUpdates(["settings"], () => {
-      invalidateSiteSettingsCache();
-    });
+    ensureLiveSubscription();
     return () => {
       listeners.delete(listener);
-      unsubscribeLive();
+      cleanupLiveSubscription();
     };
   }, []);
 

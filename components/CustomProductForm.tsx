@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { validateCasNumber } from '@/lib/validators';
+import { PAGE_CONTAINER_CLASS } from '@/lib/layout';
 
 import {
   CloudUpload,
@@ -266,7 +267,7 @@ export default function CustomProductForm() {
   return (
     <section className="w-full bg-background py-10 text-foreground">
 
-      <div className="mx-auto max-w-[1650px] px-3 sm:px-6 md:px-8 lg:px-10">
+      <div className={PAGE_CONTAINER_CLASS}>
 
         <div className="rounded-2xl border border-border bg-surface p-4 sm:p-6 shadow-2xl lg:p-10 theme-light:shadow-md">
 

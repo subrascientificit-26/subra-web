@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { ROUTES, buildEnquiryUrl } from '@/lib/routes';
+import { PAGE_CONTAINER_CLASS } from '@/lib/layout';
 import {
   Star,
   Heart,
@@ -207,7 +208,7 @@ export default function ProductDetailClient({
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <div className="max-w-[1600px] mx-auto px-3 sm:px-4 lg:px-7 py-4">
+      <div className={`${PAGE_CONTAINER_CLASS} py-4`}>
 
         {/* Breadcrumb */}
         <nav className="mb-5 flex flex-wrap items-center gap-2 text-xs text-primary">

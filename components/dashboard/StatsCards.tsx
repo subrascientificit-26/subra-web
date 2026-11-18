@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
 import {
   ShoppingCart,
   Users,
@@ -10,43 +9,11 @@ import {
 } from 'lucide-react';
 import LoadingState from '@/components/ui/LoadingState';
 import { ROUTES } from '@/lib/routes';
-import { useLiveUpdates } from '@/lib/hooks/useLiveUpdates';
-
-interface DashboardStats {
-  totalProducts: number;
-  totalCustomers: number;
-  totalEnquiries: number;
-  totalCustomRequirements: number;
-  enquiriesThisMonth: number;
-  enquiriesLastMonth: number;
-}
+import { useAdminDashboard } from '@/lib/hooks/useAdminDashboard';
 
 export default function StatsCards() {
-  const [stats, setStats] = useState<DashboardStats | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  const loadStats = (showLoader = false) => {
-    fetch('/api/admin/dashboard', { credentials: 'include', cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (data?.stats) setStats(data.stats);
-      })
-      .catch(() => {
-        if (showLoader) setStats(null);
-      })
-      .finally(() => {
-        if (showLoader) setLoading(false);
-      });
-  };
-
-  useEffect(() => {
-    loadStats(true);
-  }, []);
-
-  useLiveUpdates(
-    ['dashboard', 'products', 'users', 'enquiries', 'custom-requirements'],
-    () => loadStats(false)
-  );
+  const { data, loading } = useAdminDashboard();
+  const stats = data?.stats ?? null;
 
   if (loading) {
     return <LoadingState message="Loading dashboard stats..." />;

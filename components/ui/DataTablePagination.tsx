@@ -25,14 +25,14 @@ export default function DataTablePagination({
 
   return (
     <div
-      className="flex flex-wrap items-center justify-between gap-4 border-t border-border px-4 py-3 text-muted"
+      className="flex flex-col sm:flex-row flex-wrap items-center justify-between gap-2.5 sm:gap-4 border-t border-border px-3 sm:px-4 py-3 text-muted"
       style={{ backgroundColor: "var(--table-pagination-bg)" }}
     >
       <p className="text-xs font-medium">
         Showing {start} to {end} of {rowCount}
       </p>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2">
         <button
           type="button"
           onClick={() => onChangePage(currentPage - 1, rowCount)}

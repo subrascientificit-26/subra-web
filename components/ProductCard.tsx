@@ -145,12 +145,12 @@ export default function ProductCard({
             )}
           </div>
 
-          <div className="mt-auto flex items-center justify-between gap-1.5">
-            <div className="text-xs font-bold text-primary">
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-1.5 pt-1">
+            <div className="text-xs font-bold text-primary whitespace-nowrap">
               {price === null || Number.isNaN(price) ? "Price N/A" : `₹${price}`}
             </div>
 
-            <span className="rounded border border-primary bg-transparent px-1.5 py-0.5 text-[10px] font-semibold text-primary transition group-hover:bg-primary/10">
+            <span className="rounded border border-primary bg-transparent px-2 py-0.5 text-[10px] font-semibold text-primary whitespace-nowrap transition group-hover:bg-primary/10">
               View Details
             </span>
           </div>

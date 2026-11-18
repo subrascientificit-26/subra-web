@@ -285,7 +285,7 @@ export default function CategoryPage() {
           <ToastContainer toasts={toasts} onClose={removeToast} />
 
           <div className="grid grid-cols-1 xl:grid-cols-4 gap-6 items-start">
-            <div className={`xl:col-span-1 ${ADMIN_CARD_CLASS} xl:sticky xl:top-6 space-y-5`}>
+            <div className={`min-w-0 xl:col-span-1 ${ADMIN_CARD_CLASS} xl:sticky xl:top-6 space-y-5`}>
               <div className="space-y-4">
                 <div>
                   <label className={ADMIN_LABEL_CLASS}>

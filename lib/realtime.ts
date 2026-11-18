@@ -21,7 +21,10 @@ type RealtimeListener = (event: RealtimeEventPayload) => void;
 interface RealtimeBus {
   listeners: Set<RealtimeListener>;
   seq: number;
+  history: RealtimeEventPayload[];
 }
+
+const MAX_HISTORY = 50;
 
 const globalForRealtime = globalThis as unknown as {
   __subraRealtimeBus?: RealtimeBus;
@@ -32,9 +35,25 @@ function getRealtimeBus(): RealtimeBus {
     globalForRealtime.__subraRealtimeBus = {
       listeners: new Set<RealtimeListener>(),
       seq: 0,
+      history: [],
     };
   }
+  if (!Array.isArray(globalForRealtime.__subraRealtimeBus.history)) {
+    globalForRealtime.__subraRealtimeBus.history = [];
+  }
   return globalForRealtime.__subraRealtimeBus;
+}
+
+export function getCurrentRealtimeSeq(): number {
+  return getRealtimeBus().seq;
+}
+
+export function getRealtimeEventsSince(sinceSeq: number): RealtimeEventPayload[] {
+  const bus = getRealtimeBus();
+  if (!Number.isFinite(sinceSeq) || sinceSeq >= bus.seq) {
+    return [];
+  }
+  return bus.history.filter((event) => event.id > sinceSeq);
 }
 
 export function subscribeRealtime(listener: RealtimeListener): () => void {
@@ -63,6 +82,11 @@ export function emitRealtimeUpdate(
     timestamp: Date.now(),
   };
 
+  bus.history.push(payload);
+  if (bus.history.length > MAX_HISTORY) {
+    bus.history.splice(0, bus.history.length - MAX_HISTORY);
+  }
+
   for (const listener of bus.listeners) {
     try {
       listener(payload);
@@ -71,4 +95,3 @@ export function emitRealtimeUpdate(
     }
   }
 }
-

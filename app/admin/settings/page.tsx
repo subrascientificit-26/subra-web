@@ -904,7 +904,7 @@ export default function AdminSettingsPage() {
           {loading ? (
             <p className="text-sm text-muted">Loading settings...</p>
           ) : activeTab === "general" ? (
-            <form onSubmit={saveGeneral} className="space-y-6 max-w-4xl">
+            <form onSubmit={saveGeneral} className="space-y-6 w-full">
               <div>
                 <h2 className="text-lg font-semibold text-foreground">General</h2>
                 <p className="mt-1 text-sm text-muted">
@@ -1064,7 +1064,7 @@ export default function AdminSettingsPage() {
               <AdminFormActions submitLabel="Save General Settings" saving={saving} />
             </form>
           ) : activeTab === "profile" ? (
-            <form onSubmit={saveProfile} className="space-y-4 max-w-xl">
+            <form onSubmit={saveProfile} className="space-y-4 w-full max-w-3xl">
               <div>
                 <h2 className="text-lg font-semibold text-foreground">Profile</h2>
                 <p className="mt-1 text-sm text-muted">
@@ -1138,7 +1138,7 @@ export default function AdminSettingsPage() {
               <AdminFormActions submitLabel="Save Profile" saving={saving} />
             </form>
           ) : activeTab === "smtp" ? (
-            <form onSubmit={saveSmtp} className="space-y-5 max-w-4xl">
+            <form onSubmit={saveSmtp} className="space-y-5 w-full">
               <div>
                 <h2 className="text-lg font-semibold text-foreground">SMTP Email</h2>
                 <p className="mt-1 text-sm text-muted">
@@ -1303,7 +1303,7 @@ export default function AdminSettingsPage() {
               </div>
             </form>
           ) : activeTab === "widget" ? (
-            <form onSubmit={saveWidget} className="space-y-4 max-w-4xl">
+            <form onSubmit={saveWidget} className="space-y-4 w-full">
 
               <WidgetCardEditor
                 label="Hero feature cards"
@@ -1327,7 +1327,7 @@ export default function AdminSettingsPage() {
               <AdminFormActions submitLabel="Save Widget Settings" saving={saving} />
             </form>
           ) : activeTab === "social" ? (
-            <form onSubmit={saveSocial} className="space-y-4 max-w-4xl">
+            <form onSubmit={saveSocial} className="space-y-4 w-full">
               <div>
                 <h2 className="text-lg font-semibold text-foreground">Social Media</h2>
                 <p className="mt-1 text-sm text-muted">
@@ -1345,7 +1345,7 @@ export default function AdminSettingsPage() {
               <AdminFormActions submitLabel="Save Social Media Settings" saving={saving} />
             </form>
           ) : (
-            <form onSubmit={savePayment} className="space-y-4 max-w-4xl">
+            <form onSubmit={savePayment} className="space-y-4 w-full">
               <div>
                 <h2 className="text-lg font-semibold text-foreground">Razorpay</h2>
                 <p className="mt-1 text-sm text-muted">

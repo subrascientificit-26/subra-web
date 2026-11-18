@@ -69,7 +69,7 @@ export default function DataTable<T>({
   }
 
   return (
-    <div className={`${TABLE_THEME.wrapper} ${className}`}>
+    <div className={`${TABLE_THEME.wrapper} w-full max-w-full ${className}`}>
       <ReactDataTable
         columns={tableColumns}
         data={data}
@@ -112,7 +112,7 @@ export function TablePanel({
 }) {
   return (
     <div
-      className={`space-y-4 ${fullWidth ? "" : "xl:col-span-3"} ${
+      className={`min-w-0 w-full space-y-4 ${fullWidth ? "" : "xl:col-span-3"} ${
         fitViewport ? "xl:h-full xl:min-h-0 xl:flex xl:flex-col" : ""
       }`}
     >

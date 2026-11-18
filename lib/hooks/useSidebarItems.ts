@@ -49,6 +49,22 @@ type CacheEntry = {
 
 const sidebarCache = new Map<SidebarSectionName, CacheEntry>();
 const cacheListeners = new Set<() => void>();
+let unsubscribeLiveSidebar: (() => void) | null = null;
+
+function ensureLiveSidebarSubscription() {
+  if (!unsubscribeLiveSidebar && cacheListeners.size > 0) {
+    unsubscribeLiveSidebar = subscribeLiveUpdates(["sidebar"], () => {
+      invalidateSidebarCache();
+    });
+  }
+}
+
+function cleanupLiveSidebarSubscription() {
+  if (cacheListeners.size === 0 && unsubscribeLiveSidebar) {
+    unsubscribeLiveSidebar();
+    unsubscribeLiveSidebar = null;
+  }
+}
 
 export function invalidateSidebarCache(section?: SidebarSectionName) {
   if (section) {
@@ -111,14 +127,12 @@ export function useSidebarItems(
   useEffect(() => {
     const listener = () => setCacheTick((tick) => tick + 1);
     cacheListeners.add(listener);
-    const unsubscribeLive = subscribeLiveUpdates(["sidebar"], () => {
-      invalidateSidebarCache(section);
-    });
+    ensureLiveSidebarSubscription();
     return () => {
       cacheListeners.delete(listener);
-      unsubscribeLive();
+      cleanupLiveSidebarSubscription();
     };
-  }, [section]);
+  }, []);
 
   useEffect(() => {
     let active = true;

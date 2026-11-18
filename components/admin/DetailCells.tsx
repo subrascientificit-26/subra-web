@@ -1,4 +1,3 @@
-import { ImageIcon } from "lucide-react";
 import { useState } from "react";
 import { DEFAULT_PRODUCT_IMAGE } from "@/lib/products";
 import { resolveProductImageUrl } from "@/lib/productImageUrl";
@@ -29,19 +28,10 @@ export function ImageCell({
   const hasSource = Boolean(src?.trim());
   const failed = Boolean(hasSource && failedSrc === src);
 
-  if (!hasSource) {
-    return (
-      <div
-        className={`relative ${dimensions} overflow-hidden rounded-xl border border-border bg-surface flex items-center justify-center`}
-      >
-        <ImageIcon className="text-muted" size={14} />
-      </div>
-    );
-  }
-
-  const resolvedSrc = failed
-    ? DEFAULT_PRODUCT_IMAGE
-    : resolveProductImageUrl(src);
+  const resolvedSrc =
+    !hasSource || failed
+      ? DEFAULT_PRODUCT_IMAGE
+      : resolveProductImageUrl(src);
 
   return (
     <div
@@ -49,9 +39,13 @@ export function ImageCell({
     >
       <img
         src={resolvedSrc}
-        alt={alt}
+        alt={alt || "Default image"}
         className="h-full w-full object-cover"
-        onError={() => setFailedSrc(src ?? null)}
+        onError={() => {
+          if (hasSource) {
+            setFailedSrc(src ?? null);
+          }
+        }}
       />
     </div>
   );

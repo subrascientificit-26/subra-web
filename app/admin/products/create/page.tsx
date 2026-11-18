@@ -692,7 +692,7 @@ export default function ProductFormPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* ================= LEFT COLUMN ================= */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="min-w-0 lg:col-span-2 space-y-6">
             {/* Product Information */}
             <div className={cardClass}>
               <h2 className="text-sm font-bold uppercase text-foreground mb-5 border-b border-border pb-3">
@@ -993,7 +993,7 @@ export default function ProductFormPage() {
           </div>
 
           {/* ================= RIGHT COLUMN ================= */}
-          <div className="space-y-6 lg:sticky lg:top-24 self-start">
+          <div className="min-w-0 space-y-6 lg:sticky lg:top-24 self-start">
             {/* Purchase Information */}
             <div className={cardClass}>
               <h2 className="text-sm font-bold uppercase text-foreground mb-5 border-b border-border pb-3">
@@ -1170,20 +1170,17 @@ export default function ProductFormPage() {
                 {disabled ? (
                   <div>
                     <label className={labelClass}>Main Image</label>
-                    {singleImagePreview ? (
-                      <div className="h-48 overflow-hidden rounded-xl border border-border bg-surface">
-                        <img
-                          src={singleImagePreview}
-                          alt={name || "Product primary image"}
-                          onError={(e) => {
-                            e.currentTarget.src = DEFAULT_PRODUCT_IMAGE;
-                          }}
-                          className="h-full w-full object-contain p-2"
-                        />
-                      </div>
-                    ) : (
-                      <p className="text-xs italic text-muted">No main image uploaded.</p>
-                    )}
+                    <div className="h-48 overflow-hidden rounded-xl border border-border bg-surface">
+                      <img
+                        src={singleImagePreview || DEFAULT_PRODUCT_IMAGE}
+                        alt={name || "Product primary image"}
+                        onError={(e) => {
+                          e.currentTarget.onerror = null;
+                          e.currentTarget.src = DEFAULT_PRODUCT_IMAGE;
+                        }}
+                        className="h-full w-full object-contain p-2"
+                      />
+                    </div>
                   </div>
                 ) : (
                   <SimpleImageUpload

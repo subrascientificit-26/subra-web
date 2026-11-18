@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { useSiteSettings } from "@/lib/hooks/useSiteSettings";
 
 interface SiteBrandingProps {
@@ -21,13 +22,18 @@ export default function SiteBranding({
   showTagline = false,
 }: SiteBrandingProps) {
   const { settings } = useSiteSettings();
+  const [failedLogo, setFailedLogo] = useState<string | null>(null);
+  const logoVisible = Boolean(
+    showLogo && settings.siteLogo && failedLogo !== settings.siteLogo
+  );
 
   const content = (
     <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-      {showLogo && settings.siteLogo ? (
+      {logoVisible ? (
         <img
           src={settings.siteLogo}
           alt={settings.siteName}
+          onError={() => setFailedLogo(settings.siteLogo || null)}
           className={logoClassName}
         />
       ) : null}

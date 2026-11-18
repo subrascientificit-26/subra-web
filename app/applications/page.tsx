@@ -12,6 +12,7 @@ import {
   Pagination,
 } from '@/components/ui';
 import { ROUTES } from '@/lib/routes';
+import { PAGE_CONTAINER_CLASS } from '@/lib/layout';
 import { useLiveUpdates } from '@/lib/hooks/useLiveUpdates';
 
 import {
@@ -98,8 +99,8 @@ function ApplicationsContent() {
       <Navbar />
 
       <div className="flex-grow">
-        <div className="max-w-[1650px] mx-auto px-3 sm:px-5 lg:px-6 py-4">
-          <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-6">
+        <div className={`${PAGE_CONTAINER_CLASS} py-4`}>
+          <div className="grid grid-cols-1 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(0,1fr)] gap-6">
             <div className="lg:hidden">
               <button
                 type="button"

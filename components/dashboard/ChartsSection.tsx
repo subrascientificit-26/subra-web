@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useSyncExternalStore } from 'react';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -16,7 +16,7 @@ import {
 import { Line, Doughnut } from 'react-chartjs-2';
 import LoadingState from '@/components/ui/LoadingState';
 import { getThemeAppearanceSnapshot, subscribeToTheme } from '@/lib/theme';
-import { useLiveUpdates } from '@/lib/hooks/useLiveUpdates';
+import { useAdminDashboard } from '@/lib/hooks/useAdminDashboard';
 
 ChartJS.register(
   CategoryScale,
@@ -28,15 +28,6 @@ ChartJS.register(
   Legend,
   Filler
 );
-
-interface DashboardData {
-  enquiryTrend: Array<{ label: string; count: number }>;
-  productStatus: {
-    inStock: number;
-    outOfStock: number;
-    lowStock: number;
-  };
-}
 
 function withAlpha(color: string, alpha: number, fallback: string) {
   const hex = color.trim();
@@ -50,8 +41,7 @@ function withAlpha(color: string, alpha: number, fallback: string) {
 }
 
 export default function ChartsSection() {
-  const [data, setData] = useState<DashboardData | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { data, loading } = useAdminDashboard();
   const appearance = useSyncExternalStore(
     subscribeToTheme,
     getThemeAppearanceSnapshot,
@@ -60,34 +50,6 @@ export default function ChartsSection() {
   const [mode, primaryRaw] = appearance.split('|');
   const isLight = mode === 'light';
   const primaryColor = primaryRaw || '#0b5ed7';
-
-  const loadCharts = (showLoader = false) => {
-    fetch('/api/admin/dashboard', { credentials: 'include', cache: 'no-store' })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((payload) => {
-        if (!payload) return;
-        setData({
-          enquiryTrend: payload.enquiryTrend ?? [],
-          productStatus: payload.productStatus ?? {
-            inStock: 0,
-            outOfStock: 0,
-            lowStock: 0,
-          },
-        });
-      })
-      .catch(() => {
-        if (showLoader) setData(null);
-      })
-      .finally(() => {
-        if (showLoader) setLoading(false);
-      });
-  };
-
-  useEffect(() => {
-    loadCharts(true);
-  }, []);
-
-  useLiveUpdates(['dashboard', 'products', 'enquiries'], () => loadCharts(false));
 
   if (loading) {
     return <LoadingState message="Loading charts..." />;
@@ -201,13 +163,13 @@ export default function ChartsSection() {
 
   return (
     <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 mt-4">
-      <div className="xl:col-span-2 bg-surface border border-border rounded-xl p-4">
+      <div className="min-w-0 xl:col-span-2 bg-surface border border-border rounded-xl p-4">
         <h2 className="mb-1 font-semibold text-foreground">Enquiry Overview</h2>
         <p className="mb-4 text-xs text-muted">
           Monthly enquiry submissions from customers
         </p>
 
-        <div className="h-[300px]">
+        <div className="h-[240px] sm:h-[280px] lg:h-[300px]">
           {enquiryTrend.length > 0 ? (
             <Line data={lineChartData} options={lineOptions} />
           ) : (
@@ -218,13 +180,13 @@ export default function ChartsSection() {
         </div>
       </div>
 
-      <div className="bg-surface border border-border rounded-xl p-4">
+      <div className="min-w-0 bg-surface border border-border rounded-xl p-4">
         <h2 className="mb-1 font-semibold text-foreground">Product Status</h2>
         <p className="mb-4 text-xs text-muted">
           Current stock distribution across products
         </p>
 
-        <div className="h-[300px]">
+        <div className="h-[240px] sm:h-[280px] lg:h-[300px]">
           {productStatus.inStock + productStatus.outOfStock + productStatus.lowStock > 0 ? (
             <Doughnut data={pieChartData} options={doughnutOptions} />
           ) : (

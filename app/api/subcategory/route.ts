@@ -8,6 +8,7 @@ import {
   findDuplicateSubCategory,
 } from "@/lib/duplicateNames";
 import { DELETE_MESSAGES } from "@/lib/messages";
+import { DEFAULT_PRODUCT_IMAGE } from "@/lib/products";
 import { emitRealtimeUpdate } from "@/lib/realtime";
 
 export const dynamic = "force-dynamic";
@@ -24,7 +25,12 @@ export async function GET() {
     orderBy: { id: "desc" },
   });
 
-  return Response.json(data);
+  return Response.json(
+    data.map((sub) => ({
+      ...sub,
+      image: sub.image || DEFAULT_PRODUCT_IMAGE,
+    }))
+  );
 }
 
 // CREATE
@@ -76,7 +82,7 @@ export async function POST(req: Request) {
     data: {
       name,
       description,
-      image: imagePath,
+      image: imagePath || DEFAULT_PRODUCT_IMAGE,
       categoryId
     }
   });

@@ -5,6 +5,7 @@ import GetInTouch from "@/components/GetInTouch";
 import Link from "next/link";
 import { Home } from "lucide-react";
 import { ROUTES } from "@/lib/routes";
+import { PAGE_CONTAINER_CLASS } from "@/lib/layout";
 
 export const metadata = {
   title: "Enquiry - Patient Catalogue",
@@ -22,8 +23,8 @@ export default function EnquiryPage() {
         <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.02)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.02)_1px,transparent_1px)] bg-[size:40px_40px] theme-light:opacity-30" />
       </div>
 
-      <main className="flex-grow px-3 sm:px-4 lg:px-10 py-6 sm:py-8">
-        <div className="max-w-[1650px] mx-auto w-full">
+      <main className="flex-grow py-6 sm:py-8">
+        <div className={PAGE_CONTAINER_CLASS}>
           <div className="flex items-center gap-2 text-sm mb-6 text-muted">
             <Link
               href={ROUTES.home}

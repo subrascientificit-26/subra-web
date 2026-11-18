@@ -62,10 +62,9 @@ export default function ApplicationSidebar({
     loadSidebarSubCategories();
   }, [loadSidebarSubCategories]);
 
-  useLiveUpdates(["categories", "subcategories"], () => {
-    loadSidebarCategories();
-    loadSidebarSubCategories();
-  });
+  useLiveUpdates(["categories"], loadSidebarCategories);
+
+  useLiveUpdates(["subcategories"], loadSidebarSubCategories);
 
   useEffect(() => {
     fetch("/api/auth/me", { credentials: "include" })

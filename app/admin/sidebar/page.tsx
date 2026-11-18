@@ -249,13 +249,11 @@ export default function AdminSidebarPage() {
     <AdminListLayout>
       <ToastContainer toasts={toasts} onClose={removeToast} />
 
-      <div className="xl:h-[calc(100vh-160px)] min-h-0 flex flex-col">
-        <AdminCrudLayout
-          title="Sidebar Management"
-          // description="Create navigation links stored in the database and shown on the website."
-          compact
-          fitViewport
-          form={
+      <AdminCrudLayout
+        title="Sidebar Management"
+        // description="Create navigation links stored in the database and shown on the website."
+        compact
+        form={
             <AdminFormPanel
               compact
               title={form.id ? "Edit Sidebar Item" : "Create Sidebar Item"}
@@ -327,7 +325,7 @@ export default function AdminSidebarPage() {
           </AdminFormPanel>
         }
       >
-        <AdminTablePanel fitViewport>
+        <AdminTablePanel>
           <div className="mb-4 flex flex-wrap items-center gap-3">
             <select
               value={sectionFilter}
@@ -363,7 +361,6 @@ export default function AdminSidebarPage() {
           />
         </AdminTablePanel>
       </AdminCrudLayout>
-      </div>
 
       <ConfirmDialog
         open={confirmDeleteId !== null}

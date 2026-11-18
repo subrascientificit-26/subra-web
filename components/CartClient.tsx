@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Minus, Plus, Trash2, ShoppingCart, ArrowLeft } from "lucide-react";
 import { ROUTES, buildEnquiryUrl } from "@/lib/routes";
 import { useCart } from "@/components/CartProvider";
+import { DEFAULT_PRODUCT_IMAGE } from "@/lib/products";
 import { resolveProductImageUrl } from "@/lib/productImageUrl";
 
 function formatPrice(price: number) {
@@ -70,6 +71,10 @@ export default function CartClient() {
               <img
                 src={resolveProductImageUrl(item.image)}
                 alt={item.name}
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = DEFAULT_PRODUCT_IMAGE;
+                }}
                 className="h-full w-full object-contain p-1.5"
               />
             </Link>

@@ -26,6 +26,7 @@ export default function Header({
     name: '',
     profile: '',
   });
+  const [failedProfile, setFailedProfile] = useState<string | null>(null);
 
   const fetchUser = async () => {
     try {
@@ -150,10 +151,11 @@ export default function Header({
             className="flex items-center gap-2 sm:gap-3 rounded-lg px-1 sm:px-2 py-1 transition hover:bg-surface-elevated"
             title="Profile settings"
           >
-            {user.profile ? (
+            {user.profile && failedProfile !== user.profile ? (
               <img
                 src={user.profile}
                 alt="Profile"
+                onError={() => setFailedProfile(user.profile)}
                 className="
                 w-[34px] h-[34px]
                 rounded-full

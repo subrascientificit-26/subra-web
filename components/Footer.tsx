@@ -20,7 +20,7 @@ export default function Footer() {
   return (
     <footer className="border-t border-border bg-surface text-muted py-0">
       <div className={PAGE_CONTAINER_CLASS}>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-6 py-3 border-b border-border">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6 py-5 border-b border-border">
           <div>
             <SiteBranding
               href={ROUTES.home}

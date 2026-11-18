@@ -1,10 +1,20 @@
-import { subscribeRealtime, type RealtimeEventPayload } from "@/lib/realtime";
+import {
+  getCurrentRealtimeSeq,
+  getRealtimeEventsSince,
+  subscribeRealtime,
+  type RealtimeEventPayload,
+  type RealtimeTopic,
+} from "@/lib/realtime";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 export async function GET(req: Request) {
   const encoder = new TextEncoder();
+  const { searchParams } = new URL(req.url);
+  const sinceRaw = searchParams.get("since");
+  const sinceSeq = sinceRaw !== null ? Number.parseInt(sinceRaw, 10) : Number.NaN;
+
   let cleanup: (() => void) | null = null;
 
   const stream = new ReadableStream<Uint8Array>({
@@ -22,16 +32,35 @@ export async function GET(req: Request) {
       };
 
       const onEvent = (payload: RealtimeEventPayload) => {
-        sendChunk(`event: update\ndata: ${JSON.stringify(payload)}\n\n`);
+        sendChunk(
+          `id: ${payload.id}\nevent: update\ndata: ${JSON.stringify(payload)}\n\n`
+        );
       };
 
       const unsubscribe = subscribeRealtime(onEvent);
 
-      sendChunk(`: connected\n\n`);
+      const currentSeq = getCurrentRealtimeSeq();
+      sendChunk(`event: ready\ndata: ${JSON.stringify({ seq: currentSeq })}\n\n`);
+
+      if (Number.isInteger(sinceSeq) && sinceSeq >= 0 && sinceSeq < currentSeq) {
+        const missed = getRealtimeEventsSince(sinceSeq);
+        if (missed.length > 0) {
+          const mergedTopics = Array.from(
+            new Set<RealtimeTopic>(missed.flatMap((event) => event.topics))
+          );
+          const replayPayload: RealtimeEventPayload = {
+            id: currentSeq,
+            topics: mergedTopics,
+            action: "replay",
+            timestamp: Date.now(),
+          };
+          onEvent(replayPayload);
+        }
+      }
 
       const heartbeat = setInterval(() => {
-        sendChunk(`: ping ${Date.now()}\n\n`);
-      }, 25000);
+        sendChunk(`: ping\n\n`);
+      }, 30000);
 
       cleanup = () => {
         if (closed) return;
@@ -63,4 +92,3 @@ export async function GET(req: Request) {
     },
   });
 }
-

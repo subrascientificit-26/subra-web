@@ -140,7 +140,13 @@ export default function AdminEnquiryPage() {
         center: true,
         cell: (row) => {
           if (!row.fileUrl) {
-            return <span className="text-xs text-muted">—</span>;
+            return (
+              <ImageCell
+                src={null}
+                alt={row.subject || row.fullName}
+                size="sm"
+              />
+            );
           }
 
           if (isEnquiryImageUrl(row.fileUrl)) {

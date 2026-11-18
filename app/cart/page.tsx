@@ -4,6 +4,7 @@ import CartClient from "@/components/CartClient";
 import Link from "next/link";
 import { Home } from "lucide-react";
 import { ROUTES } from "@/lib/routes";
+import { PAGE_CONTAINER_CLASS } from "@/lib/layout";
 
 export const metadata = {
   title: "Cart - Patient Catalogue",
@@ -15,8 +16,8 @@ export default function CartPage() {
     <div className="min-h-screen flex flex-col bg-background text-foreground">
       <Navbar />
 
-      <main className="flex-grow px-3 sm:px-4 lg:px-10 py-6 sm:py-8">
-        <div className="max-w-[1650px] mx-auto w-full">
+      <main className="flex-grow py-6 sm:py-8">
+        <div className={PAGE_CONTAINER_CLASS}>
           <div className="flex items-center gap-2 text-sm mb-6 text-muted">
             <Link
               href={ROUTES.home}

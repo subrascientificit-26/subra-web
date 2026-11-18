@@ -18,6 +18,7 @@ import {
 } from '@/components/ui';
 import type { CategoryGroup } from '@/components/ui/CategorySidebar';
 import { ROUTES } from '@/lib/routes';
+import { PAGE_CONTAINER_CLASS } from '@/lib/layout';
 import { useLiveUpdates } from '@/lib/hooks/useLiveUpdates';
 import {
   filterProducts,
@@ -89,10 +90,11 @@ function SearchPageContent() {
     loadSubCategories();
   }, []);
 
-  useLiveUpdates(['products', 'categories', 'subcategories'], () => {
+  useLiveUpdates(['products'], () => {
     loadProducts(false);
-    loadSubCategories();
   });
+
+  useLiveUpdates(['subcategories'], loadSubCategories);
 
   const categoryGroups = useMemo<CategoryGroup[]>(() => {
     const groups = new Map<string, Set<string>>();
@@ -157,7 +159,7 @@ function SearchPageContent() {
       <Navbar />
 
       <div className="flex-grow">
-        <div className="mx-auto max-w-[1650px] px-3 py-4 sm:px-5 lg:px-6">
+        <div className={`${PAGE_CONTAINER_CLASS} py-4`}>
           <PageHero
             title={query.trim() ? `Search: "${query.trim()}"` : 'Search Products'}
             description={`Showing results for ${displayQuery}. Refine with category filters or sort options.`}
@@ -167,7 +169,7 @@ function SearchPageContent() {
             ]}
           />
 
-          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[280px_1fr]">
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(0,1fr)]">
             <div className="lg:hidden">
               <button
                 type="button"

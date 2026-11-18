@@ -14,6 +14,7 @@ import {
 import { parseProductDocumentsFromFormData } from '@/lib/productDocuments';
 import { parsePackSizeFromFormData } from '@/lib/productPackSizes';
 import { validateCasNumber } from '@/lib/validators';
+import { DEFAULT_PRODUCT_IMAGE } from '@/lib/products';
 import { emitRealtimeUpdate } from '@/lib/realtime';
 
 const documentTypes = ['COA', 'SDS', 'OTHER'] as const;
@@ -314,6 +315,21 @@ export async function POST(req: Request) {
       await saveGalleryProductImages(product.id, galleryImageFiles);
     }
 
+    const hasAnyUploadedImage =
+      imagePaths.length > 0 ||
+      (primaryImageFile instanceof File && primaryImageFile.size > 0) ||
+      galleryImageFiles.some((file) => file instanceof File && file.size > 0);
+
+    if (!hasAnyUploadedImage) {
+      await prisma.productImage.create({
+        data: {
+          imageUrl: DEFAULT_PRODUCT_IMAGE,
+          isPrimary: true,
+          productId: product.id,
+        },
+      });
+    }
+
     const savedProduct = await prisma.product.findUnique({
       where: { id: product.id },
       include: {
@@ -325,7 +341,7 @@ export async function POST(req: Request) {
       },
     });
 
-    emitRealtimeUpdate(['products', 'categories', 'subcategories', 'dashboard'], 'product-created');
+    emitRealtimeUpdate(['products', 'dashboard'], 'product-created');
 
     return NextResponse.json(savedProduct ?? product);
   } catch (error: any) {
@@ -542,7 +558,7 @@ export async function PUT(req: Request) {
       });
     }
 
-    emitRealtimeUpdate(['products', 'categories', 'subcategories', 'dashboard'], 'product-updated');
+    emitRealtimeUpdate(['products', 'dashboard'], 'product-updated');
 
     return NextResponse.json(product);
   } catch (error: any) {
@@ -613,7 +629,7 @@ export async function DELETE(req: Request) {
       },
     });
 
-    emitRealtimeUpdate(['products', 'categories', 'subcategories', 'dashboard'], 'product-deleted');
+    emitRealtimeUpdate(['products', 'dashboard'], 'product-deleted');
 
     return NextResponse.json({ message: 'Product deleted successfully' });
   } catch (error: any) {

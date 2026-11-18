@@ -29,6 +29,7 @@ import { useLiveUpdates } from '@/lib/hooks/useLiveUpdates';
 import { useCart, type CartItem } from '@/components/CartProvider';
 import { useEnquirySelection } from '@/components/EnquirySelectionProvider';
 import { resolveProductImageUrl } from '@/lib/productImageUrl';
+import { DEFAULT_PRODUCT_IMAGE } from '@/lib/products';
 import {
   ENQUIRY_ALLOWED_FILE_ACCEPT,
   formatEnquiryFileSize,
@@ -508,6 +509,10 @@ function EnquiryFormContent() {
                 <img
                   src={resolveProductImageUrl(singleProduct.image)}
                   alt={singleProduct.name}
+                  onError={(e) => {
+                    e.currentTarget.onerror = null;
+                    e.currentTarget.src = DEFAULT_PRODUCT_IMAGE;
+                  }}
                   className="h-full w-full object-contain p-1.5"
                 />
               </div>
@@ -566,6 +571,10 @@ function EnquiryFormContent() {
                     <img
                       src={resolveProductImageUrl(item.image)}
                       alt={item.name}
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = DEFAULT_PRODUCT_IMAGE;
+                      }}
                       className="h-full w-full object-contain p-1.5"
                     />
                   </Link>
@@ -654,6 +663,10 @@ function EnquiryFormContent() {
                     <img
                       src={resolveProductImageUrl(item.image)}
                       alt={item.name}
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = DEFAULT_PRODUCT_IMAGE;
+                      }}
                       className="h-full w-full object-contain p-1.5"
                     />
                   </Link>

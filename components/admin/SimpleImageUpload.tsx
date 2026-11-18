@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { ImagePlus, X } from "lucide-react";
+import { DEFAULT_PRODUCT_IMAGE } from "@/lib/products";
 
 interface SimpleImageUploadProps {
   label?: string;
@@ -84,21 +85,16 @@ export default function SimpleImageUpload({
       >
         {previewUrl ? (
           <>
-            {!imgError ? (
-              <img
-                src={previewUrl}
-                alt="Upload preview"
-                onError={() => setErrorUrl(previewUrl || null)}
-                className="h-full w-full object-contain p-2"
-              />
-            ) : (
-              <div className="flex flex-col items-center gap-1.5 px-4 text-center">
-                <ImagePlus size={18} className="text-muted" />
-                <span className="text-[11px] text-muted">
-                  Unable to load image preview. Click or drop a new image.
-                </span>
-              </div>
-            )}
+            <img
+              src={imgError ? DEFAULT_PRODUCT_IMAGE : previewUrl}
+              alt="Upload preview"
+              onError={() => {
+                if (!imgError) {
+                  setErrorUrl(previewUrl || null);
+                }
+              }}
+              className="h-full w-full object-contain p-2"
+            />
             {onRemove && !disabled ? (
               <button
                 type="button"
@@ -110,6 +106,12 @@ export default function SimpleImageUpload({
               </button>
             ) : null}
           </>
+        ) : disabled ? (
+          <img
+            src={DEFAULT_PRODUCT_IMAGE}
+            alt="Default image"
+            className="h-full w-full object-contain p-2"
+          />
         ) : (
           <div className="flex flex-col items-center gap-1.5 px-4 text-center">
             <ImagePlus size={18} className="text-muted" />

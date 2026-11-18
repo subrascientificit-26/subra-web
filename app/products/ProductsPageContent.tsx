@@ -20,6 +20,7 @@ import {
 } from '@/components/ui';
 import type { CategoryGroup } from '@/components/ui/CategorySidebar';
 import { ROUTES } from '@/lib/routes';
+import { PAGE_CONTAINER_CLASS } from '@/lib/layout';
 import { useLiveUpdates } from '@/lib/hooks/useLiveUpdates';
 import {
   filterProducts,
@@ -156,11 +157,13 @@ export default function ProductsPageContent() {
     loadSubCategories();
   }, []);
 
-  useLiveUpdates(['products', 'categories', 'subcategories'], () => {
+  useLiveUpdates(['products'], () => {
     void loadProducts(false);
-    loadCategories();
-    loadSubCategories();
   });
+
+  useLiveUpdates(['categories'], loadCategories);
+
+  useLiveUpdates(['subcategories'], loadSubCategories);
 
   useEffect(() => {
     if (categoryParam && categoryMap[categoryParam]) {
@@ -237,8 +240,8 @@ export default function ProductsPageContent() {
       <Navbar />
 
       <div className="flex-grow">
-        <div className="mx-auto max-w-[1650px] px-3 py-4 sm:px-5 lg:px-6">
-          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[280px_1fr]">
+        <div className={`${PAGE_CONTAINER_CLASS} py-4`}>
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(0,1fr)]">
             <div className="lg:hidden">
               <button
                 type="button"

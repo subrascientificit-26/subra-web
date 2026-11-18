@@ -12,6 +12,7 @@ import {
   LayoutGrid,
 } from "lucide-react";
 import { useSidebarItems } from "@/lib/hooks/useSidebarItems";
+import { PAGE_CONTAINER_CLASS } from "@/lib/layout";
 
 const ICONS = [
   FlaskConical,
@@ -41,7 +42,7 @@ export default function ProductCategories() {
 
   return (
     <section className="bg-background text-foreground py-8">
-      <div className="max-w-[98%] mx-auto px-2 sm:px-3">
+      <div className={PAGE_CONTAINER_CLASS}>
         <div className="flex items-center justify-center gap-2.5 sm:gap-4 mb-8">
           <div className="w-8 sm:w-24 h-[2px] bg-primary shrink-0" />
           <h2 className="text-lg sm:text-2xl font-bold tracking-wide text-center sm:whitespace-nowrap">
@@ -50,7 +51,7 @@ export default function ProductCategories() {
           <div className="w-8 sm:w-24 h-[2px] bg-primary shrink-0" />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4 sm:gap-5">
           {categories.map((category, index) => {
             const Icon = ICONS[index % ICONS.length];
             const description = DESCRIPTIONS[index % DESCRIPTIONS.length];

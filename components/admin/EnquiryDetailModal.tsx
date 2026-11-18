@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { ROUTES } from "@/lib/routes";
 import { getEnquiryAttachmentName, isEnquiryImageUrl } from "@/lib/enquiry";
+import { DEFAULT_PRODUCT_IMAGE } from "@/lib/products";
 import { resolveProductImageUrl } from "@/lib/productImageUrl";
 
 export type EnquiryDetail = {
@@ -81,9 +82,9 @@ export default function EnquiryDetailModal({
     ? resolveProductImageUrl(enquiry.fileUrl)
     : "";
   const isImageAttachment =
-    Boolean(attachmentUrl) &&
-    isEnquiryImageUrl(enquiry.fileUrl) &&
-    failedImageUrl !== enquiry.fileUrl;
+    Boolean(attachmentUrl) && isEnquiryImageUrl(enquiry.fileUrl);
+  const imageDisplaySrc =
+    failedImageUrl === enquiry.fileUrl ? DEFAULT_PRODUCT_IMAGE : attachmentUrl;
   const attachmentLabel = getEnquiryAttachmentName(enquiry.fileUrl);
 
   const createdDisplay = (() => {
@@ -198,7 +199,7 @@ export default function EnquiryDetailModal({
                     className="block"
                   >
                     <img
-                      src={attachmentUrl}
+                      src={imageDisplaySrc}
                       alt={attachmentLabel || enquiry.subject || "Enquiry attachment"}
                       onError={() => setFailedImageUrl(enquiry.fileUrl)}
                       className="mx-auto max-h-80 w-auto max-w-full rounded-lg object-contain"

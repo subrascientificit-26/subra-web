@@ -364,7 +364,7 @@ export async function PUT(
       },
     });
 
-    emitRealtimeUpdate(["products", "categories", "subcategories", "dashboard"], "product-updated");
+    emitRealtimeUpdate(["products", "dashboard"], "product-updated");
 
     return NextResponse.json(updated);
   } catch (error) {
@@ -387,7 +387,7 @@ export async function DELETE(
       where: { id: Number(id) },
     });
 
-    emitRealtimeUpdate(["products", "categories", "subcategories", "dashboard"], "product-deleted");
+    emitRealtimeUpdate(["products", "dashboard"], "product-deleted");
 
     return NextResponse.json({ message: "Deleted successfully" });
   } catch (error) {

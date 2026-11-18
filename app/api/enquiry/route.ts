@@ -195,13 +195,13 @@ async function autoCreateAccountForEnquiry(details: {
   email: string;
   fullName?: string;
   baseUrl?: string;
-}) {
+}): Promise<boolean> {
   const email = details.email?.trim().toLowerCase();
-  if (!email) return;
+  if (!email) return false;
 
   try {
     const existingUser = await prisma.user.findUnique({ where: { email } });
-    if (existingUser) return;
+    if (existingUser) return false;
 
     const password = generateRandomPassword();
     const hashedPassword = await bcrypt.hash(password, 10);
@@ -222,8 +222,10 @@ async function autoCreateAccountForEnquiry(details: {
       password,
       baseUrl: details.baseUrl,
     });
+    return true;
   } catch (error) {
     console.error('Failed to auto-create account for enquiry:', error);
+    return false;
   }
 }
 
@@ -394,8 +396,9 @@ export async function POST(req: Request) {
     const currentUser = await getAuthUser(req);
     const trimmedEmail = email.trim();
     const baseUrl = resolveAppBaseUrl(req);
+    let createdNewAccount = false;
     if (!currentUser && trimmedEmail) {
-      await autoCreateAccountForEnquiry({
+      createdNewAccount = await autoCreateAccountForEnquiry({
         email: trimmedEmail,
         fullName: fullName.trim() || undefined,
         baseUrl,
@@ -525,7 +528,12 @@ export async function POST(req: Request) {
       console.error('Failed to send enquiry notification emails:', mailError);
     }
 
-    emitRealtimeUpdate(['enquiries', 'users', 'dashboard'], 'enquiry-created');
+    emitRealtimeUpdate(
+      createdNewAccount
+        ? ['enquiries', 'users', 'dashboard']
+        : ['enquiries', 'dashboard'],
+      'enquiry-created'
+    );
 
     return NextResponse.json({
       success: true,
