@@ -7,6 +7,8 @@ export const ROUTES = {
   applications: "/applications",
   products: "/products",
   productDetail: (id: string | number) => `/products/${id}`,
+  externalProducts: "/external-products",
+  externalProductDetail: (id: string | number) => `/external-products/${id}`,
   productsByCategory: (categoryId: string | number) =>
     `/products?category=${categoryId}`,
   customProducts: "/custom-products",
@@ -32,6 +34,7 @@ export const ROUTES = {
     productCreate: "/admin/products/create",
     productView: (id: string | number) => `/admin/products/view/${id}`,
     productEdit: (id: string | number) => `/admin/products/edit/${id}`,
+    externalProducts: "/admin/external-products",
     categories: "/admin/categories",
     categoryEdit: (id: string | number) => `/admin/categories/edit/${id}`,
     subcategories: "/admin/subcategories",

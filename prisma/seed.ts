@@ -143,6 +143,11 @@ async function seedAdminSidebarItems() {
           href: ROUTES.admin.productCreate,
           sortOrder: 1,
         },
+        {
+          label: "External Products",
+          href: ROUTES.admin.externalProducts,
+          sortOrder: 2,
+        },
       ],
     },
     { label: "Categories", href: ROUTES.admin.categories, sortOrder: 2 },

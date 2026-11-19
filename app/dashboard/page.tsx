@@ -9,14 +9,13 @@ import {
   FaBox,
   FaShoppingCart,
   FaEnvelope,
-  FaClock,
   FaMailBulk,
 } from "react-icons/fa";
 import { ToastContainer } from "@/components/Toast";
 import { useToast } from "@/lib/useToast";
 import { ROUTES } from "@/lib/routes";
 import { PAGE_CONTAINER_CLASS } from "@/lib/layout";
-import { getDisplayName, getUserInitials } from "@/lib/user";
+import { getDisplayName, getUserInitials, type ProfileUser } from "@/lib/user";
 import { isEnquiryImageUrl } from "@/lib/enquiry";
 import { DEFAULT_PRODUCT_IMAGE } from "@/lib/products";
 import { resolveProductImageUrl } from "@/lib/productImageUrl";
@@ -46,7 +45,7 @@ interface RecentEnquiry {
 export default function UserDashboard() {
   const router = useRouter();
   const { toasts, removeToast, showError } = useToast();
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<ProfileUser | null>(null);
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [recentEnquiries, setRecentEnquiries] = useState<RecentEnquiry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -218,6 +217,28 @@ export default function UserDashboard() {
               <p className="text-foreground font-medium capitalize">{user?.role}</p>
             </div>
           </div>
+        </div>
+
+        <div className="mb-8 rounded-lg border border-border bg-surface p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <FaBox className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <h3 className="text-base sm:text-lg font-bold text-foreground">
+                External Products Catalog
+              </h3>
+              <p className="text-xs sm:text-sm text-muted">
+                Browse exclusive external products with pack details, HSN, GST, and request enquiries directly.
+              </p>
+            </div>
+          </div>
+          <Link
+            href={ROUTES.externalProducts}
+            className="inline-flex shrink-0 items-center justify-center rounded-lg bg-primary hover:bg-primary-hover text-white px-4 py-2.5 text-sm font-semibold transition"
+          >
+            View External Products
+          </Link>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">

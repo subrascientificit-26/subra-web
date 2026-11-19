@@ -88,8 +88,9 @@ function buildCartEnquiryMessage(
             item.price * item.quantity
           )})`
         : 'POV';
+    const codeText = item.productCode ? ` [${item.productCode}]` : '';
     const casText = item.casNo ? `, CAS No.: ${item.casNo}` : '';
-    return `${index + 1}. ${item.name} — Pack Size: ${item.packSize}, Qty: ${item.quantity}${casText} — ${priceText}`;
+    return `${index + 1}. ${item.name}${codeText} — Pack Size: ${item.packSize}, Qty: ${item.quantity}${casText} — ${priceText}`;
   });
 
   return [
@@ -559,13 +560,19 @@ function EnquiryFormContent() {
             </div>
 
             <div className="space-y-3">
-              {selectedEnquiryItems.map((item) => (
+              {selectedEnquiryItems.map((item) => {
+                const itemHref =
+                  item.href ||
+                  (item.source === 'external'
+                    ? ROUTES.externalProductDetail(item.id)
+                    : ROUTES.productDetail(item.id));
+                return (
                 <div
-                  key={`${item.id}-${item.packSize}`}
+                  key={`${item.source ?? 'product'}-${item.id}-${item.packSize}`}
                   className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface p-3"
                 >
                   <Link
-                    href={ROUTES.productDetail(item.id)}
+                    href={itemHref}
                     className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-lg border border-border bg-surface-elevated"
                   >
                     <img
@@ -581,12 +588,13 @@ function EnquiryFormContent() {
 
                   <div className="min-w-[8rem] flex-1">
                     <Link
-                      href={ROUTES.productDetail(item.id)}
+                      href={itemHref}
                       className="line-clamp-1 text-sm font-semibold text-foreground hover:text-primary"
                     >
                       {item.name}
                     </Link>
                     <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted">
+                      {item.productCode ? <span>Code: {item.productCode}</span> : null}
                       <span>Pack Size: {item.packSize}</span>
                       {item.casNo ? <span>CAS No.: {item.casNo}</span> : null}
                       {item.price > 0 ? <span>{formatPrice(item.price)} each</span> : null}
@@ -597,7 +605,14 @@ function EnquiryFormContent() {
                     <div className="flex items-center rounded-lg border border-border">
                       <button
                         type="button"
-                        onClick={() => updateSelectedEnquiryQuantity(item.id, item.packSize, item.quantity - 1)}
+                        onClick={() =>
+                          updateSelectedEnquiryQuantity(
+                            item.id,
+                            item.packSize,
+                            item.quantity - 1,
+                            item.source
+                          )
+                        }
                         className="flex h-8 w-8 items-center justify-center text-muted transition hover:text-foreground"
                         aria-label="Decrease quantity"
                       >
@@ -606,7 +621,14 @@ function EnquiryFormContent() {
                       <span className="w-9 text-center text-sm font-medium text-foreground">{item.quantity}</span>
                       <button
                         type="button"
-                        onClick={() => updateSelectedEnquiryQuantity(item.id, item.packSize, item.quantity + 1)}
+                        onClick={() =>
+                          updateSelectedEnquiryQuantity(
+                            item.id,
+                            item.packSize,
+                            item.quantity + 1,
+                            item.source
+                          )
+                        }
                         className="flex h-8 w-8 items-center justify-center text-muted transition hover:text-foreground"
                         aria-label="Increase quantity"
                       >
@@ -620,7 +642,9 @@ function EnquiryFormContent() {
                     ) : null}
                     <button
                       type="button"
-                      onClick={() => removeSelectedEnquiryItem(item.id, item.packSize)}
+                      onClick={() =>
+                        removeSelectedEnquiryItem(item.id, item.packSize, item.source)
+                      }
                       className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-border text-muted transition hover:border-rose-500 hover:text-rose-500"
                       aria-label="Remove item"
                     >
@@ -628,7 +652,8 @@ function EnquiryFormContent() {
                     </button>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
 
             <div className="mt-3 flex items-center justify-between border-t border-border pt-3 text-sm">
@@ -651,13 +676,19 @@ function EnquiryFormContent() {
             </div>
 
             <div className="space-y-3">
-              {items.map((item) => (
+              {items.map((item) => {
+                const itemHref =
+                  item.href ||
+                  (item.source === 'external'
+                    ? ROUTES.externalProductDetail(item.id)
+                    : ROUTES.productDetail(item.id));
+                return (
                 <div
-                  key={`${item.id}-${item.packSize}`}
+                  key={`${item.source ?? 'product'}-${item.id}-${item.packSize}`}
                   className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface p-3"
                 >
                   <Link
-                    href={ROUTES.productDetail(item.id)}
+                    href={itemHref}
                     className="h-14 w-14 flex-shrink-0 overflow-hidden rounded-lg border border-border bg-surface-elevated"
                   >
                     <img
@@ -673,13 +704,14 @@ function EnquiryFormContent() {
 
                   <div className="min-w-[8rem] flex-1">
                     <Link
-                      href={ROUTES.productDetail(item.id)}
+                      href={itemHref}
                       className="line-clamp-1 text-sm font-semibold text-foreground hover:text-primary"
                     >
                       {item.name}
                     </Link>
 
                     <div className="mt-0.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted">
+                      {item.productCode ? <span>Code: {item.productCode}</span> : null}
                       <span>Pack Size: {item.packSize}</span>
                       {item.casNo ? <span>CAS No.: {item.casNo}</span> : null}
                       {item.price > 0 ? (
@@ -696,7 +728,8 @@ function EnquiryFormContent() {
                           updateQuantity(
                             item.id,
                             item.packSize,
-                            item.quantity - 1
+                            item.quantity - 1,
+                            item.source
                           )
                         }
                         className="flex h-8 w-8 items-center justify-center text-muted transition hover:text-foreground"
@@ -715,7 +748,8 @@ function EnquiryFormContent() {
                           updateQuantity(
                             item.id,
                             item.packSize,
-                            item.quantity + 1
+                            item.quantity + 1,
+                            item.source
                           )
                         }
                         className="flex h-8 w-8 items-center justify-center text-muted transition hover:text-foreground"
@@ -735,7 +769,7 @@ function EnquiryFormContent() {
 
                     <button
                       type="button"
-                      onClick={() => removeItem(item.id, item.packSize)}
+                      onClick={() => removeItem(item.id, item.packSize, item.source)}
                       className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg border border-border text-muted transition hover:border-rose-500 hover:text-rose-500"
                       aria-label="Remove item"
                     >
@@ -743,7 +777,8 @@ function EnquiryFormContent() {
                     </button>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
 
             <div className="mt-3 flex items-center justify-between border-t border-border pt-3 text-sm">

@@ -213,20 +213,40 @@ export default function Navbar() {
                     </Link>
                   ))}
                   {isLoggedIn && (
-                    <Link
-                      href={ROUTES.dashboard}
-                      onClick={() => setDrawerPathname(null)}
-                    >
-                      <div
-                        className={`px-4 py-3 text-sm rounded transition ${
-                          isActiveLink(ROUTES.dashboard)
-                            ? "bg-primary/10 text-primary font-semibold"
-                            : "hover:bg-surface-elevated"
-                        }`}
+                    <>
+                      {!navItems.some(
+                        (item) => item.href === ROUTES.externalProducts
+                      ) && (
+                        <Link
+                          href={ROUTES.externalProducts}
+                          onClick={() => setDrawerPathname(null)}
+                        >
+                          <div
+                            className={`px-4 py-3 text-sm rounded transition ${
+                              isActiveLink(ROUTES.externalProducts)
+                                ? "bg-primary/10 text-primary font-semibold"
+                                : "hover:bg-surface-elevated"
+                            }`}
+                          >
+                            External Products
+                          </div>
+                        </Link>
+                      )}
+                      <Link
+                        href={ROUTES.dashboard}
+                        onClick={() => setDrawerPathname(null)}
                       >
-                        My Dashboard
-                      </div>
-                    </Link>
+                        <div
+                          className={`px-4 py-3 text-sm rounded transition ${
+                            isActiveLink(ROUTES.dashboard)
+                              ? "bg-primary/10 text-primary font-semibold"
+                              : "hover:bg-surface-elevated"
+                          }`}
+                        >
+                          My Dashboard
+                        </div>
+                      </Link>
+                    </>
                   )}
                 </div>
 
@@ -280,6 +300,18 @@ export default function Navbar() {
                   {item.label}
                 </Link>
               ))}
+
+              {isLoggedIn &&
+                !navItems.some(
+                  (item) => item.href === ROUTES.externalProducts
+                ) && (
+                  <Link
+                    href={ROUTES.externalProducts}
+                    className={`px-2 lg:px-4 py-2 text-xs lg:text-sm whitespace-nowrap shrink-0 ${navLinkClass(ROUTES.externalProducts)}`}
+                  >
+                    External Products
+                  </Link>
+                )}
             </div>
 
             <div className="flex-shrink-0">
