@@ -36,6 +36,8 @@ model User {
   resetTokenExpiry DateTime?
 
   createdAt DateTime @default(now())
+
+  reviews ProductReview[]
 }
 
 model Category {
@@ -99,6 +101,7 @@ model Product {
   images         ProductImage[]
   specifications ProductSpecification[]
   documents      ProductDocument[]
+  reviews        ProductReview[]
   packSizes      ProductPackSize[]
 }
 
@@ -222,4 +225,20 @@ model SiteSetting {
   key       String   @unique
   value     String   @db.Text
   updatedAt DateTime @updatedAt
+}
+
+model ExternalProduct {
+  id          Int      @id @default(autoincrement())
+  productCode String   @unique
+  productName String
+  casNo       String?
+  type        String
+  brand       String
+  pack        String
+  hsn         String
+  gstPercent  Float
+  sellingRate Float?
+  units       String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
