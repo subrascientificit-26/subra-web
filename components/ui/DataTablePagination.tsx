@@ -55,7 +55,7 @@ export default function DataTablePagination({
               className={
                 isActive
                   ? "min-w-[34px] rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white shadow-sm"
-                  : "min-w-[34px] rounded-lg px-3 py-1.5 text-xs font-medium text-muted transition hover:bg-surface-elevated hover:text-foreground"
+                  : "min-w-[34px] rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-foreground/80 transition hover:bg-surface-elevated hover:text-foreground hover:border-primary"
               }
             >
               {page}

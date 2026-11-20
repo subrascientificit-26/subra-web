@@ -411,7 +411,7 @@ export async function POST(req: Request) {
         const transporter = createTransporterFromConfig(smtpStatus.config);
         const from = formatSmtpFromAddress(smtpStatus.config);
         const adminEmail = smtpStatus.config.adminEmail;
-        const rawBrandName = smtpStatus.config.siteName?.trim() || 'Patient Scientific';
+        const rawBrandName = smtpStatus.config.siteName?.trim() || 'Subra Scientific';
         const safeBrandName = escapeEmailHtml(rawBrandName);
         const safeSubject = escapeEmailHtml(String(subject || 'General Enquiry'));
         const safeFullName = escapeEmailHtml(String(fullName || 'Customer'));

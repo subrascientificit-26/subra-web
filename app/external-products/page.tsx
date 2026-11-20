@@ -452,10 +452,10 @@ export default function ExternalProductsPage() {
 
                       <div className="flex flex-1 flex-col p-4">
                         <div className="mb-2 flex flex-wrap gap-1.5">
-                          <span className="rounded border border-primary/30 bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+                          <span className="rounded border border-primary/30 bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary theme-light:bg-blue-50 theme-light:text-blue-700 theme-light:border-blue-200">
                             {item.type}
                           </span>
-                          <span className="rounded border border-border bg-surface-elevated px-2 py-0.5 text-[11px] font-medium text-muted">
+                          <span className="rounded border border-border bg-surface-elevated px-2 py-0.5 text-[11px] font-medium text-muted theme-light:bg-slate-100 theme-light:text-slate-700 theme-light:border-slate-200">
                             {item.brand}
                           </span>
                         </div>

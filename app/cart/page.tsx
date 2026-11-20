@@ -7,7 +7,7 @@ import { ROUTES } from "@/lib/routes";
 import { PAGE_CONTAINER_CLASS } from "@/lib/layout";
 
 export const metadata = {
-  title: "Cart - Patient Catalogue",
+  title: "Cart - Subra Catalogue",
   description: "Review the products you've added and request an enquiry.",
 };
 

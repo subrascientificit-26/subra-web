@@ -3,7 +3,7 @@ import Footer from "@/components/Footer";
 import HelpSupportContent from "@/components/HelpSupportContent";
 
 export const metadata = {
-  title: "Help & Support - Patient Catalogue",
+  title: "Help & Support - Subra Catalogue",
   description:
     "Get help with product enquiries, account questions, and find answers to frequently asked questions.",
 };

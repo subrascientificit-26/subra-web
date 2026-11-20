@@ -477,7 +477,7 @@ export async function POST(req: Request) {
     const transporter = createTransporterFromConfig(config);
     await transporter.verify();
 
-    const brandName = config.siteName?.trim() || "Patient Scientific";
+    const brandName = config.siteName?.trim() || "Subra Scientific";
     const info = await transporter.sendMail({
       from: formatSmtpFromAddress(config),
       to: recipient,

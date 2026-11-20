@@ -70,8 +70,29 @@ export default function ProductsPage() {
   };
 
   useEffect(() => {
-    loadProducts(true);
-  }, []);
+    let active = true;
+    fetch("/api/products", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => {
+        if (!active) return;
+        if (Array.isArray(data)) setProducts(data);
+      })
+      .catch((err: unknown) => {
+        if (!active) return;
+        showError(
+          err instanceof Error
+            ? err.message
+            : "Execution error during network sync cascade"
+        );
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [showError]);
 
   useLiveUpdates(["products", "categories", "subcategories"], () => {
     void loadProducts(false);
@@ -388,15 +409,15 @@ export default function ProductsPage() {
         const amt = Number(row.stock) || 0;
         return amt > 0 ? (
           <div className="flex flex-col items-center gap-1">
-            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-700 theme-dark:text-emerald-400 border border-emerald-500/30 w-fit">
-                Active Stock
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300 theme-dark:bg-emerald-500/15 theme-dark:text-emerald-300 theme-dark:border-emerald-500/35 w-fit">
+              Active Stock
             </span>
             <span className="text-xs font-mono text-muted font-semibold">
               {amt} units left
             </span>
           </div>
         ) : (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-rose-500/10 text-rose-700 theme-dark:text-rose-400 border border-rose-500/30">
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-rose-100 text-rose-800 border border-rose-300 theme-dark:bg-rose-500/15 theme-dark:text-rose-300 theme-dark:border-rose-500/35">
             Depleted Out
           </span>
         );

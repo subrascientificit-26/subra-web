@@ -56,6 +56,11 @@ export const ADMIN_TABLE_STYLES = {
       letterSpacing: "0.05em",
     },
   },
+  cells: {
+    style: {
+      color: "var(--table-row-text)",
+    },
+  },
   pagination: {
     style: {
       backgroundColor: "var(--table-pagination-bg)",

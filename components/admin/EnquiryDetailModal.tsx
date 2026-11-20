@@ -233,8 +233,8 @@ export default function EnquiryDetailModal({
           <div
             className={`flex items-center gap-3 rounded-xl border p-3 text-sm font-medium ${
               enquiry.hasAccount
-                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 theme-dark:text-emerald-400"
-                : "border-amber-500/30 bg-amber-500/10 text-amber-700 theme-dark:text-amber-400"
+                ? "border-emerald-300 bg-emerald-50 text-emerald-800 theme-dark:border-emerald-500/30 theme-dark:bg-emerald-500/10 theme-dark:text-emerald-400"
+                : "border-amber-300 bg-amber-50 text-amber-800 theme-dark:border-amber-500/30 theme-dark:bg-amber-500/10 theme-dark:text-amber-400"
             }`}
           >
             {enquiry.hasAccount ? (
@@ -256,7 +256,7 @@ export default function EnquiryDetailModal({
             <button
               type="button"
               onClick={() => onDelete(enquiry)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-500/20 theme-dark:text-red-400"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-sm font-semibold text-red-700 transition hover:bg-red-100 theme-dark:border-red-500/40 theme-dark:bg-red-500/10 theme-dark:text-red-400 theme-dark:hover:bg-red-500/20"
             >
               <Trash2 className="h-4 w-4" />
               Delete

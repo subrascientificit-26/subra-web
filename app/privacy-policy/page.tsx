@@ -3,7 +3,7 @@ import Footer from "@/components/Footer";
 import PrivacyPolicyContent from "@/components/PrivacyPolicyContent";
 
 export const metadata = {
-  title: "Privacy Policy - Patient Catalogue",
+  title: "Privacy Policy - Subra Catalogue",
   description:
     "Learn how we collect, use, and protect your personal information when using our product catalogue and enquiry services.",
 };

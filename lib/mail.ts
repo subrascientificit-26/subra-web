@@ -68,7 +68,7 @@ async function getBrandName(): Promise<string> {
   if (status.configured && status.config.siteName) {
     return status.config.siteName;
   }
-  return "Patient Scientific";
+  return "Subra Scientific";
 }
 
 // VERIFY EMAIL

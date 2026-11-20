@@ -21,7 +21,7 @@ export default function AdminActionButtons({
       {viewHref ? (
         <Link
           href={viewHref}
-          className="p-2 rounded-lg bg-surface-elevated border border-border hover:border-primary/50 text-muted hover:text-primary transition-all shadow-sm inline-flex items-center justify-center"
+          className="p-2 rounded-lg bg-blue-50 border border-blue-200 text-blue-600 hover:bg-blue-100 hover:border-blue-300 theme-dark:bg-surface-elevated theme-dark:border-border theme-dark:text-blue-400 theme-dark:hover:text-blue-300 transition-all shadow-xs inline-flex items-center justify-center"
           title="View"
           aria-label="View"
         >
@@ -31,7 +31,7 @@ export default function AdminActionButtons({
         <button
           type="button"
           onClick={onView}
-          className="p-2 rounded-lg bg-surface-elevated border border-border hover:border-primary/50 text-muted hover:text-primary transition-all shadow-sm"
+          className="p-2 rounded-lg bg-blue-50 border border-blue-200 text-blue-600 hover:bg-blue-100 hover:border-blue-300 theme-dark:bg-surface-elevated theme-dark:border-border theme-dark:text-blue-400 theme-dark:hover:text-blue-300 transition-all shadow-xs"
           title="View"
           aria-label="View"
         >
@@ -41,7 +41,7 @@ export default function AdminActionButtons({
       {editHref ? (
         <Link
           href={editHref}
-          className="p-2 rounded-lg bg-surface-elevated border border-border hover:border-primary/50 text-muted hover:text-primary transition-all shadow-sm inline-flex items-center justify-center"
+          className="p-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-600 hover:bg-amber-100 hover:border-amber-300 theme-dark:bg-surface-elevated theme-dark:border-border theme-dark:text-amber-400 theme-dark:hover:text-amber-300 transition-all shadow-xs inline-flex items-center justify-center"
           title="Edit"
         >
           <FaEdit size={12} />
@@ -50,7 +50,7 @@ export default function AdminActionButtons({
         <button
           type="button"
           onClick={onEdit}
-          className="p-2 rounded-lg bg-surface-elevated border border-border hover:border-primary/50 text-muted hover:text-primary transition-all shadow-sm"
+          className="p-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-600 hover:bg-amber-100 hover:border-amber-300 theme-dark:bg-surface-elevated theme-dark:border-border theme-dark:text-amber-400 theme-dark:hover:text-amber-300 transition-all shadow-xs"
           title="Edit"
         >
           <FaEdit size={12} />
@@ -59,7 +59,7 @@ export default function AdminActionButtons({
       <button
         type="button"
         onClick={onDelete}
-        className="p-2 rounded-lg bg-surface-elevated border border-border hover:border-red-500/50 text-muted hover:text-red-600 theme-dark:hover:text-red-400 transition-all shadow-sm"
+        className="p-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 hover:border-rose-300 theme-dark:bg-surface-elevated theme-dark:border-border theme-dark:text-rose-400 theme-dark:hover:text-rose-300 transition-all shadow-xs"
         title="Delete"
       >
         <FaTrash size={12} />
