@@ -32,6 +32,13 @@ export default function Navbar() {
   const { items: navItems } = useSidebarItems("navbar", []);
   const { count: cartCount } = useCart();
 
+  const visibleNavItems = navItems.filter((item) => {
+    if (!isLoggedIn && (item.href === ROUTES.brands || item.href === ROUTES.externalProducts)) {
+      return false;
+    }
+    return true;
+  });
+
   useEffect(() => {
     fetch("/api/auth/me", { credentials: "include" })
       .then((res) => setIsLoggedIn(res.ok))
@@ -195,7 +202,7 @@ export default function Navbar() {
 
               <div className="border-t border-border pt-3 mt-1">
                 <div className="flex flex-col gap-1">
-                  {navItems.map((link) => (
+                  {visibleNavItems.map((link) => (
                     <Link
                       key={`${link.id}-${link.href}`}
                       href={link.href}
@@ -214,6 +221,24 @@ export default function Navbar() {
                   ))}
                   {isLoggedIn && (
                     <>
+                      {!navItems.some(
+                        (item) => item.href === ROUTES.brands
+                      ) && (
+                        <Link
+                          href={ROUTES.brands}
+                          onClick={() => setDrawerPathname(null)}
+                        >
+                          <div
+                            className={`px-4 py-3 text-sm rounded transition ${
+                              isActiveLink(ROUTES.brands)
+                                ? "bg-primary/10 text-primary font-semibold"
+                                : "hover:bg-surface-elevated"
+                            }`}
+                          >
+                            Brands
+                          </div>
+                        </Link>
+                      )}
                       {!navItems.some(
                         (item) => item.href === ROUTES.externalProducts
                       ) && (
@@ -291,7 +316,7 @@ export default function Navbar() {
                 </button>
               </Link>
 
-              {navItems.map((item) => (
+              {visibleNavItems.map((item) => (
                 <Link
                   key={item.id}
                   href={item.href}
@@ -300,6 +325,16 @@ export default function Navbar() {
                   {item.label}
                 </Link>
               ))}
+
+              {isLoggedIn &&
+                !navItems.some((item) => item.href === ROUTES.brands) && (
+                  <Link
+                    href={ROUTES.brands}
+                    className={`px-2 lg:px-4 py-2 text-xs lg:text-sm whitespace-nowrap shrink-0 ${navLinkClass(ROUTES.brands)}`}
+                  >
+                    Brands
+                  </Link>
+                )}
 
               {isLoggedIn &&
                 !navItems.some(

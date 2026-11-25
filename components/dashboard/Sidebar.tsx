@@ -15,6 +15,7 @@ import {
   LogOut,
   LayoutDashboard,
   Settings,
+  Award,
 } from "lucide-react";
 import { ROUTES } from "@/lib/routes";
 import { isAdminNavActive } from "@/lib/admin/navActive";
@@ -28,6 +29,7 @@ interface SidebarProps {
 
 function getIcon(label: string, href: string) {
   const key = `${label} ${href}`.toLowerCase();
+  if (key.includes("brand")) return Award;
   if (key.includes("user")) return Users;
   if (key.includes("product")) return Package;
   if (key.includes("enquir")) return Mail;
