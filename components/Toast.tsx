@@ -1,18 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { FaCheckCircle, FaExclamationCircle, FaTimes } from "react-icons/fa";
 
-interface ToastProps {
+export interface ToastItem {
   id: string;
   message: string;
   type: "success" | "error" | "info";
   duration?: number;
+}
+
+interface ToastProps extends ToastItem {
   onClose: (id: string) => void;
 }
 
-export function Toast({ id, message, type, duration = 4000, onClose }: ToastProps) {
+export function Toast({ id, message, type, duration = 2500, onClose }: ToastProps) {
   useEffect(() => {
+    if (typeof onClose !== "function") return;
     const timer = setTimeout(() => {
       onClose(id);
     }, duration);
@@ -46,7 +50,9 @@ export function Toast({ id, message, type, duration = 4000, onClose }: ToastProp
       <Icon className="w-6 h-6 flex-shrink-0" />
       <span className="flex-1 font-medium text-sm">{message}</span>
       <button
-        onClick={() => onClose(id)}
+        onClick={() => {
+          if (typeof onClose === "function") onClose(id);
+        }}
         className="hover:opacity-70 transition flex-shrink-0 ml-2"
         aria-label="Close notification"
       >
@@ -56,12 +62,23 @@ export function Toast({ id, message, type, duration = 4000, onClose }: ToastProp
   );
 }
 
-export function ToastContainer({ toasts, onClose }: any) {
+export interface ToastContainerProps {
+  toasts: ToastItem[];
+  onClose?: (id: string) => void;
+  onRemove?: (id: string) => void;
+}
+
+export function ToastContainer({
+  toasts,
+  onClose,
+  onRemove,
+}: ToastContainerProps) {
+  const handleClose = onClose || onRemove || (() => {});
   return (
     <div className="fixed top-6 right-6 z-[9999] space-y-3 pointer-events-none">
-      {toasts.map((toast: any) => (
+      {toasts.map((toast) => (
         <div key={toast.id} className="pointer-events-auto">
-          <Toast {...toast} onClose={onClose} />
+          <Toast {...toast} onClose={handleClose} />
         </div>
       ))}
     </div>
