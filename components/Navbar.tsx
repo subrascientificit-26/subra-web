@@ -32,6 +32,13 @@ export default function Navbar() {
   const { items: navItems } = useSidebarItems("navbar", []);
   const { count: cartCount } = useCart();
 
+  const visibleNavItems = navItems.filter((item) => {
+    if (!isLoggedIn && (item.href === ROUTES.brands || item.href === ROUTES.externalProducts)) {
+      return false;
+    }
+    return true;
+  });
+
   useEffect(() => {
     fetch("/api/auth/me", { credentials: "include" })
       .then((res) => setIsLoggedIn(res.ok))
@@ -195,7 +202,7 @@ export default function Navbar() {
 
               <div className="border-t border-border pt-3 mt-1">
                 <div className="flex flex-col gap-1">
-                  {navItems.map((link) => (
+                  {visibleNavItems.map((link) => (
                     <Link
                       key={`${link.id}-${link.href}`}
                       href={link.href}
@@ -291,7 +298,7 @@ export default function Navbar() {
                 </button>
               </Link>
 
-              {navItems.map((item) => (
+              {visibleNavItems.map((item) => (
                 <Link
                   key={item.id}
                   href={item.href}

@@ -10,6 +10,7 @@ import {
   FaShoppingCart,
   FaEnvelope,
   FaMailBulk,
+  FaAward,
 } from "react-icons/fa";
 import { ToastContainer } from "@/components/Toast";
 import { useToast } from "@/lib/useToast";
