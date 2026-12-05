@@ -220,50 +220,26 @@ export default function UserDashboard() {
           </div>
         </div>
 
-        <div className="mb-8 grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="rounded-lg border border-border bg-surface p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                <FaBox className="h-5 w-5" />
-              </div>
-              <div className="min-w-0">
-                <h3 className="text-base sm:text-lg font-bold text-foreground">
-                  External Products Catalog
-                </h3>
-                <p className="text-xs sm:text-sm text-muted">
-                  Browse exclusive external products with pack details, HSN, and GST.
-                </p>
-              </div>
+        <div className="mb-8 rounded-lg border border-border bg-surface p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <FaBox className="h-5 w-5" />
             </div>
-            <Link
-              href={ROUTES.externalProducts}
-              className="inline-flex shrink-0 items-center justify-center rounded-lg bg-primary hover:bg-primary-hover text-white px-4 py-2.5 text-xs sm:text-sm font-semibold transition whitespace-nowrap"
-            >
-              View Products
-            </Link>
-          </div>
-
-          <div className="rounded-lg border border-border bg-surface p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                <FaAward className="h-5 w-5" />
-              </div>
-              <div className="min-w-0">
-                <h3 className="text-base sm:text-lg font-bold text-foreground">
-                  Authorized Brands
-                </h3>
-                <p className="text-xs sm:text-sm text-muted">
-                  Explore partner brand sites, product catalogs, and brochures.
-                </p>
-              </div>
+            <div className="min-w-0">
+              <h3 className="text-base sm:text-lg font-bold text-foreground">
+                External Products Catalog
+              </h3>
+              <p className="text-xs sm:text-sm text-muted">
+                Browse exclusive external products with pack details, HSN, GST, and request enquiries directly.
+              </p>
             </div>
-            <Link
-              href={ROUTES.brands}
-              className="inline-flex shrink-0 items-center justify-center rounded-lg bg-surface-elevated hover:bg-surface-elevated/80 border border-border text-foreground hover:text-primary px-4 py-2.5 text-xs sm:text-sm font-semibold transition whitespace-nowrap"
-            >
-              Explore Brands
-            </Link>
           </div>
+          <Link
+            href={ROUTES.externalProducts}
+            className="inline-flex shrink-0 items-center justify-center rounded-lg bg-primary hover:bg-primary-hover text-white px-4 py-2.5 text-sm font-semibold transition"
+          >
+            View External Products
+          </Link>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">

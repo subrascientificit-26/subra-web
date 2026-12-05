@@ -14,7 +14,7 @@ export function useToast() {
     (
       message: string,
       type: "success" | "error" | "info" = "info",
-      duration = 2500
+      duration = 3000
     ) => {
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
       const toast = { id, message, type, duration };

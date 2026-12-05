@@ -1,7 +1,6 @@
 export type RealtimeTopic =
   | "products"
   | "external-products"
-  | "brands"
   | "categories"
   | "subcategories"
   | "enquiries"

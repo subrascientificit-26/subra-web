@@ -222,24 +222,6 @@ export default function Navbar() {
                   {isLoggedIn && (
                     <>
                       {!navItems.some(
-                        (item) => item.href === ROUTES.brands
-                      ) && (
-                        <Link
-                          href={ROUTES.brands}
-                          onClick={() => setDrawerPathname(null)}
-                        >
-                          <div
-                            className={`px-4 py-3 text-sm rounded transition ${
-                              isActiveLink(ROUTES.brands)
-                                ? "bg-primary/10 text-primary font-semibold"
-                                : "hover:bg-surface-elevated"
-                            }`}
-                          >
-                            Brands
-                          </div>
-                        </Link>
-                      )}
-                      {!navItems.some(
                         (item) => item.href === ROUTES.externalProducts
                       ) && (
                         <Link
@@ -325,16 +307,6 @@ export default function Navbar() {
                   {item.label}
                 </Link>
               ))}
-
-              {isLoggedIn &&
-                !navItems.some((item) => item.href === ROUTES.brands) && (
-                  <Link
-                    href={ROUTES.brands}
-                    className={`px-2 lg:px-4 py-2 text-xs lg:text-sm whitespace-nowrap shrink-0 ${navLinkClass(ROUTES.brands)}`}
-                  >
-                    Brands
-                  </Link>
-                )}
 
               {isLoggedIn &&
                 !navItems.some(

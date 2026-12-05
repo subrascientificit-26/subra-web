@@ -7,7 +7,6 @@ import {
   ChevronDown,
   LayoutDashboard,
   Package,
-  Award,
   UserCircle,
 } from "lucide-react";
 import { ROUTES } from "@/lib/routes";
@@ -140,15 +139,6 @@ export default function ProfileDropdown() {
             >
               <Package size={15} />
               External Products
-            </Link>
-
-            <Link
-              href={ROUTES.brands}
-              onClick={() => setOpen(false)}
-              className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm text-foreground hover:bg-surface-elevated transition"
-            >
-              <Award size={15} />
-              Brands
             </Link>
 
             {/* <button
