@@ -9,6 +9,7 @@ export const ROUTES = {
   productDetail: (id: string | number) => `/products/${id}`,
   externalProducts: "/external-products",
   externalProductDetail: (id: string | number) => `/external-products/${id}`,
+  brands: "/brands",
   productsByCategory: (categoryId: string | number) =>
     `/products?category=${categoryId}`,
   customProducts: "/custom-products",
@@ -35,6 +36,7 @@ export const ROUTES = {
     productView: (id: string | number) => `/admin/products/view/${id}`,
     productEdit: (id: string | number) => `/admin/products/edit/${id}`,
     externalProducts: "/admin/external-products",
+    brands: "/admin/brands",
     categories: "/admin/categories",
     categoryEdit: (id: string | number) => `/admin/categories/edit/${id}`,
     subcategories: "/admin/subcategories",
